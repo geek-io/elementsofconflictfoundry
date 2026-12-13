@@ -1,4 +1,4 @@
-import { ATTRIBUTES, JUTSU_TYPES } from './config.mjs?v=0.3.19';
+import { ATTRIBUTES, JUTSU_TYPES } from './config.mjs?v=0.3.25';
 export const abilityTypes = [...JUTSU_TYPES, 'talent', 'trait'];
 export function npcPreset(value, elite = false, reverse = false) {
   const values = elite ? [50, 55] : [40, 45, 50, 35];

@@ -1,5 +1,5 @@
-import { conditionalBonus, conditionalAdjustment } from './conditional-bonuses.mjs?v=0.3.19';
-import { SKILLS, ATTRIBUTES, PHYSICAL_TYPES } from './config.mjs?v=0.3.19';
+import { conditionalBonus, conditionalAdjustment } from './conditional-bonuses.mjs?v=0.3.25';
+import { SKILLS, ATTRIBUTES, PHYSICAL_TYPES } from './config.mjs?v=0.3.25';
 export const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 export function professionAdvances(upstream = {}) {
   const group = (records, count) =>
@@ -52,8 +52,39 @@ export const attributeValue = (system, key) =>
   clamp(system.attributes[key] + (system.heritageAttributes?.[key] ?? 0), 0, 100);
 export const selectedHeritage = (items) =>
   items.find((item) => item.type === 'heritage' && item.system.heritageEnabled);
+const BONUS_LETTERS = {
+  C: 'combat',
+  B: 'brawn',
+  A: 'agility',
+  P: 'perception',
+  I: 'intelligence',
+  W: 'willpower',
+  F: 'fellowship',
+};
+/**
+ * Bonuses a Heritage Boon adds to the Chakra Pool formula, read from Boon text such as
+ * Uzumaki's "You calculate your Chakra Pool as [Tier*(BB+WB)+IB]". Only Boons at or
+ * below the character's Tier count.
+ */
+export function heritageChakraAttributes(heritageSystem, tier = 1) {
+  const keys = [];
+  for (const boon of heritageSystem?.boons ?? []) {
+    if (Number(boon.tier) > tier) continue;
+    const formula = String(boon.description ?? '').match(
+      /chakra pool as\s*\[\s*tier\s*[*x×]\s*\(\s*BB\s*\+\s*WB\s*\)\s*((?:\+\s*[CBAPIWF]B\s*)+)\]/i,
+    );
+    if (formula)
+      for (const term of formula[1].matchAll(/\+\s*([CBAPIWF])B/gi))
+        keys.push(BONUS_LETTERS[term[1].toUpperCase()]);
+  }
+  return keys;
+}
 export function secondary(system, items = []) {
   const b = bonuses(system);
+  const heritageChakra = heritageChakraAttributes(selectedHeritage(items)?.system, system.tier).reduce(
+    (sum, key) => sum + b[key],
+    0,
+  );
   const armor = items
     .filter((i) => i.type === 'armor' && i.system.equipped)
     .reduce((max, i) => Math.max(max, i.system.armorBonus ?? 0), 0);
@@ -71,7 +102,10 @@ export function secondary(system, items = []) {
     techniqueLimit: 3 + b.intelligence,
     peril: 3 + b.willpower,
     damage: b.brawn + armor + shield,
-    chakra: Math.max(0, system.tier * (b.brawn + b.willpower) + (system.chakraBonus ?? 0) - reserved),
+    chakra: Math.max(
+      0,
+      system.tier * (b.brawn + b.willpower) + heritageChakra + (system.chakraBonus ?? 0) - reserved,
+    ),
     carried: items
       .filter((i) => PHYSICAL_TYPES.includes(i.type) && i.system.carried !== false)
       .reduce((n, i) => n + (i.system.encumbrance ?? 0) * (i.system.quantity ?? 1), 0),

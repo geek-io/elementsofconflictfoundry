@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 260" width="900" height="260">
+<defs>
+<filter id="r" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="14"/></filter>
+<radialGradient id="g" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="#a3120f"/><stop offset="0.7" stop-color="#7a0b0c"/><stop offset="1" stop-color="#4d0607"/></radialGradient>
+</defs>
+<g filter="url(#r)" fill="url(#g)">
+<rect x="0" y="-10" width="900" height="22"/>
+<path d="M20,0 L35,0 L31.8,34 Q27.5,57 23.3,34Z"/>
+<path d="M102,0 L118,0 L114.7,11 Q110.1,36 105.4,11Z"/>
+<path d="M157,0 L177,0 L172.4,37 Q167.0,66 161.6,37Z"/>
+<path d="M195,0 L208,0 L205.4,136 Q201.8,156 198.1,136Z"/>
+<circle cx="201.8" cy="144" r="8.1"/>
+<path d="M254,0 L261,0 L259.2,82 Q257.2,93 255.2,82Z"/>
+<path d="M326,0 L343,0 L339.1,188 Q334.4,214 329.6,188Z"/>
+<circle cx="334.4" cy="199" r="10.5"/>
+<path d="M363,0 L378,0 L374.6,25 Q370.4,48 366.2,25Z"/>
+<path d="M440,0 L450,0 L448.1,226 Q445.4,241 442.6,226Z"/>
+<circle cx="445.4" cy="232" r="6.0"/>
+<path d="M513,0 L524,0 L521.2,26 Q518.2,42 515.2,26Z"/>
+<path d="M575,0 L585,0 L582.4,31 Q579.7,45 577.0,31Z"/>
+<path d="M653,0 L671,0 L667.1,99 Q661.9,127 656.7,99Z"/>
+<path d="M693,0 L702,0 L699.8,87 Q697.3,100 694.8,87Z"/>
+<path d="M749,0 L756,0 L754.2,20 Q752.3,31 750.3,20Z"/>
+<path d="M786,0 L803,0 L799.5,90 Q794.6,116 789.6,90Z"/>
+<path d="M843,0 L859,0 L855.9,225 Q851.4,249 846.9,225Z"/>
+<circle cx="851.4" cy="235" r="10.0"/>
+<path d="M873,0 L890,0 L885.9,11 Q881.2,36 876.5,11Z"/>
+</g>
+</svg>

@@ -1,10 +1,12 @@
-import { SYSTEM_ID, ATTRIBUTES } from './config.mjs?v=0.3.19';
+import { SYSTEM_ID, ATTRIBUTES } from './config.mjs?v=0.3.25';
 import {
   CREATION_TABLES,
   tableResult,
   techniqueLearningCost,
   isDraftTechnique,
-} from './creation-tables.mjs?v=0.3.19';
+  techniqueProhibited,
+  heritageOptionGroups,
+} from './creation-tables.mjs?v=0.3.25';
 import {
   creationCatalogue,
   initializeCharacter,
@@ -12,8 +14,9 @@ import {
   advanceOptions,
   xpBalances,
   awardCreationXP,
-} from './creation-service.mjs?v=0.3.19';
-import { abilityTooltipHtml } from './tooltips.mjs?v=0.3.19';
+  actorNatureRules,
+} from './creation-service.mjs?v=0.3.25';
+import { abilityTooltipHtml } from './tooltips.mjs?v=0.3.25';
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const open = new Map();
 export class EocCharacterCreation extends HandlebarsApplicationMixin(ApplicationV2) {
@@ -72,12 +75,19 @@ export class EocCharacterCreation extends HandlebarsApplicationMixin(Application
       known = new Set(
         this.actor.items.filter((i) => i.type === 'technique').map((i) => i.name.toLowerCase()),
       );
+    const natureRules = actorNatureRules(this.actor);
     const techniqueCount = this.actor.items.filter((i) => i.type === 'technique').length,
       limit = this.actor.system.secondary.techniqueLimit;
     const techniques = this.catalogue
-      .filter((e) => e.type === 'technique' && !isDraftTechnique(e) && !known.has(e.name.toLowerCase()))
+      .filter(
+        (e) =>
+          e.type === 'technique' &&
+          !isDraftTechnique(e) &&
+          !techniqueProhibited(e, natureRules.prohibited) &&
+          !known.has(e.name.toLowerCase()),
+      )
       .map((e) => {
-        const price = techniqueLearningCost(e, this.actor.system.chakraNature);
+        const price = techniqueLearningCost(e, this.actor.system.chakraNature, natureRules.affinities);
         return {
           ...e,
           tooltip: abilityTooltipHtml(e),
@@ -127,9 +137,7 @@ export class EocCharacterCreation extends HandlebarsApplicationMixin(Application
                 .map((e) => ({ value: e.uuid, label: e.name }))
             : table.rows.map((row) => ({ value: row.value, label: `${row.min}–${row.max}: ${row.value}` })),
       })),
-      heritages: this.catalogue
-        .filter((e) => e.type === 'heritage')
-        .map((e) => ({ value: e.uuid, label: e.name })),
+      heritageGroups: heritageOptionGroups(this.catalogue, this.profile?.heritage ?? ''),
       attributes: Object.entries(ATTRIBUTES).map(([key, label], index) => ({
         key,
         label,
@@ -325,22 +333,4 @@ export function openCharacterCreation(actor) {
     open.set(actor.uuid, app);
   }
   return app.render(true);
-}
-export function addCharacterCreator(app, html) {
-  if (!game.user.isGM && !game.user.can('ACTOR_CREATE')) return;
-  const root = html instanceof HTMLElement ? html : app.element;
-  if (!root || root.querySelector('.eoc-create-character')) return;
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'eoc-create-character';
-  button.textContent = 'Create Character';
-  button.addEventListener('click', async () => {
-    try {
-      const actor = await Actor.implementation.create({ name: 'New Shinobi', type: 'character' });
-      openCharacterCreation(actor);
-    } catch (e) {
-      ui.notifications.warn(e.message);
-    }
-  });
-  (root.querySelector('.directory-header') ?? root.querySelector('header') ?? root).append(button);
 }

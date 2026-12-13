@@ -1,7 +1,7 @@
-import { RETIRED_ITEM_TYPES, migrateItemSource } from './item-migration.mjs?v=0.3.19';
-import { heritageFromFields } from './import-heritage.mjs?v=0.3.19';
-import { ATTRIBUTES, SKILLS, ITEM_TYPES, ITEM_ICONS, JUTSU_TYPES } from './config.mjs?v=0.3.19';
-import { secondary, professionAdvances } from './rules.mjs?v=0.3.19';
+import { RETIRED_ITEM_TYPES, migrateItemSource } from './item-migration.mjs?v=0.3.25';
+import { heritageFromFields } from './import-heritage.mjs?v=0.3.25';
+import { ATTRIBUTES, SKILLS, ITEM_TYPES, ITEM_ICONS, JUTSU_TYPES } from './config.mjs?v=0.3.25';
+import { secondary, professionAdvances } from './rules.mjs?v=0.3.25';
 const key = (value) =>
   String(value ?? '')
     .toLowerCase()

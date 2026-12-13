@@ -1,13 +1,22 @@
-import { animateItemUse } from './animations.mjs?v=0.3.19';
-import { openCharacterCreation } from './character-creation.mjs?v=0.3.19';
+import { animateItemUse } from './animations.mjs?v=0.3.25';
+import {
+  itemTooltipHtml,
+  skillTooltipHtml,
+  attributeTooltipHtml,
+  STAT_TOOLTIPS,
+} from './item-tooltips.mjs?v=0.3.25';
+import { TIERS } from './config.mjs?v=0.3.25';
+import { primaryNature } from './creation-tables.mjs?v=0.3.25';
+import { openCharacterCreation } from './character-creation.mjs?v=0.3.25';
+import { learnDroppedTechnique } from './technique-learning.mjs?v=0.3.25';
 import {
   CONDITIONAL_ITEM_TYPES,
   conditionalTargets,
   editConditionalBonus,
   conditionalDamageFormula,
-} from './conditional-bonuses.mjs?v=0.3.19';
-import { isCloneTechnique, chooseCloneLocation, requestClone } from './clones.mjs?v=0.3.19';
-import { placeTechniqueArea, techniqueArea } from './area.mjs?v=0.3.19';
+} from './conditional-bonuses.mjs?v=0.3.25';
+import { isCloneTechnique, chooseCloneLocation, requestClone } from './clones.mjs?v=0.3.25';
+import { placeTechniqueArea, techniqueArea } from './area.mjs?v=0.3.25';
 import {
   ATTRIBUTES,
   SYSTEM_ID,
@@ -18,7 +27,7 @@ import {
   PHYSICAL_TYPES,
   JUTSU_TYPES,
   ITEM_ICONS,
-} from './config.mjs?v=0.3.19';
+} from './config.mjs?v=0.3.25';
 
 import {
   bonuses,
@@ -27,17 +36,17 @@ import {
   skillChance,
   testResult,
   professionProgress,
-} from './rules.mjs?v=0.3.19';
+} from './rules.mjs?v=0.3.25';
 
-import { bindSkillHighlights } from './sheet-ui.mjs?v=0.3.19';
+import { bindSkillHighlights } from './sheet-ui.mjs?v=0.3.25';
 
-import { EocLibrary } from './library.mjs?v=0.3.19';
+import { EocLibrary } from './library.mjs?v=0.3.25';
 
-import { effectRows, createEffect, editEffect, toggleEffect, deleteEffect } from './effects.mjs?v=0.3.19';
+import { effectRows, createEffect, editEffect, toggleEffect, deleteEffect } from './effects.mjs?v=0.3.25';
 
-import { triggerTrait } from './traits.mjs?v=0.3.19';
+import { triggerTrait } from './traits.mjs?v=0.3.25';
 
-import { changeHeritageList, updateHeritageList } from './heritage.mjs?v=0.3.19';
+import { changeHeritageList, updateHeritageList } from './heritage.mjs?v=0.3.25';
 
 import {
   spendTechnique,
@@ -48,22 +57,22 @@ import {
   TECHNIQUE_ACTIONS,
   TECHNIQUE_RANGES,
   TECHNIQUE_TEMPLATES,
-} from './techniques.mjs?v=0.3.19';
+} from './techniques.mjs?v=0.3.25';
 
-import { qualityTags } from './qualities.mjs?v=0.3.19';
+import { qualityTags } from './qualities.mjs?v=0.3.25';
 
-import { postRollCard, testCardContext, totalCardContext } from './chat.mjs?v=0.3.19';
+import { postRollCard, testCardContext, totalCardContext } from './chat.mjs?v=0.3.25';
 
-import { openPools } from './pool-window.mjs?v=0.3.19';
+import { openPools } from './pool-window.mjs?v=0.3.25';
 
-import { abilityTooltipHtml, techniqueRules } from './tooltips.mjs?v=0.3.19';
-import { promptTest } from './roll-dialog.mjs?v=0.3.19';
-import { creationTypes, weaponAttack, damageFormulaFor, usesCombatAP } from './action-flow.mjs?v=0.3.19';
-import { cycleNpcAttribute, assignNpcAttribute, abilityTypes } from './npc.mjs?v=0.3.19';
-import { TECHNIQUE_OUTCOMES, techniqueOutcome } from './techniques.mjs?v=0.3.19';
-import { changeEquipment, grantProfessionEquipment } from './profession-equipment.mjs?v=0.3.19';
-import { actorTestChance } from './npc-tests.mjs?v=0.3.19';
-import { rollActorInitiative } from './initiative.mjs?v=0.3.19';
+import { abilityTooltipHtml, techniqueRules } from './tooltips.mjs?v=0.3.25';
+import { promptTest } from './roll-dialog.mjs?v=0.3.25';
+import { creationTypes, weaponAttack, damageFormulaFor, usesCombatAP } from './action-flow.mjs?v=0.3.25';
+import { cycleNpcAttribute, assignNpcAttribute, abilityTypes } from './npc.mjs?v=0.3.25';
+import { TECHNIQUE_OUTCOMES, techniqueOutcome } from './techniques.mjs?v=0.3.25';
+import { changeEquipment, grantProfessionEquipment } from './profession-equipment.mjs?v=0.3.25';
+import { actorTestChance } from './npc-tests.mjs?v=0.3.25';
+import { rollActorInitiative } from './initiative.mjs?v=0.3.25';
 
 const { HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
 
@@ -150,7 +159,7 @@ export class EocActorSheet extends HandlebarsApplicationMixin(foundry.applicatio
           name: i.name,
           img: i.img,
           system: i.system,
-          tooltip: abilityTooltipHtml(i),
+          tooltip: itemTooltipHtml(i),
           hasArea: Boolean(techniqueArea(i)),
           qualities: qualityTags(i.system.qualities),
           physical: PHYSICAL_TYPES.includes(i.type),
@@ -170,7 +179,7 @@ export class EocActorSheet extends HandlebarsApplicationMixin(foundry.applicatio
       name: item.name,
       img: item.img,
       system: item.system,
-      tooltip: abilityTooltipHtml(item),
+      tooltip: itemTooltipHtml(item),
       hasArea: Boolean(techniqueArea(item)),
       reserved: this.actor.system.chakraReservations?.[item.id] ?? 0,
       draft: JUTSU_TYPES.includes(item.type) && item.system.configured === false,
@@ -233,16 +242,23 @@ export class EocActorSheet extends HandlebarsApplicationMixin(foundry.applicatio
         effective: attributeValue(this.actor.system, key),
         adjustment: this.actor._source.system.bonusAdjustments?.[key] ?? 0,
         bonus: b[key],
+        tooltip: attributeTooltipHtml(key, { value: attributeValue(this.actor.system, key), bonus: b[key] }),
         ability: this.actor.items.get(this.actor.system.npcAbilities?.[key])?.name,
         abilityId: this.actor.system.npcAbilities?.[key],
       })),
 
-      skills: SKILLS.map((s) => ({
-        ...s,
-        attributeLabel: ATTRIBUTES[s.attribute],
-        rank: this.actor.system.skills[s.key],
-        ...skillChance(this.actor.system, s.key),
-      })),
+      skills: SKILLS.map((s) => {
+        const chance = skillChance(this.actor.system, s.key);
+        return {
+          ...s,
+          attributeLabel: ATTRIBUTES[s.attribute],
+          rank: this.actor.system.skills[s.key],
+          ...chance,
+          tooltip: skillTooltipHtml(s, chance),
+        };
+      }),
+      tiers: TIERS.map((tier) => ({ ...tier, selected: tier.value === this.actor.system.tier })),
+      tips: STAT_TOOLTIPS,
 
       damageStates: DAMAGE_STATES.map((label, value) => ({
         label,
@@ -269,6 +285,13 @@ export class EocActorSheet extends HandlebarsApplicationMixin(foundry.applicatio
 
   async _onRender(context, options) {
     await super._onRender(context, options);
+    // The sheet gets bloodier as the Damage track worsens (styles/system.css).
+    const bloodied = game.settings.get(SYSTEM_ID, 'bloodiedSheets');
+    this.element.dataset.damageState = bloodied ? String(this.actor.system.damageState ?? 0) : '0';
+    this.element.dataset.perilState = String(this.actor.system.perilState ?? 0);
+    // The sheet's colours lean toward the character's Chakra Nature.
+    this.element.dataset.sheetNature = primaryNature(this.actor.system.nature);
+    this.element.classList.toggle('eoc-bleeding', bloodied && Boolean(this.actor.system.bleeding));
     bindSkillHighlights(this.element);
     for (const el of this.element.querySelectorAll('[data-conditional-field]'))
       el.addEventListener('change', async () => {
@@ -384,6 +407,16 @@ export class EocActorSheet extends HandlebarsApplicationMixin(foundry.applicatio
   }
 
   async _onDropItem(event, item) {
+    // Dropping a new Technique on a PC learns it and deducts its XP cost.
+    if (
+      this.actor.type === 'character' &&
+      this.actor.isOwner &&
+      item?.type === 'technique' &&
+      item.parent !== this.actor
+    ) {
+      const learned = await learnDroppedTechnique(this.actor, item);
+      if (learned !== 'free') return learned;
+    }
     const created = await super._onDropItem(event, item);
     if (created?.type === 'profession') await grantProfessionEquipment(created);
 

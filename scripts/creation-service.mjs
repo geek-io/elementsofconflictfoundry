@@ -1,11 +1,18 @@
-import { SYSTEM_ID, ATTRIBUTES, SKILLS } from './config.mjs?v=0.3.19';
-import { actorAction } from './action-flow.mjs?v=0.3.19';
+import { SYSTEM_ID, ATTRIBUTES, SKILLS } from './config.mjs?v=0.3.25';
+import { actorAction } from './action-flow.mjs?v=0.3.25';
+import { selectedHeritage } from './rules.mjs?v=0.3.25';
 import {
   PROFESSION_ATTRIBUTES,
   techniqueLearningCost,
   isDraftTechnique,
-} from './creation-tables.mjs?v=0.3.19';
+  isDraftHeritage,
+  heritageNatureRules,
+  techniqueProhibited,
+  BASIC_NATURES,
+} from './creation-tables.mjs?v=0.3.25';
 const copy = (value) => JSON.parse(JSON.stringify(value));
+const EQUIPMENT_TYPES = ['gear', 'weapon', 'armor', 'medicine', 'tool'];
+const EQUIPMENT_PACKS = ['eoc-weapons', 'eoc-armor', 'eoc-medicine', 'eoc-tools', 'eoc-gear'];
 const normalized = (value) =>
   String(value ?? '')
     .toLowerCase()
@@ -21,6 +28,30 @@ const log = (state, entry) => ({
 const replace = (value) => globalThis.foundry?.data?.operators?.ForcedReplacement?.create(value) ?? value;
 function check(actor) {
   if (!actor.isOwner || actor.type !== 'character') throw Error('Use a character you own.');
+}
+/** Chakra Nature affinities and prohibitions from the character's selected Heritage. */
+export function actorNatureRules(actor) {
+  return heritageNatureRules(selectedHeritage(actor.items)?.system);
+}
+/**
+ * What learning one Technique would cost this character right now, and what
+ * (if anything) stops it. `entry` needs name, type and system.
+ */
+export function learningQuote(actor, entry) {
+  const rules = actorNatureRules(actor),
+    price = techniqueLearningCost(entry, actor.system.chakraNature, rules.affinities);
+  const blocked = techniqueProhibited(entry, rules.prohibited),
+    known = actor.items.filter((i) => i.type === 'technique');
+  let blocker = null;
+  if (isDraftTechnique(entry)) blocker = 'This Technique is still a draft.';
+  else if (blocked) blocker = `This character's Heritage cannot learn ${blocked} Chakra Nature Techniques.`;
+  else if (!price) blocker = 'This Technique has no rank price or learning cost.';
+  else if (known.some((i) => normalized(i.name) === normalized(entry.name)))
+    blocker = 'This character already knows that Technique.';
+  else if (known.length >= actor.system.secondary.techniqueLimit) blocker = 'Technique limit reached.';
+  else if (price.cost > xpBalances(actor).total)
+    blocker = `Not enough XP (${xpBalances(actor).total} available).`;
+  return { ...(price ?? { base: null, cost: null, discounted: false }), blocker };
 }
 export function xpBalances(actor) {
   const s = actor.system,
@@ -42,13 +73,25 @@ export function purchaseBudget(actor, cost, technique = false) {
     throw Error('Not enough eligible XP. Undiscovered Nature XP can buy only Techniques.');
   return technique ? Math.min(cost, balance.restricted) : 0;
 }
-export async function creationCatalogue() {
-  const entries = [];
+/**
+ * Everything character creation can offer. Draft Heritages are never offered. With
+ * `worldExtras: false`, a world Item is kept only when it replaces a compendium Item of
+ * the same type and name (a GM's edited copy); other world Items must be dragged in.
+ */
+export async function creationCatalogue({ worldExtras = true, equipment = false } = {}) {
+  const entries = [],
+    packKeys = new Map(),
+    types = ['profession', 'heritage', 'talent', 'trait', 'technique', ...(equipment ? EQUIPMENT_TYPES : [])],
+    packs = [
+      'eoc-professions',
+      'eoc-talents',
+      'eoc-specialist-traits',
+      'eoc-heritages',
+      'eoc-book-techniques',
+      ...(equipment ? EQUIPMENT_PACKS : []),
+    ];
   for (const item of game.items.contents)
-    if (
-      ['profession', 'heritage', 'talent', 'trait', 'technique'].includes(item.type) &&
-      (item.visible || game.user.isGM)
-    )
+    if (types.includes(item.type) && (item.visible || game.user.isGM))
       entries.push({
         uuid: item.uuid,
         name: item.name,
@@ -61,15 +104,10 @@ export async function creationCatalogue() {
       pack.metadata.packageName === SYSTEM_ID &&
       pack.visible &&
       pack.documentName === 'Item' &&
-      [
-        'eoc-professions',
-        'eoc-talents',
-        'eoc-specialist-traits',
-        'eoc-heritages',
-        'eoc-book-techniques',
-      ].includes(pack.metadata.name)
+      packs.includes(pack.metadata.name)
     ) {
-      for (const item of await pack.getDocuments())
+      for (const item of await pack.getDocuments()) {
+        packKeys.set(`${item.type}:${item.name}`, item.system?.category ?? '');
         if (!entries.some((e) => e.type === item.type && e.name === item.name && e.uuid.startsWith('Item.')))
           entries.push({
             uuid: item.uuid,
@@ -78,8 +116,16 @@ export async function creationCatalogue() {
             system: copy(item.system),
             document: item,
           });
+      }
     }
-  return entries.sort((a, b) => a.name.localeCompare(b.name));
+  // A world copy of a compendium Item keeps the compendium's section for grouping.
+  for (const entry of entries)
+    if (entry.uuid.startsWith('Item.') && packKeys.has(`${entry.type}:${entry.name}`))
+      entry.packCategory = packKeys.get(`${entry.type}:${entry.name}`);
+  return entries
+    .filter((e) => !isDraftHeritage(e))
+    .filter((e) => worldExtras || !e.uuid.startsWith('Item.') || packKeys.has(`${e.type}:${e.name}`))
+    .sort((a, b) => a.name.localeCompare(b.name));
 }
 function itemData(document) {
   const data = copy(document.toObject());
@@ -150,10 +196,12 @@ export function initializeCharacter(actor, profile, catalogue) {
       throw Error('Roll seven 2d10+35 values and assign each result exactly once.');
     const attribute = PROFESSION_ATTRIBUTES[profession.name];
     if (attribute) attributes[attribute] += 5;
-    if (
-      !['Water', 'Fire', 'Wind', 'Lightning', 'Earth', 'Yin', 'Yang', 'Undiscovered'].includes(profile.nature)
-    )
-      throw Error('Choose a Chakra Nature.');
+    const granted = heritage ? heritageNatureRules(heritage.system).affinities : [];
+    if (granted.length && !granted.includes(profile.nature))
+      throw Error(
+        `This Heritage sets your Chakra Nature to ${granted.join(' or ')}; you do not roll for it.`,
+      );
+    if (!granted.length && !BASIC_NATURES.includes(profile.nature)) throw Error('Choose a Chakra Nature.');
     const restricted = profile.nature === 'Undiscovered' ? 500 : 0,
       before = copy(source(actor)),
       oldName = actor.name;
@@ -225,7 +273,7 @@ export function initializeCharacter(actor, profile, catalogue) {
     }
   });
 }
-export function buyAdvance(actor, { professionId, group, index, techniqueUuid }, catalogue) {
+export function buyAdvance(actor, { professionId, group, index, techniqueUuid, offSkill }, catalogue) {
   return actorAction(actor, async () => {
     check(actor);
     const before = copy(source(actor)),
@@ -246,7 +294,10 @@ export function buyAdvance(actor, { professionId, group, index, techniqueUuid },
         throw Error(
           'This Technique is still a draft. Configure its rules and costs before it can be learned.',
         );
-      const price = techniqueLearningCost(entry, actor.system.chakraNature);
+      const natureRules = actorNatureRules(actor);
+      const blocked = techniqueProhibited(entry, natureRules.prohibited);
+      if (blocked) throw Error(`This character's Heritage cannot learn ${blocked} Chakra Nature Techniques.`);
+      const price = techniqueLearningCost(entry, actor.system.chakraNature, natureRules.affinities);
       if (!price) throw Error('This Technique has no rank price. Set an explicit learning cost on the Item.');
       cost = price.cost;
       if (actor.items.some((i) => i.type === 'technique' && normalized(i.name) === normalized(entry.name)))
@@ -257,6 +308,25 @@ export function buyAdvance(actor, { professionId, group, index, techniqueUuid },
       label = entry.name;
       kind = 'technique';
       created = [itemData(entry.document)];
+    } else if (offSkill) {
+      // A Skill Rank outside the Profession's list, at double the advance cost (Charactermancer).
+      const skill = SKILLS.find((s) => s.key === offSkill);
+      if (!skill) throw Error('Unknown Skill.');
+      const listed = actor.items
+        .filter((i) => i.type === 'profession')
+        .flatMap((i) => Object.values(i.system.advances?.skills ?? {}))
+        .some((slot) => normalized(slot.name ?? '') === normalized(skill.label));
+      if (listed) throw Error('This Skill is listed in the Profession; buy it there.');
+      if (state.ledger?.some((e) => e.kind === 'offSkill' && e.skill === skill.key))
+        throw Error('This Skill was already bought outside the Profession.');
+      const rank = before.skills[skill.key];
+      if (rank >= 3) throw Error('This Skill already has three ranks.');
+      cost = 200;
+      purchaseBudget(actor, cost);
+      label = `Outside Profession: ${skill.label}`;
+      kind = 'offSkill';
+      changes[`system.skills.${skill.key}`] = rank + 1;
+      changes._skill = skill.key;
     } else {
       profession = actor.items.get(professionId);
       if (profession?.type !== 'profession' || !['skills', 'bonuses', 'talents'].includes(group))

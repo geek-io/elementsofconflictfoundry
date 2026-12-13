@@ -1,6 +1,6 @@
-import { matchesLibrary, libraryFacets } from './library-filters.mjs?v=0.3.19';
-import { SYSTEM_ID, PHYSICAL_TYPES, JUTSU_TYPES } from './config.mjs?v=0.3.19';
-import { abilityTooltipHtml } from './tooltips.mjs?v=0.3.19';
+import { matchesLibrary, libraryFacets } from './library-filters.mjs?v=0.3.25';
+import { SYSTEM_ID, PHYSICAL_TYPES, JUTSU_TYPES } from './config.mjs?v=0.3.25';
+import { abilityTooltipHtml } from './tooltips.mjs?v=0.3.25';
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 export class EocLibrary extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {

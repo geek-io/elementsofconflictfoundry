@@ -1,0 +1,52 @@
+Inuzuka Ninken
+
+
+
+
+
+
+Combat
+	Brawn
+	Agility
+	Perception
+	Intelligence
+	Willpower
+	Fellowship
+	45 [5]
+	40 [4]
+	45 [4]
+	50 [6]
+	40 [4]
+	35 [3]
+	40 [4]
+	Parry
+	Damage Threshold
+	Movement
+	Dodge
+	Initiative
+	Size
+	Peril Threshold
+	Threat Rating
+	55%
+	4 (10/16/24)
+	7
+	55%
+	9
+	Normal 
+	6
+	Genin (Low)
+	
+
+
+
+Skill Ranks
+* Awareness +10
+* Coordination +10
+* Survival +10
+* Taijutsu +10
+
+
+Attacks
+* Techniques
+* Traits
+*

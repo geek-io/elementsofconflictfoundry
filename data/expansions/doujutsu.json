@@ -1,0 +1,28 @@
+[
+  {
+    "name": "Activate Doujutsu",
+    "type": "trait",
+    "system": {
+      "category": "Doujutsu",
+      "source": "EoC Core Heritage Expansion, Doujutsu Rules",
+      "audience": "player",
+      "active": false,
+      "actionCost": 1,
+      "actionType": "Special",
+      "description": "<p><strong>Special · 1 Fortune · 1 AP · 1 Chakra per Round</strong></p><p>Channeling a steady stream of Chakra into the eyes, the Shinobi activates their bloodline, gaining a number of Benefits. While all Doujutsu confer the following advantages, each specific bloodline expands on them in their own way:</p><ul><li>+5% Base Chance (per Tier) on Perception-tests.</li><li>The \"Chakra Sensor\" Trait.</li><li>+5% Base Chance on Dodge Tests.</li></ul><p><strong>Other Limits:</strong> While all Doujutsu put a strain on the body of the Shinobi who bear them, those who do so without the requisite Bloodline suffer bear that burden much more deeply. Characters without the proper Heritage implanted with a Doujutsu calculate their Chakra Pool as [Tier*(BB+WB)-3], characters who would calculate their Chakra Pools differently instead subtract 3 from the maximum.</p>"
+    }
+  },
+  {
+    "name": "Eyes of the Ceaseless Void",
+    "type": "trait",
+    "system": {
+      "category": "Doujutsu",
+      "source": "EoC Core Heritage Expansion, Doujutsu Rules",
+      "audience": "player",
+      "active": false,
+      "actionCost": 0,
+      "actionType": "Special",
+      "description": "<p>Milky white while inactive and gleaming coldly silver when active the Hyuuga clan's prized Doujutsu give them a clarity into the workings of chakra unmatched by any in the Elemental Nations.</p><p><strong>Genin:</strong> With a stretch of effort, you can see out to 2km with relative ease (though it does take active effort to locate specific things within that range) and can see through materials like clothing as well as up to a foot of wood.</p><p><strong>Chunin:</strong> Recognizing the swift flowing Chakra that heralds Ninjutsu, you are more than capable of avoiding such obvious threats. You may Counter Jutsu using Taijutsu. Additionally, In combat, you gain [Tier] additional Action Points. However, they can only be used to Counter Jutsu. This Action Point refreshes at the beginning of your Turn.</p><p><strong>Jonin:</strong> Not yet written in the Heritage Expansion.</p>"
+    }
+  }
+]

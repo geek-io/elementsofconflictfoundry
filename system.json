@@ -2,7 +2,7 @@
   "id": "elementsofconflictfoundry",
   "title": "Elements of Conflict Zwei",
   "description": "Elements of Conflict Zwei: character sheets, skill tests, equipment and rules libraries.",
-  "version": "0.3.19",
+  "version": "0.3.25",
   "compatibility": {
     "minimum": "14.367",
     "verified": "14.367",
@@ -15,9 +15,9 @@
   ],
   "url": "https://github.com/geek-io/elementsofconflictfoundry",
   "manifest": "https://github.com/geek-io/elementsofconflictfoundry/releases/latest/download/system.json",
-  "download": "https://github.com/geek-io/elementsofconflictfoundry/releases/download/v0.3.19/elementsofconflictfoundry-0.3.19.zip",
+  "download": "https://github.com/geek-io/elementsofconflictfoundry/releases/download/v0.3.25/elementsofconflictfoundry-0.3.25.zip",
   "esmodules": [
-    "scripts/entry-0.3.19.mjs"
+    "scripts/entry-0.3.25.mjs"
   ],
   "styles": [
     "assets/rpg-awesome/css/rpg-awesome.css",
@@ -254,6 +254,28 @@
         "PLAYER": "OBSERVER",
         "ASSISTANT": "OWNER"
       }
+    },
+    {
+      "name": "eoc-heritage-traits",
+      "label": "EoC · Heritage Traits",
+      "system": "elementsofconflictfoundry",
+      "path": "packs/eoc-heritage-traits",
+      "type": "Item",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "eoc-npcs",
+      "label": "EoC · NPCs",
+      "system": "elementsofconflictfoundry",
+      "path": "packs/eoc-npcs",
+      "type": "Actor",
+      "ownership": {
+        "PLAYER": "LIMITED",
+        "ASSISTANT": "OWNER"
+      }
     }
   ],
   "packFolders": [
@@ -316,6 +338,18 @@
           ]
         },
         {
+          "name": "Heritage Traits",
+          "packs": [
+            "eoc-heritage-traits"
+          ]
+        },
+        {
+          "name": "NPCs",
+          "packs": [
+            "eoc-npcs"
+          ]
+        },
+        {
           "name": "Techniques",
           "packs": [
             "eoc-book-techniques"
@@ -333,5 +367,3 @@
   "socket": true,
   "primaryTokenAttribute": "chakra"
 }
-
-

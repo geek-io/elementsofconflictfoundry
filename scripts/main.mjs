@@ -1,20 +1,21 @@
-import { registerAnimationIntegration } from './animations.mjs?v=0.3.19';
+import { registerAnimationIntegration } from './animations.mjs?v=0.3.25';
 registerAnimationIntegration();
-import { addCharacterCreator } from './character-creation.mjs?v=0.3.19';
-Hooks.on('renderActorDirectory', addCharacterCreator);
-import { persistItemMigrations } from './item-migration.mjs?v=0.3.19';
+import { addCharactermancerButton, addCharactermancerCardControls } from './charactermancer.mjs?v=0.3.25';
+Hooks.on('renderActorDirectory', addCharactermancerButton);
+Hooks.on('renderChatMessageHTML', addCharactermancerCardControls);
+import { persistItemMigrations } from './item-migration.mjs?v=0.3.25';
 Hooks.once('ready', () =>
   persistItemMigrations().catch((error) => {
     console.error(error);
     ui.notifications.error('Item migration could not be saved: ' + error.message);
   }),
 );
-import { registerCloneSocket } from './clones.mjs?v=0.3.19';
+import { registerCloneSocket } from './clones.mjs?v=0.3.25';
 Hooks.once('ready', registerCloneSocket);
-import { registerDamageSocket, addDamageControls } from './damage.mjs?v=0.3.19';
+import { registerDamageSocket, addDamageControls } from './damage.mjs?v=0.3.25';
 Hooks.once('ready', registerDamageSocket);
 Hooks.on('renderChatMessageHTML', addDamageControls);
-import { SYSTEM_ID, ITEM_TYPES, RECORD_TYPES } from './config.mjs?v=0.3.19';
+import { SYSTEM_ID, ITEM_TYPES, RECORD_TYPES } from './config.mjs?v=0.3.25';
 import {
   EocActorModel,
   EocItemModel,
@@ -23,23 +24,23 @@ import {
   EocProfessionModel,
   EocJutsuModel,
   EocHeritageModel,
-} from './models.mjs?v=0.3.19';
-import { EocActorSheet, EocNpcSheet, EocItemSheet } from './sheets.mjs?v=0.3.19';
-import { registerMultiTargetExplosions } from './dice.mjs?v=0.3.19';
-import { EocActor, EocItem, EocActiveEffect } from './documents.mjs?v=0.3.19';
-import { addCompendiumBrowser } from './library.mjs?v=0.3.19';
-import { decorateChatMessage } from './chat.mjs?v=0.3.19';
-import { initializePools, addPoolButton, refreshPools } from './pool-window.mjs?v=0.3.19';
-import { registerRerollSocket, addRerollControl } from './rerolls.mjs?v=0.3.19';
-import { addChatActions } from './chat-actions.mjs?v=0.3.19';
-import { onProfessionCreated } from './profession-equipment.mjs?v=0.3.19';
-import { addImportButton } from './importer.mjs?v=0.3.19';
-import { configureInitiative } from './initiative.mjs?v=0.3.19';
+} from './models.mjs?v=0.3.25';
+import { EocActorSheet, EocNpcSheet, EocItemSheet } from './sheets.mjs?v=0.3.25';
+import { registerMultiTargetExplosions } from './dice.mjs?v=0.3.25';
+import { EocActor, EocItem, EocActiveEffect } from './documents.mjs?v=0.3.25';
+import { addCompendiumBrowser } from './library.mjs?v=0.3.25';
+import { decorateChatMessage } from './chat.mjs?v=0.3.25';
+import { initializePools, addPoolButton, refreshPools } from './pool-window.mjs?v=0.3.25';
+import { registerRerollSocket, addRerollControl } from './rerolls.mjs?v=0.3.25';
+import { addChatActions } from './chat-actions.mjs?v=0.3.25';
+import { onProfessionCreated } from './profession-equipment.mjs?v=0.3.25';
+import { addImportButton } from './importer.mjs?v=0.3.25';
+import { configureInitiative } from './initiative.mjs?v=0.3.25';
 Hooks.on('renderActorDirectory', (app, html) => addImportButton('npc', app, html));
 Hooks.on('renderItemDirectory', (app, html) => addImportButton('item', app, html));
 Hooks.on('createItem', onProfessionCreated);
 Hooks.on('renderChatMessageHTML', addChatActions);
-import { addEffectKeyDropdowns } from './effect-keys.mjs?v=0.3.19';
+import { addEffectKeyDropdowns } from './effect-keys.mjs?v=0.3.25';
 Hooks.once('ready', () => {
   initializePools();
   registerRerollSocket();
@@ -72,6 +73,18 @@ Hooks.once('init', () => {
     type: Number,
     default: 0,
     range: { min: 0, max: 100, step: 1 },
+  });
+  game.settings.register(SYSTEM_ID, 'bloodiedSheets', {
+    name: 'Bloodied character sheets',
+    hint: 'Character and NPC sheets show more blood as the Damage track worsens. Each user can turn this off.',
+    scope: 'client',
+    config: true,
+    type: Boolean,
+    default: true,
+    onChange: () => {
+      for (const app of foundry.applications.instances.values())
+        if (app.document?.documentName === 'Actor') app.render();
+    },
   });
   game.settings.register(SYSTEM_ID, 'fortune', {
     name: 'Fortune Points',
