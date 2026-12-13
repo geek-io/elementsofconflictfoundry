@@ -1,4 +1,4 @@
-import { PHYSICAL_TYPES, ITEM_ICONS, SYSTEM_ID } from './config.mjs?v=0.3.19';
+import { PHYSICAL_TYPES, ITEM_ICONS, SYSTEM_ID } from './config.mjs?v=0.3.25';
 const edits = new WeakMap(),
   grants = new WeakMap();
 const clone = (value) => JSON.parse(JSON.stringify(value));

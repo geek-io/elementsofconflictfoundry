@@ -1,9 +1,9 @@
-import { conditionalTargets, editConditionalBonus } from './conditional-bonuses.mjs?v=0.3.19';
+import { conditionalTargets, editConditionalBonus } from './conditional-bonuses.mjs?v=0.3.25';
 // Configuration/modifier layout adapted from Zweihander skill-test-dialog (MIT).
-import { SYSTEM_ID, ATTRIBUTES } from './config.mjs?v=0.3.19';
-import { plainRules } from './tooltips.mjs?v=0.3.19';
-import { usesCombatAP } from './action-flow.mjs?v=0.3.19';
-import { actorTestChance } from './npc-tests.mjs?v=0.3.19';
+import { SYSTEM_ID, ATTRIBUTES } from './config.mjs?v=0.3.25';
+import { plainRules } from './tooltips.mjs?v=0.3.25';
+import { usesCombatAP } from './action-flow.mjs?v=0.3.25';
+import { actorTestChance } from './npc-tests.mjs?v=0.3.25';
 export const DIFFICULTIES = [
   [-30, 'Arduous (−30%)'],
   [-20, 'Hard (−20%)'],

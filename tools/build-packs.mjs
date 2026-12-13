@@ -8,6 +8,7 @@ import trappings from "../data/basic-trappings.mjs";
 import { createHash } from "node:crypto";
 import { migrateHeritageData } from "../scripts/heritage.mjs";
 import { migrateTechniqueData, TECHNIQUE_TYPES } from "../scripts/techniques.mjs";
+import { parseNPCText, techniqueAliases } from "../scripts/import-data.mjs";
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 const manifest=JSON.parse(await readFile(resolve(root,"system.json"),"utf8"));
 const jutsu=JSON.parse(await readFile(resolve(root,"data/expansions/jutsu.json"),"utf8"));
@@ -47,7 +48,49 @@ for(const spec of specs) {
  await compilePack(source,resolve(root,"packs",spec.name),{yaml:false});
  packs.push({name:spec.name,label:"EoC · "+spec.label,system:SYSTEM_ID,path:"packs/"+spec.name,type:"Item",ownership:{PLAYER:"OBSERVER",ASSISTANT:"OWNER"}});
 }
+// Doujutsu Traits from the Heritage Expansion.
+{
+ const records=JSON.parse(await readFile(resolve(root,"data/expansions/doujutsu.json"),"utf8"));
+ const name="eoc-heritage-traits",source=resolve(build,name);
+ await mkdir(source,{recursive:true});
+ for(const record of records){
+  const id=idFor(record.type+":"+record.name);
+  await writeFile(resolve(source,id+".json"),JSON.stringify({...record,_id:id,_key:"!items!"+id,img:ITEM_ICONS[record.type],effects:[],folder:null},null,2));
+ }
+ await compilePack(source,resolve(root,"packs",name),{yaml:false});
+ packs.push({name,label:"EoC · Heritage Traits",system:SYSTEM_ID,path:"packs/"+name,type:"Item",ownership:{PLAYER:"OBSERVER",ASSISTANT:"OWNER"}});
+}
+// NPCs from the NPC Guide and the Heritage Expansion, parsed with the same importer the sidebar uses.
+// NPC Techniques that match a compendium Technique by name carry that Technique's full rules.
+const npcRecords=[];
+{
+ const key=value=>String(value??"").toLowerCase().replace(/[^a-z0-9]/g,"");
+ const known=new Map();
+ for(const record of [...book,...jutsu])for(const alias of [record.name,...techniqueAliases(record.name)])if(!known.has(key(alias)))known.set(key(alias),record);
+ const name="eoc-npcs",source=resolve(build,name);
+ await mkdir(source,{recursive:true});
+ for(const file of ["data/expansions/npc-guide.txt","data/expansions/npc-heritage.txt"]){
+  for(const {data,warnings} of parseNPCText(await readFile(resolve(root,file),"utf8"))){
+   const id=idFor("npc:"+data.name);
+   const items=data.items.filter(item=>/[a-z0-9]/i.test(item.name??"")).map((item,index)=>{
+    const itemId=idFor(`npc:${data.name}:${item.type}:${item.name}:${index}`);
+    let record=item;
+    if(item.type==="technique"){
+     const match=[item.name,...techniqueAliases(item.name)].map(alias=>known.get(key(alias))).find(Boolean);
+     if(match){const system=migrateTechniqueData(structuredClone(match.system));system.description=cleanTechniqueDescription(system);record={...item,name:match.name,img:`systems/${SYSTEM_ID}/icons/${system.jutsuType.toLowerCase()}.svg`,system};}
+    }
+    return {...record,_id:itemId,_key:`!actors.items!${id}.${itemId}`,effects:[],folder:null};
+   });
+   const doc={...data,_id:id,_key:"!actors!"+id,img:"icons/svg/mystery-man.svg",items,effects:[],folder:null,prototypeToken:{name:data.name,actorLink:false,disposition:-1}};
+   await writeFile(resolve(source,id+".json"),JSON.stringify(doc,null,2));
+   npcRecords.push({name:data.name,warnings,items:items.length});
+  }
+ }
+ await compilePack(source,resolve(root,"packs",name),{yaml:false});
+ packs.push({name,label:"EoC · NPCs",system:SYSTEM_ID,path:"packs/"+name,type:"Actor",ownership:{PLAYER:"LIMITED",ASSISTANT:"OWNER"}});
+}
 manifest.packs=packs;
 manifest.packFolders=[{name:"Elements of Conflict",packs:[],folders:[...packs.filter(pack=>!["eoc-book-techniques","eoc-heritages"].includes(pack.name)).map(pack=>({name:pack.label.replace("EoC · ",""),packs:[pack.name]})),{name:"Techniques",packs:["eoc-book-techniques"]},{name:"Heritages",packs:["eoc-heritages"]}]}];
 await writeFile(resolve(root,"system.json"),JSON.stringify(manifest,null,2)+"\n");
+console.log(`Built ${npcRecords.length} NPCs: ${npcRecords.map(npc=>npc.name).join(", ")}.`);
 console.log(`Built ${specs.reduce((total,spec)=>total+spec.records.length,0)} EoC Items in ${packs.length} packs; Technique folders use Type → Element → Rank.`);

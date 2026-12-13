@@ -1,4 +1,4 @@
-import { JUTSU_TYPES, PHYSICAL_TYPES, ITEM_TYPES } from './config.mjs?v=0.3.19';
+import { JUTSU_TYPES, PHYSICAL_TYPES, ITEM_TYPES } from './config.mjs?v=0.3.25';
 const queues = new WeakMap();
 export function usesCombatAP(actor) {
   return Boolean(actor.inCombat && globalThis.game?.combat?.started);

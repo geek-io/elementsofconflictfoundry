@@ -1,6 +1,22 @@
-# Character creation and advancement
+# Charactermancer
 
-Open **Create Character** in the Actors directory for a new Shinobi, or **Creation & Advancement** on an owned PC sheet. Existing characters retain their attributes, Items, and XP; the purchase tabs use their current totals.
+Open **Charactermancer** in the Actors directory. Any player can use it; no Actor is created while you work and nothing is saved automatically. Closing the window with unsaved changes asks for confirmation.
+
+The steps follow the Playtest's creation chapter in order: Profession (PDF p.17), Primary Attributes and the Profession's +5 (p.19), Heritage (p.22), Appearance (p.23), Chakra Nature (p.29), Alignments and Nindo (p.30), Name and details, Starting Equipment (p.31), then spending the remaining 900 XP on Profession Advances and Techniques (p.18). Primary Attribute Bonuses, Secondary Attributes, Chakra, Plot Armor, and XP are shown in the side panel as you go. Every table can be rolled or chosen; rolls are posted to chat and listed in the roll history on the Review step.
+
+**Save to Chat** stores the character in a chat card. The player who saved it and any GM can reopen it from that card and save again; the card updates in place. **Save & Submit for GM Review** is available once every rule is satisfied. A GM opening the card can edit it, **Send Back with Note**, or **Approve & Export to Actors**, which creates the Actor, gives ownership to the player who saved the card, applies every purchase through the XP ledger, and opens the sheet. Exported cards become read-only and gain an **Open Sheet** button.
+
+Heritage rules read from the Heritage's Genin Boons and Banes: "You gain the Chakra Nature Affinity for X" sets the character's Nature to X without a roll and halves the learning cost of X Techniques; "incapable of learning techniques of the X Chakra Nature" blocks those Techniques. Child of the Pure Lands asks for three +1 and three −1 Bonus choices in the Heritage step. Clan Hiden discounts (Akimichi, Nara, Yamanaka) and Senju's chosen-art discount are not automated.
+
+Drag a Profession, Heritage, or Technique from a compendium or the Items tab onto the Charactermancer window to select or learn it; the usual limits and XP costs apply.
+
+Starting equipment configured on the Profession Item is added to Inventory on export. Choices printed in the Profession's text are typed into the Starting Equipment step and recorded in the character's Notes. Unspent XP is banked.
+
+# Advancement
+
+Dropping a Technique onto a PC sheet opens a prompt showing its learning XP cost with any Chakra Nature or Heritage discount. **Learn** deducts the XP, records it in the ledger, and adds the Technique. A GM can instead add it without spending XP; so can the owner of a sheet that does not track XP. NPC sheets add dropped Techniques directly.
+
+Open **Creation & Advancement** on an owned PC sheet to spend XP after creation. Existing characters retain their attributes, Items, and XP; the purchase tabs use their current totals.
 
 The Tables & Identity tab supports the Playtest's Profession table (PDF p.17), seven rolls of 2d10+35 with unique assignments and the Profession's +5 adjustment (p.19), appearance tables (p.23), Chakra Nature (p.29), and War/Peace alignments (p.30). Each table can also be chosen manually. Results and drafts are saved on the Actor. The book prints overlapping alignment ranges at 96; the first printed matching row is used.
 

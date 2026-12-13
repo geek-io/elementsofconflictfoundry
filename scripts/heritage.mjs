@@ -1,4 +1,4 @@
-import { ATTRIBUTES } from './config.mjs?v=0.3.19';
+import { ATTRIBUTES } from './config.mjs?v=0.3.25';
 export const HERITAGE_LISTS = ['modifiers', 'boons', 'banes'];
 const pending = new WeakMap();
 function enqueue(item, task) {

@@ -1,6 +1,6 @@
 // Two coin bowls adapted from Zweihander FortuneTracker (MIT; licenses/zweihander-MIT.txt).
-import { SYSTEM_ID } from './config.mjs?v=0.3.19';
-import { poolValues, requestPoolAction, registerPoolSocket } from './pools.mjs?v=0.3.19';
+import { SYSTEM_ID } from './config.mjs?v=0.3.25';
+import { poolValues, requestPoolAction, registerPoolSocket } from './pools.mjs?v=0.3.25';
 const { ApplicationV2, HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
 export class EocPoolWindow extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {

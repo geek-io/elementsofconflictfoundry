@@ -86,3 +86,46 @@ export const PERIL_STATES = [
   'Ignore 3 ranks',
   'Incapacitated',
 ];
+
+/** Tier ranks. The stored value is the number the rules multiply by (Chakra = Tier x (BB + WB)). */
+export const TIERS = [
+  { value: 1, label: 'Genin' },
+  { value: 2, label: 'Chunin' },
+  { value: 3, label: 'Jonin' },
+];
+/** Skill List descriptions, EoC Shinobi Playtest v1.0 p.10. */
+export const SKILL_DESCRIPTIONS = {
+  athletics: 'Climb, jump, leap, lift, row and swim.',
+  awareness: 'Find traps, avoid ambushes, notice details.',
+  bargain: 'Compromise, haggle, find a common agreement.',
+  bukijutsu: 'Use and preserve weaponry.',
+  chakraControl: 'Precise control and usage of Chakra in specific ways.',
+  charm: 'Entertain, flatter, be charismatic.',
+  coordination: 'Acrobatics, dodge ranged weapons and escape.',
+  disguise: 'Hide emotions, mimicry and theatrics.',
+  eavesdrop: 'Hide conversations, listen in, read lips.',
+  education: 'Research, knowledge of history and the world.',
+  folklore: 'Know cultures, religion, fairy tales and traditions.',
+  fuinjutsu: 'Creating, utilizing, and disarming of Fuinjutsu Seals.',
+  gamble: 'Play games of chance and cheat.',
+  genjutsu: 'Use of Illusion Techniques and recognition of effects caused by them.',
+  guile: 'Lie, manipulate others, plant seeds of doubt.',
+  handleAnimal: 'Care for, ride and train animals.',
+  handleVehicle: 'Drive a cart or carriage, pilot a boat.',
+  heal: 'Heal others from Damage, disease and Injury.',
+  intimidate: 'Coerce others using physicality and threats.',
+  leadership: 'Command allies and inspire others.',
+  navigation: 'Avoid getting lost, determine direction.',
+  ninjutsu: 'Use and recognition of Ninjutsu.',
+  resolve: 'Stay calm while in distress and resist horrific experiences.',
+  rumor: 'Gather and recall information from social encounters.',
+  scrutinize: 'Sense motives and intentions in others.',
+  skullduggery: 'Open locks, disarm traps, pick pockets.',
+  stealth: 'Ambush, hide, sneak and spy.',
+  strategy: 'Plan warfare and tactics in advance.',
+  survival: 'Survive in the wilderness, find food, water, shelter.',
+  taijutsu: 'Leveraging martial arts in combat.',
+  toughness: 'Withstand pain, endure physical ordeals, hold breath.',
+  tradecraft: 'Craft and repair equipment.',
+  warfare: 'Adapt to changing battlefield events in the moment.',
+};

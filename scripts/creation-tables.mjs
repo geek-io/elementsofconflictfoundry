@@ -143,20 +143,92 @@ export function tableResult(key, total) {
 }
 export const isDraftTechnique = (item) =>
   (item.system ?? {}).configured === false || (item.system ?? {}).contentStatus === 'draft';
+/** A Heritage the source document has not finished (no check mark there yet). */
+export const isDraftHeritage = (item) =>
+  item.type === 'heritage' && (item.system ?? {}).contentStatus === 'draft';
+/** Dropdown heading for a Heritage, from its section of the Heritage document. */
+export function heritageGroup(item) {
+  if (/^cursed blood\b/i.test(item.name ?? '')) return 'Cursed Blood Heritages';
+  const category = String(item.packCategory ?? (item.system ?? {}).category ?? '').trim();
+  if (!category || /^core$/i.test(category)) return '';
+  if (/^hidden leaf$|^konoha$/i.test(category)) return 'Konoha Heritages';
+  return /heritages$/i.test(category) ? category : `${category} Heritages`;
+}
+/** Heritage dropdown entries: ungrouped (core) first, then each heading in name order. */
+export function groupHeritages(entries) {
+  const rows = entries
+    .filter((e) => e.type === 'heritage' && !isDraftHeritage(e))
+    .map((e) => ({ value: e.uuid, label: e.name, group: heritageGroup(e) }));
+  return rows.sort(
+    (a, b) =>
+      Boolean(a.group) - Boolean(b.group) || a.group.localeCompare(b.group) || a.label.localeCompare(b.label),
+  );
+}
+/** The same entries as `<optgroup>` sections; the first section (no label) holds the core Heritages. */
+export function heritageOptionGroups(entries, selected = '') {
+  const groups = [];
+  for (const row of groupHeritages(entries)) {
+    let group = groups.find((g) => g.label === row.group);
+    if (!group) groups.push((group = { label: row.group, options: [] }));
+    group.options.push({ value: row.value, label: row.label, selected: row.value === selected });
+  }
+  return groups;
+}
+/** The first element of a Chakra Nature string, for tinting sheets ("Fire / Wind" gives "fire"). */
+export const primaryNature = (value) => {
+  const nature = natureTokens(value)[0] ?? '';
+  return ['water', 'fire', 'wind', 'lightning', 'earth', 'yin', 'yang', 'ice', 'smoke'].includes(nature)
+    ? nature
+    : '';
+};
 export const TECHNIQUE_XP = { E: 100, D: 200, C: 300, B: 400, A: 500, S: 600 };
-export function techniqueLearningCost(item, nature) {
+export const BASIC_NATURES = ['Water', 'Fire', 'Wind', 'Lightning', 'Earth', 'Yin', 'Yang', 'Undiscovered'];
+/** Split a Nature string such as "Fire / Wind" or "Ice-Release" into lowercase element names. */
+export const natureTokens = (value) =>
+  String(value ?? '')
+    .toLowerCase()
+    .split(/[,/;+]|\band\b/)
+    .map((s) => s.trim().replace(/[\s-]*(release|natured?)$/, ''))
+    .filter(Boolean);
+const isGeninTier = (tier) => Number(tier) === 1 || /genin/i.test(String(tier ?? ''));
+/**
+ * Read the Genin-tier Chakra Nature rules printed on a Heritage:
+ * a Boon granting "the Chakra Nature Affinity for X" and a Bane making the
+ * character "incapable of learning techniques of the X Chakra Nature".
+ */
+export function heritageNatureRules(system = {}) {
+  const collect = (rows, pattern) => {
+    const found = [];
+    for (const row of rows ?? [])
+      if (isGeninTier(row.tier))
+        for (const match of String(row.description ?? '').matchAll(pattern))
+          if (!found.includes(match[1])) found.push(match[1]);
+    return found;
+  };
+  return {
+    affinities: collect(system.boons, /Chakra Nature Affinity for ([A-Z][A-Za-z]+)/g),
+    prohibited: collect(
+      system.banes,
+      /incapable of learning techniques of the ([A-Z][A-Za-z]+) Chakra Nature/g,
+    ),
+  };
+}
+export const techniqueProhibited = (item, prohibited = []) => {
+  const elements = natureTokens((item.system ?? {}).nature);
+  return prohibited.find((nature) => elements.includes(String(nature).toLowerCase())) ?? null;
+};
+/**
+ * Learning XP for a Technique. A matching Chakra Nature halves the cost;
+ * `affinities` adds Natures a Heritage always treats the character as having.
+ */
+export function techniqueLearningCost(item, nature, affinities = []) {
   const s = item.system ?? {},
     base = s.xpCost ?? TECHNIQUE_XP[s.jutsuRank];
   if (!Number.isInteger(base) || base < 0) return null;
-  const own = String(nature ?? '')
-    .toLowerCase()
-    .split(/[,/;+]|\band\b/)
-    .map((s) => s.trim())
-    .filter((s) => s && s !== 'undiscovered');
-  const elements = String(s.nature ?? '')
-    .toLowerCase()
-    .split(/[,/;+]|\band\b/)
-    .map((s) => s.trim());
+  const own = [...natureTokens(nature), ...affinities.flatMap(natureTokens)].filter(
+    (n) => n !== 'undiscovered',
+  );
+  const elements = natureTokens(s.nature);
   const discounted = own.some((n) => elements.includes(n));
   return { base, cost: discounted ? Math.ceil(base / 2) : base, discounted };
 }

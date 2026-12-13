@@ -1,0 +1,371 @@
+<section class="eoc-cm">
+  <header class="eoc-cm-header">
+    <div class="eoc-cm-title">
+      <h2>{{#if draft.name}}{{draft.name}}{{else}}New Shinobi{{/if}}</h2>
+      <p class="eoc-cm-status {{#if dirty}}unsaved{{/if}}">
+        {{statusLabel}} · created by {{author}}
+        <strong class="eoc-cm-unsaved" {{#unless dirty}}hidden{{/unless}}>· Unsaved changes</strong>
+      </p>
+    </div>
+    <div class="eoc-xp-summary" data-tooltip-html="{{tips.xp}}" data-tooltip-class="eoc-rules-tooltip">
+      <div class="eoc-xp-numbers">
+        <strong class="eoc-xp-general">{{summary.xp.general}} <small>General XP</small></strong>
+        {{#if summary.xp.restrictedTotal}}<strong class="eoc-xp-restricted">{{summary.xp.restricted}} <small>Technique-only XP</small></strong>{{/if}}
+      </div>
+      <div class="eoc-xp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="{{summary.xp.total}}" aria-valuenow="{{summary.xp.spent}}"><span style="width: {{xpPercent}}%"></span></div>
+      <span>{{summary.xp.spent}} spent of {{summary.xp.total}}</span>
+    </div>
+  </header>
+
+  {{#if error}}<p class="eoc-import-error" role="alert">{{error}}</p>{{/if}}
+  {{#if draft.gmNote}}{{#unless gm}}<p class="eoc-cm-note"><strong>GM note:</strong> {{draft.gmNote}}</p>{{/unless}}{{/if}}
+
+  <div class="eoc-cm-layout">
+    <nav class="eoc-cm-steps">
+      {{#each steps}}
+      <button type="button" data-action="step" data-step="{{id}}" class="{{#if active}}selected{{/if}} {{#if done}}done{{/if}}" data-tooltip="{{tooltip}}" data-tooltip-direction="RIGHT" {{#if ../busy}}disabled{{/if}}>
+        <span class="eoc-cm-step-number">{{#if done}}<i class="fa-solid fa-check" aria-hidden="true"></i>{{else}}{{number}}{{/if}}</span>
+        <span class="eoc-cm-step-label">{{label}}</span>
+      </button>
+      {{/each}}
+    </nav>
+
+    <div class="eoc-cm-body">
+      <h3 class="eoc-cm-step-title">{{step.label}}{{#if step.page}} <small>EoC PDF p.{{step.page}}</small>{{/if}}</h3>
+      <fieldset class="eoc-cm-fields" {{#if busy}}disabled{{/if}} {{#if locked}}disabled{{/if}}>
+
+        {{#if is.profession}}
+        <p>Roll 1d100 or choose the Profession that suits your concept. You start with 1,000 XP and immediately spend 100 XP on its Specialist Trait.</p>
+        <div class="eoc-cm-pick">
+          <label>Profession
+            <select data-field="profession">
+              <option value="">Choose…</option>
+              {{selectOptions professions selected=draft.profession valueAttr="value" labelAttr="label"}}
+            </select>
+          </label>
+          <button type="button" data-action="rollTable" data-table="profession">Roll d100</button>
+        </div>
+        {{#if summary.profession}}
+        <p><strong>Specialist Trait:</strong>
+          {{#if summary.specialist}}<span data-tooltip-html="{{specialistTooltip}}" data-tooltip-class="eoc-rules-tooltip">{{summary.specialist.name}}</span> (100 XP){{else}}none linked{{/if}}
+          {{#if summary.professionAttribute}} · <strong>Attribute adjustment:</strong> +5 {{professionAttributeLabel}}{{/if}}
+        </p>
+        <div class="eoc-cm-description">{{{professionDescription}}}</div>
+        {{/if}}
+        {{/if}}
+
+        {{#if is.attributes}}
+        <p>Roll 2d10+35 seven times, then place the results in any order. Your Profession adds +5 to one attribute. Bonuses equal the tens digit.</p>
+        <button type="button" data-action="rollAttributes">{{#if summary.rolled}}Re-roll{{else}}Roll{{/if}} Seven Attributes · 2d10+35</button>
+        {{#if summary.rolled}}
+        <div class="eoc-cm-grid">
+          {{#each assignments}}
+          <label>{{label}}{{#if adjusted}} <small>+5 from Profession</small>{{/if}}
+            <select data-assignment="{{key}}">{{selectOptions choices selected=assignment valueAttr="value" labelAttr="label"}}</select>
+          </label>
+          {{/each}}
+        </div>
+        <p class="eoc-muted">Choosing a roll that another attribute holds swaps the two.</p>
+        {{/if}}
+        {{/if}}
+
+        {{#if is.heritage}}
+        <p>Your Heritage adjusts Primary Attribute Bonuses and grants Boons and Banes. Only Genin-tier entries apply at creation.</p>
+        <label>Heritage
+          <select data-field="heritage">
+            <option value="">Choose…</option>
+            {{#each heritageGroups}}{{#if label}}<optgroup label="{{label}}">{{/if}}{{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}{{#if label}}</optgroup>{{/if}}{{/each}}
+          </select>
+        </label>
+        {{#if summary.heritage}}
+        {{#if heritageChoices}}
+        <p>Choose three different Bonuses for +1 and three other Bonuses for −1.</p>
+        <table class="eoc-cm-choices">
+          <thead><tr><th>Bonus</th><th>+1</th><th>−1</th></tr></thead>
+          <tbody>
+            {{#each heritageChoices}}
+            <tr>
+              <td>{{label}}</td>
+              <td><input type="checkbox" data-heritage-choice="plus:{{key}}" {{checked plus}}></td>
+              <td><input type="checkbox" data-heritage-choice="minus:{{key}}" {{checked minus}}></td>
+            </tr>
+            {{/each}}
+          </tbody>
+        </table>
+        {{else}}
+        <p><strong>Heritage modifiers:</strong> {{#each heritageModifiers}}{{this}}{{#unless @last}}, {{/unless}}{{else}}none{{/each}}</p>
+        {{/if}}
+        {{#if summary.natureLocked}}<p><strong>Chakra Nature:</strong> this Heritage sets your Nature to {{#each summary.natureRules.affinities}}{{this}}{{#unless @last}} or {{/unless}}{{/each}}; you do not roll for it, and its Techniques cost half XP.</p>{{/if}}
+        {{#each summary.natureRules.prohibited}}<p><strong>Restriction:</strong> cannot learn {{this}} Nature Techniques.</p>{{/each}}
+        <h4>Genin Boons</h4>
+        {{#each heritageBoons}}<p><strong>{{name}}:</strong> {{description}}</p>{{else}}<p>None listed.</p>{{/each}}
+        <h4>Genin Banes</h4>
+        {{#each heritageBanes}}<p><strong>{{name}}:</strong> {{description}}</p>{{else}}<p>None listed.</p>{{/each}}
+        <details><summary>Full Heritage description</summary><div class="eoc-cm-description">{{{heritageDescription}}}</div></details>
+        {{/if}}
+        {{/if}}
+
+        {{#if is.appearance}}
+        <p>Roll d100, choose each detail, or pick <strong>Write in…</strong> to describe it in your own words. Appearance has no effect on game mechanics.</p>
+        <div class="eoc-cm-tables">
+          {{#each tables}}
+          <div class="eoc-cm-pick {{#if custom}}eoc-cm-written{{/if}}">
+            <label>{{label}}
+              <select data-appearance="{{id}}">
+                <option value="">Choose…</option>
+                {{#each choices}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+                <option value="{{@root.writeInValue}}" {{#if custom}}selected{{/if}}>Write in…</option>
+              </select>
+              {{#if custom}}<input type="text" data-field="{{id}}" value="{{value}}" maxlength="80" placeholder="Describe your {{label}}" aria-label="{{label}}, written in">{{/if}}
+            </label>
+            <button type="button" data-action="rollTable" data-table="{{id}}">Roll d100</button>
+          </div>
+          {{/each}}
+        </div>
+        {{/if}}
+
+        {{#if is.nature}}
+        {{#if summary.natureLocked}}
+        <p>{{summary.heritage.name}} grants this Chakra Nature Affinity, so you do not roll.</p>
+        {{else}}
+        <p>Roll d100 or choose. A matching Nature halves the XP cost of learning its Techniques. Undiscovered grants 500 extra XP that can only buy Techniques.</p>
+        {{/if}}
+        <div class="eoc-cm-pick">
+          <label>Chakra Nature
+            <select data-field="nature"><option value="">Choose…</option>{{selectOptions natureChoices selected=draft.nature valueAttr="value" labelAttr="label"}}</select>
+          </label>
+          {{#unless summary.natureLocked}}<button type="button" data-action="rollTable" data-table="nature">Roll d100</button>{{/unless}}
+        </div>
+        {{/if}}
+
+        {{#if is.alignment}}
+        <p>Your War Alignment is a weakness that surfaces under stress; your Peace Alignment is the strength you strive for.</p>
+        <div class="eoc-cm-tables">
+          {{#each tables}}
+          <div class="eoc-cm-pick">
+            <label>{{label}}
+              <select data-field="{{id}}"><option value="">Choose…</option>{{selectOptions choices selected=value valueAttr="value" labelAttr="label"}}</select>
+            </label>
+            <button type="button" data-action="rollTable" data-table="{{id}}">Roll d100</button>
+          </div>
+          {{/each}}
+        </div>
+        <p class="eoc-muted">The printed table overlaps at 96; the first printed row is used.</p>
+        <label>Nindo<textarea data-field="nindo" rows="3">{{draft.nindo}}</textarea></label>
+        <label>Unique memento<input type="text" data-field="memento" value="{{draft.memento}}"></label>
+        {{/if}}
+
+        {{#if is.identity}}
+        <div class="eoc-cm-grid">
+          <label>Character name<input type="text" data-field="name" value="{{draft.name}}"></label>
+          <label>Village<input type="text" data-field="village" value="{{draft.village}}"></label>
+          <label>Age<input type="text" data-field="age" value="{{draft.age}}"></label>
+          <label>Gender<input type="text" data-field="gender" value="{{draft.gender}}"></label>
+        </div>
+        <label>Background<textarea data-field="background" rows="6">{{draft.background}}</textarea></label>
+        {{/if}}
+
+        {{#if is.equipment}}
+        {{#if summary.profession}}
+        <h4>{{summary.profession.name}} starting kit</h4>
+        {{#if kit.length}}
+        <div class="eoc-cm-kit">
+          {{#each kit}}{{#if uuid}}<button type="button" class="eoc-cm-kit-item" data-action="view" data-uuid="{{uuid}}" data-tooltip-html="{{tooltip}}" data-tooltip-class="eoc-rules-tooltip">{{text}}</button>{{else}}<span class="eoc-cm-kit-text {{#if choice}}choice{{/if}}">{{text}}</span>{{/if}}{{/each}}
+        </div>
+        <p class="eoc-muted">Highlighted entries are added to Inventory on export; hover one to see what it does, or click to open it.{{#if kitHasChoices}} Dashed entries are yours to choose: find the Item below and use <strong>Take from kit</strong>, which costs no ryo.{{/if}}</p>
+        {{else}}<p>See the Profession's description for its starting equipment.</p>{{/if}}
+        {{#if grantedEquipment.length}}<p><strong>Also added on export:</strong> {{#each grantedEquipment}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}</p>{{/if}}
+
+        <div class="eoc-cm-ryo {{#if ryo.over}}over{{/if}}">
+          <div><strong>{{ryo.left}}</strong> <small>left of {{ryo.total}}</small></div>
+          <div class="eoc-xp-bar" role="progressbar" aria-label="Ryo spent"><span style="width: {{ryo.percent}}%"></span></div>
+          <small>{{ryo.spent}} spent. Unspent ryo goes to the character's Currency.</small>
+        </div>
+
+        <h4>Your equipment</h4>
+        {{#each gearLines}}
+        <div class="eoc-item-row eoc-cm-gear-line {{#if free}}free{{/if}}">
+          <button type="button" class="eoc-item-name" data-action="view" data-uuid="{{uuid}}" {{#if tooltip}}data-tooltip-html="{{tooltip}}" data-tooltip-class="eoc-rules-tooltip"{{/if}}>{{name}}{{#if problem}}<small>{{problem}}</small>{{/if}}</button>
+          <span class="eoc-cm-qty"><button type="button" class="eoc-icon" data-action="buyGear" data-uuid="{{uuid}}" data-free="{{free}}" data-delta="-1" aria-label="One fewer {{name}}" {{#unless @root.editable}}disabled{{/unless}}>−</button><strong>{{quantity}}</strong><button type="button" class="eoc-icon" data-action="buyGear" data-uuid="{{uuid}}" data-free="{{free}}" data-delta="1" aria-label="One more {{name}}" {{#unless @root.editable}}disabled{{/unless}}>+</button></span>
+          <span class="eoc-cm-cost {{#if free}}discounted{{/if}}">{{costLabel}}</span>
+        </div>
+        {{else}}<p class="eoc-empty">Nothing bought or chosen yet.</p>{{/each}}
+
+        <h4>Buy equipment</h4>
+        <div class="eoc-cm-filters eoc-cm-shop-filters">
+          <input type="search" data-shop-search value="{{shop.query}}" placeholder="Search name, type, or quality" aria-label="Search equipment">
+          <label>Type
+            <select data-shop="type"><option value="">All types</option>{{#each shop.types}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+          </label>
+          <label>Category
+            <select data-shop="category"><option value="">All categories</option>{{#each shop.categories}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+          </label>
+          <label>Quality
+            <select data-shop="quality"><option value="">Any Quality</option>{{#each shop.qualities}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+          </label>
+          <label class="eoc-cm-check"><input type="checkbox" data-shop="affordable" {{checked shop.affordable}}> Only what I can afford</label>
+          <label class="eoc-cm-sort">Sort by
+            <select data-shop="sort">{{#each shop.sorts}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+          </label>
+          {{#if shop.filtered}}<button type="button" data-action="clearShop">Clear filters</button>{{/if}}
+        </div>
+        <p class="eoc-muted">{{stockCountLabel}} shown. Hover a name to see what it does; click it to open the Item.</p>
+        {{#each stock}}
+        <div class="eoc-item-row eoc-cm-stock" data-type="{{type}}">
+          <button type="button" class="eoc-item-name" data-action="view" data-uuid="{{uuid}}" data-tooltip-html="{{tooltip}}" data-tooltip-class="eoc-rules-tooltip">{{name}}{{#if owned}} <em>×{{owned}}</em>{{/if}}<small>{{typeLabel}} · {{category}}{{#if detail}} · {{detail}}{{/if}}</small></button>
+          <span class="eoc-cm-cost">{{priceLabel}}</span>
+          {{#if @root.kitHasChoices}}<button type="button" class="eoc-btn-kit" data-action="buyGear" data-uuid="{{uuid}}" data-free="true" data-tooltip="Take this as one of your Profession's kit choices. Costs no ryo; your GM checks it on review." {{#unless @root.editable}}disabled{{/unless}}>Take from kit</button>{{/if}}
+          <button type="button" class="eoc-btn-learn" data-action="buyGear" data-uuid="{{uuid}}" {{#unless canBuy}}disabled{{/unless}} {{#if blocker}}data-tooltip="{{blocker}}"{{/if}}>Buy</button>
+        </div>
+        {{else}}<p class="eoc-empty">No equipment matches these filters.</p>{{/each}}
+
+        <label>Notes for your GM
+          <textarea data-field="equipmentNotes" rows="3" placeholder="Anything the lists above cannot show, such as the clothing you wear.">{{draft.equipmentNotes}}</textarea>
+        </label>
+        {{else}}<p>Choose a Profession first.</p>{{/if}}
+        {{/if}}
+
+        {{#if is.advances}}
+        {{#if summary.profession}}
+        <p>Each {{summary.profession.name}} advance costs {{advanceCost}} General XP. A Skill Rank adds +10% and can be bought once per Skill; a Bonus Advance adds +1 to that Bonus. Click a purchased advance to refund it.</p>
+        {{#each advanceGroups}}
+        <h4>{{label}}</h4>
+        <div class="eoc-cm-advances">
+          {{#each slots}}
+          <button type="button" class="eoc-cm-advance {{#if bought}}bought{{/if}}" data-action="toggleAdvance" data-group="{{group}}" data-index="{{index}}"
+            {{#if disabled}}disabled{{/if}} {{#if tooltip}}data-tooltip-html="{{tooltip}}" data-tooltip-class="eoc-rules-tooltip"{{else}}{{#if blocker}}data-tooltip="{{blocker}}"{{/if}}{{/if}}>
+            <strong>{{name}}</strong><small>{{#if bought}}Purchased · click to refund{{else}}{{@root.advanceCost}} XP{{/if}}</small>
+          </button>
+          {{/each}}
+        </div>
+        {{/each}}
+        <h4>Skills outside your Profession</h4>
+        <p class="eoc-muted">A Skill Rank in a Skill {{summary.profession.name}} does not list costs {{offSkillCost}} General XP, twice the usual price. Each can be bought once.</p>
+        <div class="eoc-cm-advances">
+          {{#each offSkills}}
+          <button type="button" class="eoc-cm-advance eoc-cm-offskill {{#if bought}}bought{{/if}}" data-action="toggleOffSkill" data-skill="{{key}}" data-attribute="{{attribute}}"
+            {{#if disabled}}disabled{{/if}} {{#if blocker}}data-tooltip="{{blocker}}"{{else}}data-tooltip-html="{{tooltip}}" data-tooltip-class="eoc-rules-tooltip"{{/if}}>
+            <strong>{{name}}</strong><small>{{#if bought}}Purchased · click to refund{{else}}{{attributeLabel}} · {{@root.offSkillCost}} XP{{/if}}</small>
+          </button>
+          {{/each}}
+        </div>
+        {{else}}<p>Choose a Profession first.</p>{{/if}}
+        {{/if}}
+      </fieldset>
+
+      {{#if is.techniques}}
+      <p>{{summary.techniques.length}} / {{summary.techniqueLimit}} Techniques (limit is 3 + Intelligence Bonus). Rank prices: E 100, D 200, C 300, B 400, A 500, S 600 XP; a matching Chakra Nature halves the cost.</p>
+      <div class="eoc-cm-filters">
+        <input type="search" data-technique-search value="{{query}}" placeholder="Search name, nature, rank, or type" aria-label="Search Techniques">
+        <label>Chakra Nature
+          <select data-filter="nature"><option value="">All Natures</option>{{selectOptions filterOptions.nature selected=filters.nature valueAttr="value" labelAttr="label"}}</select>
+        </label>
+        <label>Rank
+          <select data-filter="rank"><option value="">All Ranks</option>{{selectOptions filterOptions.rank selected=filters.rank valueAttr="value" labelAttr="label"}}</select>
+        </label>
+        <label>Type
+          <select data-filter="type"><option value="">All Types</option>{{selectOptions filterOptions.type selected=filters.type valueAttr="value" labelAttr="label"}}</select>
+        </label>
+        <label class="eoc-cm-check"><input type="checkbox" data-affordable-only {{checked affordableOnly}}> Only what I can learn now</label>
+        {{#if filtered}}<button type="button" data-action="clearFilters">Clear filters</button>{{/if}}
+      </div>
+      <p class="eoc-muted">{{techniqueCountLabel}} shown. Hover a name for its full rules; click it to open the Item.</p>
+      {{#each techniqueList}}
+      <div class="eoc-item-row eoc-technique-row {{#if bought}}eoc-cm-bought{{/if}}" data-nature="{{nature}}" data-rank="{{rank}}">
+        <span class="eoc-rank" data-rank="{{rank}}" data-tooltip="{{rank}}-Rank">{{rank}}</span>
+        <button type="button" class="eoc-item-name" data-action="view" data-uuid="{{uuid}}" data-tooltip-html="{{tooltip}}" data-tooltip-class="eoc-rules-tooltip">{{name}}<small>{{type}}</small></button>
+        <span class="eoc-chip" data-nature="{{nature}}">{{nature}}</span>
+        <span class="eoc-cm-cost {{#if discounted}}discounted{{/if}}" {{#if discounted}}data-tooltip="Half cost: matches your Chakra Nature"{{/if}}>{{#if priced}}{{#if discounted}}<s>{{base}}</s> {{/if}}{{cost}} XP{{else}}No XP cost set{{/if}}</span>
+        <button type="button" class="{{#if bought}}eoc-btn-forget{{else}}eoc-btn-learn{{/if}}" data-action="toggleTechnique" data-uuid="{{uuid}}" {{#if disabled}}disabled data-tooltip="{{blocker}}"{{/if}} {{#if @root.locked}}disabled{{/if}}>{{#if bought}}Forget{{else}}Learn{{/if}}</button>
+      </div>
+      {{else}}<p>No Techniques match these filters.</p>{{/each}}
+      {{/if}}
+
+      {{#if is.review}}
+      {{#if summary.problems.length}}
+      <div class="eoc-cm-problems"><strong>Still to do</strong><ul>{{#each summary.problems}}<li>{{this}}</li>{{/each}}</ul></div>
+      {{else}}<p class="eoc-cm-ready">This character follows the creation rules and is ready for GM review.</p>{{/if}}
+      {{#each summary.notes}}<p class="eoc-muted">{{this}}</p>{{/each}}
+
+      <div class="eoc-cm-review">
+        <div>
+          <h4>Identity</h4>
+          {{#each review.identity}}<p><strong>{{label}}:</strong> {{value}}</p>{{/each}}
+          {{#if draft.nindo}}<p><strong>Nindo:</strong> {{draft.nindo}}</p>{{/if}}
+          {{#if draft.memento}}<p><strong>Memento:</strong> {{draft.memento}}</p>{{/if}}
+          {{#if draft.background}}<p><strong>Background:</strong> {{draft.background}}</p>{{/if}}
+          {{#if draft.equipmentNotes}}<p><strong>Equipment choices:</strong> {{draft.equipmentNotes}}</p>{{/if}}
+        </div>
+        <div>
+          <h4>Purchases</h4>
+          <p><strong>Specialist Trait:</strong> {{#if summary.specialist}}{{summary.specialist.name}} (100 XP){{else}}—{{/if}}</p>
+          {{#each review.advances}}<p><strong>{{label}}:</strong> {{#each names}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}</p>{{/each}}
+          <p><strong>Techniques:</strong> {{#each review.techniques}}{{this}}{{#unless @last}}, {{/unless}}{{else}}none{{/each}}</p>
+          {{#if review.kit.length}}<p><strong>Starting kit:</strong> {{#each review.kit}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}</p>{{/if}}
+          <p><strong>Equipment:</strong> {{#each review.gear}}{{this}}{{#unless @last}}, {{/unless}}{{else}}none bought{{/each}}</p>
+          <p><strong>Ryo:</strong> {{review.ryo}}</p>
+          <p><strong>Plot Armor:</strong> {{summary.plotArmor}}</p>
+        </div>
+      </div>
+      <details><summary>Roll history ({{review.history.length}})</summary>
+        {{#each review.history}}<p>{{label}}: {{#if total}}{{total}} → {{/if}}{{result}} (PDF p.{{page}})</p>{{else}}<p>No rolls were made; every choice was picked.</p>{{/each}}
+      </details>
+
+      {{#if gm}}
+      <label>GM note to the player<textarea data-gm-note rows="2" {{#if exported}}disabled{{/if}}>{{draft.gmNote}}</textarea></label>
+      {{/if}}
+      <div class="eoc-cm-actions">
+        {{#if exported}}
+        <button type="button" data-action="openSheet">Open Character Sheet</button>
+        {{else}}
+        {{#if editable}}
+        <button type="button" data-action="save" {{#if busy}}disabled{{/if}}>Save to Chat</button>
+        <button type="button" data-action="submit" {{#if busy}}disabled{{/if}} {{#unless summary.complete}}disabled data-tooltip="Finish the items listed above first."{{/unless}}>Save &amp; Submit for GM Review</button>
+        {{/if}}
+        {{#if gm}}{{#if saved}}
+        <button type="button" data-action="sendBack" {{#if busy}}disabled{{/if}}>Send Back with Note</button>
+        {{/if}}
+        <button type="button" data-action="exportActor" {{#if busy}}disabled{{/if}} {{#unless summary.complete}}disabled data-tooltip="Finish the items listed above first."{{/unless}}>Approve &amp; Export to Actors</button>
+        {{/if}}
+        {{/if}}
+      </div>
+      {{#unless gm}}{{#unless exported}}<p class="eoc-muted">Nothing is saved until you press Save. Your GM reviews the saved character and exports it to the Actors tab.</p>{{/unless}}{{/unless}}
+      {{/if}}
+    </div>
+
+    <aside class="eoc-cm-summary">
+      <h4>Attributes</h4>
+      <table>
+        <thead><tr><th></th><th>%</th><th>Bonus</th></tr></thead>
+        <tbody>
+          {{#each attributeRows}}
+          <tr data-attribute="{{key}}" data-tooltip-html="{{tooltip}}" data-tooltip-class="eoc-rules-tooltip">
+            <td>{{label}}</td>
+            <td>{{#if value}}{{value}}{{else}}—{{/if}}</td>
+            <td>{{#if value}}{{bonus}}{{#if modifier}} <small data-tooltip="Heritage">{{modifier}}H</small>{{/if}}{{#if advances}} <small data-tooltip="Bonus Advances">{{advances}}A</small>{{/if}}{{else}}—{{/if}}</td>
+          </tr>
+          {{/each}}
+        </tbody>
+      </table>
+      {{#if summary.secondary}}
+      <h4>Secondary</h4>
+      <div class="eoc-cm-stats">
+        <div data-tooltip-html="{{tips.initiative}}" data-tooltip-class="eoc-rules-tooltip"><span>Initiative</span><strong>{{summary.secondary.initiative}}</strong></div>
+        <div data-tooltip-html="{{tips.movement}}" data-tooltip-class="eoc-rules-tooltip"><span>Movement</span><strong>{{summary.secondary.movement}}</strong></div>
+        <div class="damage" data-tooltip-html="{{tips.damageThreshold}}" data-tooltip-class="eoc-rules-tooltip"><span>Damage Thr.</span><strong>{{summary.secondary.damageThreshold}}</strong></div>
+        <div class="peril" data-tooltip-html="{{tips.perilThreshold}}" data-tooltip-class="eoc-rules-tooltip"><span>Peril Thr.</span><strong>{{summary.secondary.perilThreshold}}</strong></div>
+        <div data-tooltip-html="{{tips.encumbrance}}" data-tooltip-class="eoc-rules-tooltip"><span>Encumbrance</span><strong>{{summary.secondary.encumbrance}}</strong></div>
+        <div data-tooltip-html="{{tips.techniqueLimit}}" data-tooltip-class="eoc-rules-tooltip"><span>Tech. limit</span><strong>{{summary.secondary.techniqueLimit}}</strong></div>
+        <div class="chakra" data-tooltip-html="{{tips.chakra}}" data-tooltip-class="eoc-rules-tooltip"><span>Chakra</span><strong>{{summary.secondary.chakraMax}}</strong></div>
+        <div class="plot" data-tooltip-html="{{tips.plotArmor}}" data-tooltip-class="eoc-rules-tooltip"><span>Plot Armor</span><strong>{{summary.plotArmor}}</strong></div>
+      </div>
+      {{/if}}
+    </aside>
+  </div>
+
+  <footer class="eoc-cm-footer">
+    <button type="button" data-action="back" {{#if first}}disabled{{/if}} {{#if busy}}disabled{{/if}}>Back</button>
+    {{#if editable}}{{#unless is.review}}<button type="button" data-action="save" {{#if busy}}disabled{{/if}}>Save to Chat</button>{{/unless}}{{/if}}
+    <button type="button" data-action="next" {{#if last}}disabled{{/if}} {{#if busy}}disabled{{/if}}>Next</button>
+  </footer>
+</section>

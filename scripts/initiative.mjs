@@ -1,4 +1,4 @@
-import { postRollCard, totalCardContext } from './chat.mjs?v=0.3.19';
+import { postRollCard, totalCardContext } from './chat.mjs?v=0.3.25';
 export const INITIATIVE_FORMULA = '1d10 + @secondary.initiative';
 export function configureInitiative() {
   CONFIG.Combat.initiative.formula = INITIATIVE_FORMULA;

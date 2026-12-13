@@ -5,8 +5,52 @@ A Foundry VTT v14 game system for *Elements of Conflict Zwei*, starting from the
 - System by: Nexus Flameheart of Nexus of Fantasy
 - Built off of Zweihander: Grim and Perilous RPG published by Grim and Perilous Studios, LLC
 - Foundry development by: Geek IO Dev Team
+- [Official Elements of Conflict Discord](https://discord.gg/NfCKFqufM)
 - [Geek IO Discord](https://geek-io.net/discord)
 - Icons: [RPG-Awesome](https://github.com/nagoshiashumari/Rpg-Awesome) by Daniela Howe and Ivan Montiel (BSD 2-Clause Simplified; font/CSS notices included), and [Game-icons.net](https://game-icons.net) by Lorc and Delapouite (CC-BY-3.0). [Credits and bundled licenses](ICON-CREDITS.md).
+
+# v 0.3.25
+
+- In the Charactermancer, a Skill Rank in a Skill your Profession does not list can be bought for 200 General XP, twice the usual cost, once per Skill.
+
+# v 0.3.24
+
+- Uzumaki characters now calculate their Chakra Pool with their Genin Boon, Tier × (Brawn Bonus + Willpower Bonus) + Intelligence Bonus, on the character sheet and in the Charactermancer.
+- Techniques you have chosen in the Charactermancer move to the top of the Technique list.
+
+# v 0.3.23
+
+- The Charactermancer's Starting Equipment step now has a shop: buy Items with your Profession's starting ryo, with a search bar, Type, Category, and Quality dropdowns, sorting, and an "only what I can afford" filter.
+- Items named in the starting kit are linked, show their tooltips, and are added to Inventory on export along with purchases; unspent ryo becomes the character's Currency.
+- Kit entries that are a choice (such as "1 weapon with the Finesse Quality") can be taken from the shop list at no cost.
+- Appearance details can be written in instead of chosen from the tables.
+- A world copy of a compendium Heritage keeps its compendium heading in the Heritage list.
+
+# v 0.3.22
+
+- Character sheets and the Charactermancer lean toward the colour of the character's Chakra Nature once one is set.
+- The Heritage list is grouped under headings: Cursed Blood Heritages and Konoha Heritages, with the core Heritages first.
+- Draft Heritages are hidden from character creation until they are finished in the Heritage document.
+- The Charactermancer lists compendium content only; a world Item appears when it replaces a compendium Item of the same name or is dragged in.
+
+# v 0.3.21
+
+- Recoloured the character sheet, NPC sheet, and Charactermancer: each Primary Attribute, Chakra Nature, and Technique Rank now has its own colour, with clearer cards, tabs, and trackers.
+- Item row buttons are now one aligned group of equal height, with Attack, Damage, Use, and Equip distinguished by colour.
+- Character and NPC sheets grow bloodier as the Damage track worsens; each user can turn this off in the system settings.
+- Added tooltips for Skills (with their descriptions and chance breakdown), Primary Attributes, thresholds, trackers, derived statistics, and every Item type, including what each weapon Quality does.
+- Tier is now a Genin / Chunin / Jonin dropdown.
+- The Charactermancer's Technique list gains Chakra Nature, Rank, and Type dropdown filters alongside the search bar, plus step progress marks and an XP bar.
+
+# v 0.3.20
+
+- Added the Charactermancer to the Actors tab: a step-by-step character builder following the Playtest's creation rules, with a live attribute, Bonus, and XP summary.
+- Charactermancer characters save to a chat card on request; the player who saved it and any GM can reopen it, and the GM can review it, send it back with a note, or export it to the Actors tab.
+- Heritages that grant a Chakra Nature Affinity now set that Nature without a roll and halve its Technique learning costs; Heritages barred from a Nature cannot learn its Techniques.
+- Child of the Pure Lands Bonus choices are made inside the Charactermancer.
+- Updated the Aburame Heritage's Boons and Banes to the current Heritage Expansion text.
+- Added the EoC · NPCs compendium with the Bear, Genin (Rime), and Inuzuka Ninken, and the EoC · Heritage Traits compendium with Activate Doujutsu and Eyes of the Ceaseless Void.
+- Dropping a Technique onto a character sheet now learns it and deducts its XP cost; Professions, Heritages, and Techniques can also be dropped onto the Charactermancer.
 
 # v 0.3.19
 

@@ -1,4 +1,4 @@
-import { SYSTEM_ID } from './config.mjs?v=0.3.19';
+import { SYSTEM_ID } from './config.mjs?v=0.3.25';
 
 /** Use AA's public API after gameplay costs and chat have committed. */
 export async function animateItemUse(actor, item, message, { targets } = {}) {
