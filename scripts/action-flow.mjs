@@ -1,4 +1,4 @@
-import { JUTSU_TYPES, PHYSICAL_TYPES, ITEM_TYPES } from './config.mjs?v=0.3.25';
+import { JUTSU_TYPES, PHYSICAL_TYPES, ITEM_TYPES } from './config.mjs?v=0.3.32';
 const queues = new WeakMap();
 export function usesCombatAP(actor) {
   return Boolean(actor.inCombat && globalThis.game?.combat?.started);
@@ -18,6 +18,19 @@ export function creationTypes(section) {
       : section === 'jutsu'
         ? JUTSU_TYPES
         : ITEM_TYPES;
+}
+export function spendActionPoints(actor, ap, task) {
+  return actorAction(actor, async () => {
+    const before = actor.system.actions;
+    if (before < ap) throw Error(`Not enough AP: ${ap} required, ${before} remaining.`);
+    if (ap) await actor.update({ 'system.actions': before - ap });
+    try {
+      return await task();
+    } catch (error) {
+      if (ap) await actor.update({ 'system.actions': before });
+      throw error;
+    }
+  });
 }
 export async function weaponAttack(actor, item, task) {
   return actorAction(actor, async () => {

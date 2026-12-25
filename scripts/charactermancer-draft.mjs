@@ -10,8 +10,8 @@
  * Heritage, Appearance, Chakra Nature, Alignments, Name, Starting Equipment,
  * then spending the remaining starting XP.
  */
-import { ATTRIBUTES, SKILLS } from './config.mjs?v=0.3.25';
-import { heritageChakraAttributes } from './rules.mjs?v=0.3.25';
+import { ATTRIBUTES, SKILLS } from './config.mjs?v=0.3.32';
+import { heritageChakraAttributes } from './rules.mjs?v=0.3.32';
 import {
   PROFESSION_ATTRIBUTES,
   BASIC_NATURES,
@@ -19,8 +19,8 @@ import {
   techniqueProhibited,
   heritageNatureRules,
   isDraftTechnique,
-} from './creation-tables.mjs?v=0.3.25';
-import { initializeCharacter, buyAdvance, specialistFor } from './creation-service.mjs?v=0.3.25';
+} from './creation-tables.mjs?v=0.3.32';
+import { initializeCharacter, buyAdvance, specialistFor } from './creation-service.mjs?v=0.3.32';
 
 export const DRAFT_VERSION = 1;
 export const STARTING_XP = 1000;

@@ -157,4 +157,4 @@ export function qualityTags(value = '') {
     })
     .map((tag) => ({ ...tag, tooltipHtml: formatRulesTooltip(tag.tooltip) }));
 }
-import { formatRulesTooltip } from './tooltips.mjs?v=0.3.25';
+import { formatRulesTooltip } from './tooltips.mjs?v=0.3.32';

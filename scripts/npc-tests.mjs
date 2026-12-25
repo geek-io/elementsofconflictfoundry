@@ -1,5 +1,5 @@
-import { conditionalBonus } from './conditional-bonuses.mjs?v=0.3.25';
-import { skillChance } from './rules.mjs?v=0.3.25';
+import { conditionalBonus } from './conditional-bonuses.mjs?v=0.3.32';
+import { skillChance } from './rules.mjs?v=0.3.32';
 export function actorTestChance(actor, key, modifier = 0, difficulty = 0, { item = null, label = '' } = {}) {
   const current = skillChance(actor.system, key, modifier, difficulty);
   if (actor.type !== 'npc') return current;

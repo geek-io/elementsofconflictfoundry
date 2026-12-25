@@ -1,4 +1,4 @@
-import { plainRules } from './tooltips.mjs?v=0.3.25';
+import { plainRules } from './tooltips.mjs?v=0.3.32';
 export const TECHNIQUE_TYPES = ['Bukijutsu', 'Genjutsu', 'Ninjutsu', 'Taijutsu', 'Fuinjutsu'];
 export const TECHNIQUE_OUTCOMES = {
   criticalSuccess: 'Critical Success',
@@ -90,7 +90,7 @@ export function migrateTechniqueData(source, { partial = false } = {}) {
   return source;
 }
 
-import { actorAction, usesCombatAP } from './action-flow.mjs?v=0.3.25';
+import { actorAction, usesCombatAP } from './action-flow.mjs?v=0.3.32';
 export function spendTechnique(actor, item, costs = null, execute = null) {
   return actorAction(actor, async () => {
     if (!actor?.isOwner || !item?.isOwner || item.parent !== actor)

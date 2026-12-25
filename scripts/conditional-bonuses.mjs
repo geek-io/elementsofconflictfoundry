@@ -1,5 +1,5 @@
-import { SKILLS, ATTRIBUTES } from './config.mjs?v=0.3.25';
-import { actorAction } from './action-flow.mjs?v=0.3.25';
+import { SKILLS, ATTRIBUTES } from './config.mjs?v=0.3.32';
+import { actorAction } from './action-flow.mjs?v=0.3.32';
 export function conditionalBonus(system, key) {
   const attribute = SKILLS.find((s) => s.key === key)?.attribute;
   return (system.conditionalBonuses ?? [])

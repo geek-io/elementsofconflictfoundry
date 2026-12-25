@@ -1,9 +1,9 @@
-import { conditionalTargets, editConditionalBonus } from './conditional-bonuses.mjs?v=0.3.25';
+import { conditionalTargets, editConditionalBonus } from './conditional-bonuses.mjs?v=0.3.32';
 // Configuration/modifier layout adapted from Zweihander skill-test-dialog (MIT).
-import { SYSTEM_ID, ATTRIBUTES } from './config.mjs?v=0.3.25';
-import { plainRules } from './tooltips.mjs?v=0.3.25';
-import { usesCombatAP } from './action-flow.mjs?v=0.3.25';
-import { actorTestChance } from './npc-tests.mjs?v=0.3.25';
+import { SYSTEM_ID, ATTRIBUTES } from './config.mjs?v=0.3.32';
+import { plainRules } from './tooltips.mjs?v=0.3.32';
+import { usesCombatAP } from './action-flow.mjs?v=0.3.32';
+import { actorTestChance } from './npc-tests.mjs?v=0.3.32';
 export const DIFFICULTIES = [
   [-30, 'Arduous (−30%)'],
   [-20, 'Hard (−20%)'],
@@ -15,7 +15,8 @@ export const DIFFICULTIES = [
 ].map(([value, label]) => ({ value, label }));
 export async function promptTest(actor, key, options = {}) {
   const testOptions = { item: options.item ?? options.technique ?? options.weapon, label: options.label };
-  const start = actorTestChance(actor, key, 0, 0, testOptions);
+  const modifier = options.modifier ?? 0;
+  const start = actorTestChance(actor, key, modifier, 0, testOptions);
   const combatAP = usesCombatAP(actor);
   const abilities = actor.items.filter((item) => ['talent', 'trait'].includes(item.type));
   const effects = [...(actor.allApplicableEffects?.() ?? [])].map((effect) => ({
@@ -32,6 +33,9 @@ export async function promptTest(actor, key, options = {}) {
     `systems/${SYSTEM_ID}/templates/roll-dialog.hbs`,
     {
       start,
+      modifier,
+      apCost: options.apCost ?? null,
+      hasApCost: Number.isInteger(options.apCost),
       combatAP,
       resources: {
         chakra: actor.system.chakra.value,
@@ -63,7 +67,7 @@ export async function promptTest(actor, key, options = {}) {
   return foundry.applications.api.DialogV2.prompt({
     classes: ['eoc', 'eoc-test-dialog'],
     position: { width: 700 },
-    window: { title: options.technique ? `Use ${options.technique.name}` : `${start.skill.label} Test` },
+    window: { title: options.title ?? (options.technique ? `Use ${options.technique.name}` : `${start.skill.label} Test`) },
     content,
     render: (event, dialog) => {
       const form = dialog.element.querySelector('form');
@@ -120,11 +124,13 @@ export async function promptTest(actor, key, options = {}) {
         });
     },
     ok: {
-      label: options.technique
-        ? 'Use Technique'
-        : options.weapon
-          ? `Attack${combatAP ? ' · 1 AP' : ''}`
-          : 'Roll Test',
+      label:
+        options.okLabel ??
+        (options.technique
+          ? 'Use Technique'
+          : options.weapon
+            ? `Attack${combatAP ? ' · 1 AP' : ''}`
+            : 'Roll Test'),
       callback: async (event, button) => {
         await Promise.all(pending);
         const f = button.form.elements;
@@ -133,6 +139,7 @@ export async function promptTest(actor, key, options = {}) {
           difficulty: Number(f.difficulty.value),
           mode: f.mode.value,
           messageMode: f.visibility.value,
+          ...(f.apCost ? { apCost: Number(f.apCost.value) } : {}),
           ...(options.technique ? { chakra: Number(f.chakra.value), actions: Number(f.actions.value) } : {}),
         };
       },

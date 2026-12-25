@@ -1,9 +1,9 @@
-import { conditionalDamageFormula } from './conditional-bonuses.mjs?v=0.3.25';
-import { SYSTEM_ID } from './config.mjs?v=0.3.25';
-import { bonuses } from './rules.mjs?v=0.3.25';
-import { postRollCard, totalCardContext } from './chat.mjs?v=0.3.25';
-import { damageFormulaFor } from './action-flow.mjs?v=0.3.25';
-import { openPools } from './pool-window.mjs?v=0.3.25';
+import { conditionalDamageFormula } from './conditional-bonuses.mjs?v=0.3.32';
+import { SYSTEM_ID } from './config.mjs?v=0.3.32';
+import { bonuses } from './rules.mjs?v=0.3.32';
+import { postRollCard, totalCardContext } from './chat.mjs?v=0.3.32';
+import { damageFormulaFor } from './action-flow.mjs?v=0.3.32';
+import { openPools } from './pool-window.mjs?v=0.3.32';
 export async function rollChatDamage(message) {
   const actor = message.speakerActor,
     test = message.flags?.[SYSTEM_ID]?.test;

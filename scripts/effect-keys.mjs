@@ -1,4 +1,4 @@
-import { ATTRIBUTES, SKILLS } from './config.mjs?v=0.3.25';
+import { ATTRIBUTES, SKILLS } from './config.mjs?v=0.3.32';
 export function systemEffectKeys() {
   const groups = [
     {
@@ -36,6 +36,8 @@ export function systemEffectKeys() {
         { key: 'system.chakraBonus', label: 'Chakra Capacity Bonus' },
         { key: 'system.chakra.value', label: 'Current Chakra' },
         { key: 'system.actions', label: 'Action Points' },
+        { key: 'system.dodgeCost', label: 'Dodge AP Cost' },
+        { key: 'system.parryCost', label: 'Parry AP Cost' },
         { key: 'system.shonen', label: 'Plot Armor' },
       ],
     },

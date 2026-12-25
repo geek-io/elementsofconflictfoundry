@@ -1,12 +1,12 @@
-import { cleanTechniqueDescription } from './technique-description.mjs?v=0.3.25';
-import { SYSTEM_ID, JUTSU_TYPES } from './config.mjs?v=0.3.25';
+import { cleanTechniqueDescription } from './technique-description.mjs?v=0.3.32';
+import { SYSTEM_ID, JUTSU_TYPES } from './config.mjs?v=0.3.32';
 import {
   npcFromFields,
   itemFromFields,
   parseNPCText,
   parseItemText,
   techniqueAliases,
-} from './import-data.mjs?v=0.3.25';
+} from './import-data.mjs?v=0.3.32';
 export function canImport(kind) {
   return Boolean(game.user?.isGM || game.user?.can?.(kind === 'npc' ? 'ACTOR_CREATE' : 'ITEM_CREATE'));
 }

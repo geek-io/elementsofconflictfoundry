@@ -1,0 +1,5 @@
+<article class="eoc-roll-card eoc-action-card">
+  <header class="eoc-chat-title"><div><h3>{{title}}</h3><span>{{subtitle}}</span></div></header>
+  <div class="eoc-chat-pills">{{#each badges}}<span class="eoc-chat-pill {{kind}}">{{label}}</span>{{/each}}</div>
+  {{#if rules}}<details class="eoc-technique-effect" open><summary>Action Rules</summary><p>{{rules}}</p></details>{{/if}}
+</article>

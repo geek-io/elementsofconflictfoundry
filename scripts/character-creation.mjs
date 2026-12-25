@@ -1,4 +1,4 @@
-import { SYSTEM_ID, ATTRIBUTES } from './config.mjs?v=0.3.25';
+import { SYSTEM_ID, ATTRIBUTES } from './config.mjs?v=0.3.32';
 import {
   CREATION_TABLES,
   tableResult,
@@ -6,7 +6,7 @@ import {
   isDraftTechnique,
   techniqueProhibited,
   heritageOptionGroups,
-} from './creation-tables.mjs?v=0.3.25';
+} from './creation-tables.mjs?v=0.3.32';
 import {
   creationCatalogue,
   initializeCharacter,
@@ -15,8 +15,8 @@ import {
   xpBalances,
   awardCreationXP,
   actorNatureRules,
-} from './creation-service.mjs?v=0.3.25';
-import { abilityTooltipHtml } from './tooltips.mjs?v=0.3.25';
+} from './creation-service.mjs?v=0.3.32';
+import { abilityTooltipHtml } from './tooltips.mjs?v=0.3.32';
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const open = new Map();
 export class EocCharacterCreation extends HandlebarsApplicationMixin(ApplicationV2) {

@@ -1,4 +1,4 @@
-import { SYSTEM_ID } from './config.mjs?v=0.3.25';
+import { SYSTEM_ID } from './config.mjs?v=0.3.32';
 export function isCloneTechnique(item) {
   return (
     item?.system.cloneMode === 'on' ||

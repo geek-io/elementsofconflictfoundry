@@ -6,18 +6,18 @@
  * - The GM reviews the saved character, can send it back with a note, and
  *   exports it to the Actors tab when it is complete.
  */
-import { SYSTEM_ID, ATTRIBUTES, SKILLS } from './config.mjs?v=0.3.25';
-import { CREATION_TABLES, tableResult, techniqueLearningCost } from './creation-tables.mjs?v=0.3.25';
-import { creationCatalogue } from './creation-service.mjs?v=0.3.25';
-import { abilityTooltipHtml } from './tooltips.mjs?v=0.3.25';
-import { qualityTags } from './qualities.mjs?v=0.3.25';
+import { SYSTEM_ID, ATTRIBUTES, SKILLS } from './config.mjs?v=0.3.32';
+import { CREATION_TABLES, tableResult, techniqueLearningCost } from './creation-tables.mjs?v=0.3.32';
+import { creationCatalogue } from './creation-service.mjs?v=0.3.32';
+import { abilityTooltipHtml } from './tooltips.mjs?v=0.3.32';
+import { qualityTags } from './qualities.mjs?v=0.3.32';
 import {
   STAT_TOOLTIPS,
   attributeTooltipHtml,
   itemTooltipHtml,
   skillTooltipHtml,
-} from './item-tooltips.mjs?v=0.3.25';
-import { isDraftTechnique, heritageOptionGroups, primaryNature } from './creation-tables.mjs?v=0.3.25';
+} from './item-tooltips.mjs?v=0.3.32';
+import { isDraftTechnique, heritageOptionGroups, primaryNature } from './creation-tables.mjs?v=0.3.32';
 import {
   STEPS,
   STATUS_LABELS,
@@ -40,7 +40,7 @@ import {
   heritageNeedsChoices,
   startingEquipmentText,
   applyDraftToActor,
-} from './charactermancer-draft.mjs?v=0.3.25';
+} from './charactermancer-draft.mjs?v=0.3.32';
 
 const { ApplicationV2, HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
 const FLAG = 'charactermancer';

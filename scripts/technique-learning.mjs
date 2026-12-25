@@ -3,7 +3,7 @@
  * Chakra Nature and Heritage discounts) is deducted through the same service
  * and ledger the Creation & Advancement tool uses.
  */
-import { buyAdvance, learningQuote } from './creation-service.mjs?v=0.3.25';
+import { buyAdvance, learningQuote } from './creation-service.mjs?v=0.3.32';
 
 const { DialogV2 } = foundry.applications.api;
 const esc = (value) => foundry.utils.escapeHTML(String(value ?? ''));

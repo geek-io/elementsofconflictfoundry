@@ -1,4 +1,4 @@
-import { plainRules } from './tooltips.mjs?v=0.3.25';
+import { plainRules } from './tooltips.mjs?v=0.3.32';
 export function techniqueArea(item) {
   const s = item.system,
     rule = plainRules(s.rangeText || s.range || ''),

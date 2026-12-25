@@ -1,6 +1,6 @@
-import { SYSTEM_ID, DAMAGE_STATES } from './config.mjs?v=0.3.25';
-import { poolTransaction, poolValues, poolChange, savePools } from './pools.mjs?v=0.3.25';
-import { totalCardContext } from './chat.mjs?v=0.3.25';
+import { SYSTEM_ID, DAMAGE_STATES } from './config.mjs?v=0.3.32';
+import { poolTransaction, poolValues, poolChange, savePools } from './pools.mjs?v=0.3.32';
+import { totalCardContext } from './chat.mjs?v=0.3.32';
 export function damageStateAfter(total, threshold, state) {
   if (!Number.isFinite(total) || total < 0 || !Number.isFinite(threshold))
     throw Error('Invalid damage or threshold.');

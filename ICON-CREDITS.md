@@ -35,3 +35,9 @@ Document and Technique discipline images are made by Lorc and Delapouite, availa
 | `icons/ninjutsu.svg` | [fireball](https://game-icons.net/1x1/lorc/fireball.html) | Lorc |
 | `icons/taijutsu.svg` | [fist](https://game-icons.net/1x1/lorc/fist.html) | Lorc |
 | `icons/fuinjutsu.svg` | [knot](https://game-icons.net/1x1/delapouite/knot.html) | Delapouite |
+
+## Shinobi Scroll theme
+
+- `assets/fonts/njnaruto.ttf` is [Ninja Naruto](https://www.dafont.com/ninja-naruto.font) v2 by sk89q, derivative typeface copyright 2004 The Risen Realm and Keiichi Anime Forever. Its readme credits the original type to Kishimoto Masashi, Shueisha and TV Tokyo. The license (`licenses/Ninja-Naruto-readme.txt`) allows personal and commercial use and free redistribution of the unmodified file; it may not be modified or sold, alone or with another product. The file is unmodified.
+- `assets/themes/scroll/seals/*.svg` are single kanji outlines (忍 火 水 風 雷 土 陰 陽 氷 煙) taken from [Yuji Boku](https://github.com/Kinutafontfactory/Yuji), copyright 2021 The Yuji Project Authors, under the SIL Open Font License 1.1 (`licenses/OFL-Yuji-Boku.txt`). Each glyph was exported to SVG and centred in a square.
+- `assets/themes/scroll/parchment.webp` and `assets/themes/scroll/brush-rule.svg` were made for this system and are covered by its own license.

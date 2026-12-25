@@ -1,22 +1,23 @@
-import { animateItemUse } from './animations.mjs?v=0.3.25';
+import { animateItemUse } from './animations.mjs?v=0.3.32';
 import {
   itemTooltipHtml,
   skillTooltipHtml,
   attributeTooltipHtml,
   STAT_TOOLTIPS,
-} from './item-tooltips.mjs?v=0.3.25';
-import { TIERS } from './config.mjs?v=0.3.25';
-import { primaryNature } from './creation-tables.mjs?v=0.3.25';
-import { openCharacterCreation } from './character-creation.mjs?v=0.3.25';
-import { learnDroppedTechnique } from './technique-learning.mjs?v=0.3.25';
+} from './item-tooltips.mjs?v=0.3.32';
+import { useCombatAction } from './combat-actions.mjs?v=0.3.32';
+import { TIERS } from './config.mjs?v=0.3.32';
+import { primaryNature } from './creation-tables.mjs?v=0.3.32';
+import { openCharacterCreation } from './character-creation.mjs?v=0.3.32';
+import { learnDroppedTechnique } from './technique-learning.mjs?v=0.3.32';
 import {
   CONDITIONAL_ITEM_TYPES,
   conditionalTargets,
   editConditionalBonus,
   conditionalDamageFormula,
-} from './conditional-bonuses.mjs?v=0.3.25';
-import { isCloneTechnique, chooseCloneLocation, requestClone } from './clones.mjs?v=0.3.25';
-import { placeTechniqueArea, techniqueArea } from './area.mjs?v=0.3.25';
+} from './conditional-bonuses.mjs?v=0.3.32';
+import { isCloneTechnique, chooseCloneLocation, requestClone } from './clones.mjs?v=0.3.32';
+import { placeTechniqueArea, techniqueArea } from './area.mjs?v=0.3.32';
 import {
   ATTRIBUTES,
   SYSTEM_ID,
@@ -27,7 +28,7 @@ import {
   PHYSICAL_TYPES,
   JUTSU_TYPES,
   ITEM_ICONS,
-} from './config.mjs?v=0.3.25';
+} from './config.mjs?v=0.3.32';
 
 import {
   bonuses,
@@ -36,17 +37,17 @@ import {
   skillChance,
   testResult,
   professionProgress,
-} from './rules.mjs?v=0.3.25';
+} from './rules.mjs?v=0.3.32';
 
-import { bindSkillHighlights } from './sheet-ui.mjs?v=0.3.25';
+import { bindSkillHighlights } from './sheet-ui.mjs?v=0.3.32';
 
-import { EocLibrary } from './library.mjs?v=0.3.25';
+import { EocLibrary } from './library.mjs?v=0.3.32';
 
-import { effectRows, createEffect, editEffect, toggleEffect, deleteEffect } from './effects.mjs?v=0.3.25';
+import { effectRows, createEffect, editEffect, toggleEffect, deleteEffect } from './effects.mjs?v=0.3.32';
 
-import { triggerTrait } from './traits.mjs?v=0.3.25';
+import { triggerTrait } from './traits.mjs?v=0.3.32';
 
-import { changeHeritageList, updateHeritageList } from './heritage.mjs?v=0.3.25';
+import { changeHeritageList, updateHeritageList } from './heritage.mjs?v=0.3.32';
 
 import {
   spendTechnique,
@@ -57,22 +58,22 @@ import {
   TECHNIQUE_ACTIONS,
   TECHNIQUE_RANGES,
   TECHNIQUE_TEMPLATES,
-} from './techniques.mjs?v=0.3.25';
+} from './techniques.mjs?v=0.3.32';
 
-import { qualityTags } from './qualities.mjs?v=0.3.25';
+import { qualityTags } from './qualities.mjs?v=0.3.32';
 
-import { postRollCard, testCardContext, totalCardContext } from './chat.mjs?v=0.3.25';
+import { postRollCard, testCardContext, totalCardContext } from './chat.mjs?v=0.3.32';
 
-import { openPools } from './pool-window.mjs?v=0.3.25';
+import { openPools } from './pool-window.mjs?v=0.3.32';
 
-import { abilityTooltipHtml, techniqueRules } from './tooltips.mjs?v=0.3.25';
-import { promptTest } from './roll-dialog.mjs?v=0.3.25';
-import { creationTypes, weaponAttack, damageFormulaFor, usesCombatAP } from './action-flow.mjs?v=0.3.25';
-import { cycleNpcAttribute, assignNpcAttribute, abilityTypes } from './npc.mjs?v=0.3.25';
-import { TECHNIQUE_OUTCOMES, techniqueOutcome } from './techniques.mjs?v=0.3.25';
-import { changeEquipment, grantProfessionEquipment } from './profession-equipment.mjs?v=0.3.25';
-import { actorTestChance } from './npc-tests.mjs?v=0.3.25';
-import { rollActorInitiative } from './initiative.mjs?v=0.3.25';
+import { abilityTooltipHtml, techniqueRules } from './tooltips.mjs?v=0.3.32';
+import { promptTest } from './roll-dialog.mjs?v=0.3.32';
+import { creationTypes, weaponAttack, damageFormulaFor, usesCombatAP } from './action-flow.mjs?v=0.3.32';
+import { cycleNpcAttribute, assignNpcAttribute, abilityTypes } from './npc.mjs?v=0.3.32';
+import { TECHNIQUE_OUTCOMES, techniqueOutcome } from './techniques.mjs?v=0.3.32';
+import { changeEquipment, grantProfessionEquipment } from './profession-equipment.mjs?v=0.3.32';
+import { actorTestChance } from './npc-tests.mjs?v=0.3.32';
+import { rollActorInitiative } from './initiative.mjs?v=0.3.32';
 
 const { HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
 
@@ -288,7 +289,12 @@ export class EocActorSheet extends HandlebarsApplicationMixin(foundry.applicatio
     // The sheet gets bloodier as the Damage track worsens (styles/system.css).
     const bloodied = game.settings.get(SYSTEM_ID, 'bloodiedSheets');
     this.element.dataset.damageState = bloodied ? String(this.actor.system.damageState ?? 0) : '0';
-    this.element.dataset.perilState = String(this.actor.system.perilState ?? 0);
+    // The sheet loses colour as the Peril track worsens (styles/system.css).
+    const drained = game.settings.get(SYSTEM_ID, 'perilFade');
+    this.element.dataset.perilState = drained ? String(this.actor.system.perilState ?? 0) : '0';
+    // Parchment or the original dark sheet, per user (styles/theme-scroll.css).
+    this.element.dataset.eocTheme =
+      game.settings.get(SYSTEM_ID, 'sheetTheme') === 'night' ? 'night' : 'scroll';
     // The sheet's colours lean toward the character's Chakra Nature.
     this.element.dataset.sheetNature = primaryNature(this.actor.system.nature);
     this.element.classList.toggle('eoc-bleeding', bloodied && Boolean(this.actor.system.bleeding));
@@ -509,6 +515,10 @@ export class EocActorSheet extends HandlebarsApplicationMixin(foundry.applicatio
 
     const key = target.dataset.skill;
 
+    // Dodge and Parry are Reactions with an AP cost.
+    const defense = { Dodge: 'dodge', Parry: 'parry' }[target.dataset.testLabel];
+    if (defense) return useCombatAction(this.actor, defense);
+
     const start = skillChance(this.actor.system, key);
 
     if (start.incapacitated) {
@@ -541,7 +551,7 @@ export class EocActorSheet extends HandlebarsApplicationMixin(foundry.applicatio
       ui.notifications.warn(error.message);
     }
   }
-  static async performTest(key, config, item = null, label = '', cost = null, attackAP = 0) {
+  static async performTest(key, config, item = null, label = '', cost = null, attackAP = 0, action = null) {
     if (!Number.isFinite(config.modifier) || !Number.isFinite(config.difficulty))
       throw Error('Enter valid test modifiers.');
     const current = actorTestChance(this.actor, key, config.modifier, config.difficulty, { item, label });
@@ -567,6 +577,12 @@ export class EocActorSheet extends HandlebarsApplicationMixin(foundry.applicatio
     if (cost) {
       context.badges.push({ label: `${cost.chakra} Chakra · ${cost.actions} AP spent`, kind: 'cost' });
       context.rules = techniqueRules(item);
+    }
+    if (action) {
+      context.title = action.title;
+      context.rules = action.rules;
+      context.rulesLabel = 'Action Rules';
+      if (action.cost) context.badges.push({ label: `${action.cost} AP spent`, kind: 'cost' });
     }
     if (JUTSU_TYPES.includes(item?.type)) context.techniqueOutcome = techniqueOutcome(item, result);
     return postRollCard(

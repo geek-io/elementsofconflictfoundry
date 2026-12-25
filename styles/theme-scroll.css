@@ -1,0 +1,747 @@
+/* ==========================================================================
+   Shinobi Scroll theme (0.3.26, display face changed in 0.3.27) for character and NPC sheets.
+   Parchment, sumi ink, vermilion seals and shinobi orange. It only applies when
+   the sheet carries data-eoc-theme="scroll" (client setting "Character sheet
+   theme"); the original dark sheet in system.css is untouched and still
+   selectable as "Night".
+   Display face: Ninja Naruto by sk89q, shipped unmodified under its own license
+   (licenses/Ninja-Naruto-readme.txt). The kanji
+   seals are outlines from Yuji Boku (SIL OFL 1.1, licenses/OFL-Yuji-Boku.txt).
+   ========================================================================== */
+@font-face {
+  font-family: "Ninja Naruto";
+  src: url("../assets/fonts/njnaruto.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+.eoc.eoc-actor[data-eoc-theme="scroll"] {
+  --sc-ink: #2a190d;
+  --sc-ink-soft: #5b4027;
+  --sc-line: #3d240f55;
+  --sc-line-strong: #3d240f99;
+  --sc-wash: #fff5d966;
+  --sc-wash-strong: #fff8e4b8;
+  --sc-shade: #6b3f1420;
+  --sc-vermilion: #b3261c;
+  --sc-orange: #d2591a;
+  --sc-indigo: #25376b;
+  --sc-moss: #4d6a2c;
+  --sc-plum: #5c3a7a;
+  --sc-seal: var(--sc-vermilion);
+  --sc-kanji: url("../assets/themes/scroll/seals/shinobi.svg");
+  --sc-brush: url("../assets/themes/scroll/brush-rule.svg");
+  --sc-display: "Ninja Naruto", "Trebuchet MS", "Segoe UI", sans-serif;
+
+  /* Re-point the variables the base sheet reads. */
+  --eoc-ink: var(--sc-ink);
+  --eoc-muted: var(--sc-ink-soft);
+  --eoc-panel: var(--sc-wash);
+  --eoc-panel-2: var(--sc-wash);
+  --eoc-edge: var(--sc-line);
+  --eoc-accent: var(--sc-orange);
+  --eoc-field: var(--sc-wash-strong);
+  --eoc-bg: transparent;
+  --eoc-red: #b3261c;
+  --eoc-orange: #c0611a;
+  --eoc-green: #3f7a3a;
+  --eoc-teal: #17786f;
+  --eoc-blue: #1f5f96;
+  --eoc-purple: #5f3f9c;
+  --eoc-pink: #ad2f6e;
+  color: var(--sc-ink);
+
+  /* The seal follows the character's Chakra Nature. */
+  &[data-sheet-nature="fire"] {
+    --sc-seal: #b3261c;
+    --sc-kanji: url("../assets/themes/scroll/seals/fire.svg");
+  }
+  &[data-sheet-nature="water"] {
+    --sc-seal: #1f5a9c;
+    --sc-kanji: url("../assets/themes/scroll/seals/water.svg");
+  }
+  &[data-sheet-nature="wind"] {
+    --sc-seal: #3f7a3a;
+    --sc-kanji: url("../assets/themes/scroll/seals/wind.svg");
+  }
+  &[data-sheet-nature="lightning"] {
+    --sc-seal: #a8760a;
+    --sc-kanji: url("../assets/themes/scroll/seals/lightning.svg");
+  }
+  &[data-sheet-nature="earth"] {
+    --sc-seal: #7a4a1e;
+    --sc-kanji: url("../assets/themes/scroll/seals/earth.svg");
+  }
+  &[data-sheet-nature="yin"] {
+    --sc-seal: #55348f;
+    --sc-kanji: url("../assets/themes/scroll/seals/yin.svg");
+  }
+  &[data-sheet-nature="yang"] {
+    --sc-seal: #b0791b;
+    --sc-kanji: url("../assets/themes/scroll/seals/yang.svg");
+  }
+  &[data-sheet-nature="ice"] {
+    --sc-seal: #1b7f93;
+    --sc-kanji: url("../assets/themes/scroll/seals/ice.svg");
+  }
+  &[data-sheet-nature="smoke"] {
+    --sc-seal: #55595f;
+    --sc-kanji: url("../assets/themes/scroll/seals/smoke.svg");
+  }
+
+  /* Window frame: black lacquer scroll rod with an orange cord. */
+  & .window-header {
+    background: linear-gradient(180deg, #2b1a10, #150c07);
+    border-bottom: 2px solid var(--sc-orange);
+    color: #f4dfb4;
+  }
+  & .window-content {
+    background: #d9a55c url("../assets/themes/scroll/parchment.webp") center /
+      100% 100% no-repeat;
+    color: var(--sc-ink);
+    scrollbar-color: var(--sc-line-strong) transparent;
+  }
+  & .eoc-tab-content,
+  & .eoc-tests-column,
+  & .eoc-combat-column,
+  & .eoc-attributes {
+    scrollbar-color: var(--sc-line-strong) transparent;
+  }
+
+  /* ---- Type ---- */
+  & h2 {
+    font-family: var(--sc-display);
+    word-spacing: 0.22em;
+    font-weight: 400;
+    font-size: 21px;
+    letter-spacing: 0.3px;
+    color: var(--sc-ink);
+  }
+  & .eoc-overview h2 {
+    font-size: 18px;
+  }
+  & h3 {
+    font-family: var(--sc-display);
+    word-spacing: 0.22em;
+    font-weight: 400;
+    font-size: 16px;
+    color: var(--sc-vermilion);
+    letter-spacing: 0.3px;
+  }
+  & p {
+    color: var(--sc-ink-soft);
+  }
+  & label {
+    color: var(--sc-ink-soft);
+  }
+  & summary {
+    color: var(--sc-vermilion);
+    font-family: var(--sc-display);
+    word-spacing: 0.22em;
+  }
+  & summary:hover {
+    color: var(--sc-orange);
+  }
+  /* Section headings sit on a brushed ink stroke. */
+  & .eoc-tab-content h2:not(.eoc-card h2),
+  & .eoc-section-title h2 {
+    padding-bottom: 7px;
+    position: relative;
+  }
+  & .eoc-tab-content h2:not(.eoc-card h2)::after,
+  & .eoc-section-title h2::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: min(220px, 100%);
+    height: 7px;
+    background: var(--sc-ink);
+    -webkit-mask: var(--sc-brush) left center / 100% 100% no-repeat;
+    mask: var(--sc-brush) left center / 100% 100% no-repeat;
+    opacity: 0.82;
+  }
+
+  /* ---- Hero: the registration record at the head of the scroll ---- */
+  & .eoc-hero {
+    position: relative;
+    background: linear-gradient(180deg, #6b3f1433, #6b3f1408 70%, transparent);
+    border-bottom: 0;
+  }
+  & .eoc-hero::after {
+    content: "";
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: -3px;
+    top: auto;
+    height: 9px;
+    background: var(--sc-ink);
+    -webkit-mask: var(--sc-brush) center / 100% 100% no-repeat;
+    mask: var(--sc-brush) center / 100% 100% no-repeat;
+    opacity: 0.85;
+  }
+  & .eoc-portrait {
+    border: 2px solid var(--sc-ink);
+    border-radius: 2px;
+    background: #2a190d;
+    box-shadow:
+      3px 3px 0 #3d240f40,
+      0 0 0 4px #fff5d980;
+    filter: sepia(0.25) saturate(0.9);
+  }
+  /* Hanko stamped over the corner of the portrait, carved with the Nature's kanji. */
+  & .eoc-hero::before,
+  & .eoc-heading::before {
+    content: "";
+    position: absolute;
+    left: 44px;
+    top: 64px;
+    width: 46px;
+    height: 46px;
+    z-index: 2;
+    pointer-events: none;
+    transform: rotate(-7deg);
+  }
+  & .eoc-hero::before {
+    background: var(--sc-seal);
+    border-radius: 7px 5px 8px 4px;
+    opacity: 0.95;
+    box-shadow:
+      0 0 0 1.5px var(--sc-seal),
+      inset 0 0 0 2.5px #fff5d9d9,
+      inset 0 0 0 4px var(--sc-seal),
+      2px 2px 0 #3d240f40;
+  }
+  & .eoc-heading::before {
+    z-index: 3;
+    background: #fff5d9;
+    -webkit-mask: var(--sc-kanji) center / 62% no-repeat;
+    mask: var(--sc-kanji) center / 62% no-repeat;
+  }
+  /* Hero fields (after the general field rules so they win). */
+  & .eoc-eyebrow {
+    color: var(--sc-vermilion);
+    font-weight: 700;
+    letter-spacing: 2.5px;
+  }
+  & input.eoc-name,
+  & input.eoc-name:hover {
+    font-family: var(--sc-display);
+    word-spacing: 0.22em;
+    font-weight: 400;
+    font-size: 29px;
+    height: 40px;
+    color: var(--sc-ink);
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--sc-line-strong);
+    border-radius: 0;
+    text-shadow: none;
+  }
+  & input.eoc-name:focus {
+    border-bottom-color: var(--sc-orange);
+  }
+  & .eoc-resource {
+    background: linear-gradient(170deg, #25376b, #172447);
+    border: 1px solid #101a36;
+    border-radius: 3px;
+    box-shadow:
+      3px 3px 0 #3d240f40,
+      inset 0 0 0 3px #25376b,
+      inset 0 0 0 4px #c9d6ff40;
+    padding: 8px 10px;
+  }
+  & .eoc-resource > label:first-child {
+    color: #dfe7ff;
+    font-family: var(--sc-display);
+    word-spacing: 0.22em;
+    letter-spacing: 2px;
+    font-weight: 400;
+    font-size: 13px;
+  }
+  & .eoc-resource label {
+    color: #c3cdee;
+  }
+  & .eoc-resource input,
+  & .eoc-resource output {
+    background: #0e1730;
+    border-color: #5d6fa8;
+    color: #f1f4ff;
+    font-weight: 700;
+  }
+  & .eoc-resource input[name="system.shonen"] {
+    color: #ffc98a;
+    border-color: #b9722f;
+  }
+
+  /* ---- Buttons: inked paper tags; actions are stamped in colour ---- */
+  & .window-content button {
+    background: var(--sc-wash-strong);
+    border: 1px solid var(--sc-line-strong);
+    border-radius: 2px;
+    color: var(--sc-ink);
+    box-shadow: 1.5px 1.5px 0 #3d240f33;
+  }
+  & .window-content button:hover:not(:disabled) {
+    background: #fffaf0;
+    border-color: var(--sc-orange);
+    box-shadow: 1.5px 1.5px 0 #d2591a66;
+  }
+  & .window-content button.selected,
+  & .eoc-track button.selected {
+    background: var(--sc-ink);
+    border-color: var(--sc-ink);
+    color: #fbe9c0;
+  }
+  & .eoc-sheet-actions {
+    background: transparent;
+    border-bottom: 0;
+    padding: 10px 20px 6px;
+  }
+  & .eoc-sheet-actions [data-action="characterCreation"] {
+    color: var(--sc-ink);
+    border-color: var(--sc-line-strong);
+  }
+  & .window-content .eoc-sheet-actions .eoc-initiative-roll {
+    background: var(--sc-orange);
+    border-color: #8f3a0c;
+    color: #fff6e0;
+  }
+  & .window-content .eoc-sheet-actions .eoc-initiative-roll:hover {
+    background: #e56a22;
+  }
+  & .window-content .eoc-sheet-actions .eoc-pools-open {
+    background: var(--sc-indigo);
+    border-color: #101a36;
+    color: #eef1ff;
+  }
+  & .window-content .eoc-sheet-actions .eoc-pools-open:hover {
+    background: #30478a;
+  }
+
+  & .window-content .eoc-item-row > button.eoc-edit-item {
+    background: transparent;
+    border-color: var(--sc-line);
+    color: var(--sc-ink-soft);
+    box-shadow: none;
+  }
+  & .window-content .eoc-item-row > button.eoc-edit-item:hover {
+    color: var(--sc-ink);
+    border-color: var(--sc-orange);
+  }
+  & .window-content button.eoc-btn-attack {
+    background: var(--sc-vermilion);
+    border-color: #6f120c;
+    color: #fff3df;
+  }
+  & .window-content button.eoc-btn-attack:hover:not(:disabled) {
+    background: #cc2f24;
+    border-color: #6f120c;
+    box-shadow: 1.5px 1.5px 0 #6f120c80;
+  }
+  & .window-content button.eoc-btn-damage {
+    background: var(--sc-orange);
+    border-color: #8f3a0c;
+    color: #fff3df;
+  }
+  & .window-content button.eoc-btn-damage:hover:not(:disabled) {
+    background: #e56a22;
+    border-color: #8f3a0c;
+    box-shadow: 1.5px 1.5px 0 #8f3a0c80;
+  }
+  & .window-content button.eoc-btn-use {
+    background: var(--sc-indigo);
+    border-color: #101a36;
+    color: #eef1ff;
+  }
+  & .window-content button.eoc-btn-use:hover:not(:disabled) {
+    background: #30478a;
+    border-color: #101a36;
+    box-shadow: 1.5px 1.5px 0 #101a3680;
+  }
+  & .window-content button.eoc-btn-equip.selected {
+    background: var(--sc-moss);
+    border-color: #2c4015;
+    color: #f6fbe6;
+  }
+  & .window-content .eoc-item-row > button.eoc-icon,
+  & .window-content button.eoc-icon {
+    background: transparent;
+    border-color: var(--sc-line);
+    color: var(--sc-vermilion);
+    box-shadow: none;
+  }
+  & .window-content button.eoc-icon:hover:not(:disabled) {
+    background: var(--sc-vermilion);
+    border-color: #6f120c;
+    color: #fff3df;
+  }
+  & .window-content button.eoc-item-name,
+  & .window-content button.eoc-item-name:hover {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    color: var(--sc-ink);
+  }
+
+  /* ---- Tabs: paper tags along the scroll ---- */
+  & .eoc-nav {
+    background: transparent;
+    border-bottom: 1px solid var(--sc-line-strong);
+    gap: 4px;
+    padding: 0 20px;
+  }
+  & .window-content .eoc-nav button {
+    font-family: var(--sc-display);
+    word-spacing: 0.22em;
+    font-size: 13.5px;
+    background: #fff5d940;
+    border: 1px solid var(--sc-line);
+    border-bottom: 0;
+    border-radius: 2px 2px 0 0;
+    color: var(--sc-ink-soft);
+    box-shadow: none;
+    padding: 9px 10px 8px;
+  }
+  & .window-content .eoc-nav button:hover {
+    background: var(--sc-wash-strong);
+    color: var(--sc-ink);
+    box-shadow: none;
+  }
+  & .window-content .eoc-nav button.active {
+    background: var(--sc-ink);
+    border-color: var(--sc-ink);
+    color: #fbe9c0;
+    box-shadow: inset 0 3px 0 var(--sc-orange);
+  }
+  & .eoc-nav button i {
+    color: var(--sc-orange);
+  }
+
+  /* ---- Panels ---- */
+  & .eoc-card,
+  & .eoc-stat-grid > div {
+    background: var(--sc-wash);
+    border: 1px solid var(--sc-line-strong);
+    border-radius: 2px;
+    box-shadow:
+      inset 0 0 0 3px #fff5d955,
+      inset 0 0 0 4px var(--sc-line);
+  }
+  & .eoc-card > h3:first-child,
+  & .eoc-card > h2:first-child {
+    border-bottom: 1px solid var(--sc-line);
+    padding-bottom: 6px;
+  }
+  & .eoc-stat-grid strong {
+    color: var(--sc-ink);
+    font-family: var(--sc-display);
+    word-spacing: 0.22em;
+    font-weight: 400;
+  }
+  & .eoc-stat-grid span {
+    color: var(--sc-ink-soft);
+  }
+  & .eoc-empty {
+    border: 1px dashed var(--sc-line-strong);
+    background: #fff5d933;
+  }
+  & .eoc-badge {
+    color: var(--sc-vermilion);
+    background: transparent;
+    border: 1.5px solid var(--sc-vermilion);
+    border-radius: 2px;
+    font-weight: 700;
+    transform: rotate(-2deg);
+  }
+
+  /* ---- Primary Attributes ---- */
+  & .eoc-attribute {
+    background: var(--sc-wash);
+    border: 1px solid var(--sc-line-strong);
+    border-top: 4px solid var(--eoc-hue);
+    border-radius: 2px;
+    box-shadow: 2px 2px 0 #3d240f26;
+  }
+  & .eoc-attribute > label:first-child {
+    color: var(--eoc-hue);
+    font-family: var(--sc-display);
+    word-spacing: 0.22em;
+    font-weight: 400;
+    font-size: 12px;
+    letter-spacing: 0.6px;
+    text-transform: none;
+  }
+  & .eoc-attribute > input,
+  & .eoc-overview .eoc-attribute input:not(.eoc-adjust input) {
+    font-family: var(--sc-display);
+    word-spacing: 0.22em;
+    font-weight: 400;
+    height: 32px;
+    padding: 0 2px;
+    line-height: 32px;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--sc-line);
+    border-radius: 0;
+  }
+  & .eoc-attribute strong {
+    color: var(--eoc-hue);
+  }
+  & .eoc-attribute.eoc-attribute-highlight {
+    background: #ffe9a8;
+    border-color: var(--sc-orange);
+    box-shadow: inset 0 0 0 1px var(--sc-orange);
+  }
+
+  /* ---- Skills ---- */
+  & .eoc-skill {
+    border-bottom: 1px solid var(--sc-line);
+    border-left: 3px solid var(--eoc-hue);
+    border-radius: 0;
+  }
+  & .eoc-overview .eoc-skill:nth-child(even) {
+    background: var(--sc-shade);
+  }
+  & .eoc-skill:hover {
+    background: color-mix(in srgb, var(--eoc-hue) 16%, transparent);
+  }
+  & .window-content .eoc-skill .eoc-roll,
+  & .window-content .eoc-skill .eoc-roll:hover {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    color: var(--sc-ink);
+  }
+  & .eoc-skill .eoc-roll span {
+    font-weight: 600;
+  }
+  & .eoc-skill .eoc-roll em {
+    color: var(--eoc-hue);
+    font-weight: 400;
+  }
+  & .eoc-roll small {
+    color: var(--sc-vermilion);
+  }
+  & .eoc-skill > strong {
+    color: var(--sc-ink);
+    background: #fff8e4cc;
+    border: 1.5px solid var(--eoc-hue);
+    border-radius: 2px;
+    font-family: var(--sc-display);
+    word-spacing: 0.22em;
+    font-weight: 400;
+  }
+
+  /* ---- Thresholds and tracks ---- */
+  & .eoc-threshold {
+    background: var(--sc-wash);
+    border: 2px solid var(--sc-vermilion);
+    border-radius: 2px;
+    box-shadow: inset 0 0 0 3px #fff5d955;
+  }
+  & .eoc-threshold.damage {
+    background: linear-gradient(180deg, #b3261c1f, #b3261c0a);
+    border-color: var(--sc-vermilion);
+  }
+  & .eoc-threshold.peril {
+    background: linear-gradient(180deg, #5c3a7a1f, #5c3a7a0a);
+    border-color: var(--sc-plum);
+  }
+  & .eoc-threshold > span {
+    color: var(--sc-ink);
+    font-family: var(--sc-display);
+    word-spacing: 0.22em;
+    font-weight: 400;
+    font-size: 15px;
+  }
+  & .eoc-threshold > strong,
+  & .eoc-threshold.damage strong {
+    color: var(--sc-vermilion);
+    font-family: var(--sc-display);
+    word-spacing: 0.22em;
+    font-weight: 400;
+  }
+  & .eoc-threshold.peril strong {
+    color: var(--sc-plum);
+  }
+  & .eoc-threshold > div {
+    border-top-color: var(--sc-line-strong);
+  }
+  & .eoc-threshold > div span {
+    color: var(--sc-ink);
+  }
+  & .eoc-damage-card {
+    border-color: #b3261c99;
+  }
+  & .eoc-peril-card {
+    border-color: #5c3a7a99;
+  }
+  & .eoc-damage-card h2 .eoc-badge {
+    color: var(--sc-vermilion);
+    background: transparent;
+    border-color: var(--sc-vermilion);
+  }
+  & .eoc-peril-card h2 .eoc-badge {
+    color: var(--sc-plum);
+    background: transparent;
+    border-color: var(--sc-plum);
+  }
+  & .eoc-track-damage button:nth-child(1).selected {
+    background: var(--sc-moss);
+    border-color: #2c4015;
+    color: #f6fbe6;
+  }
+  & .eoc-track-damage button:nth-child(2).selected {
+    background: #8a7a1c;
+    border-color: #554a0b;
+    color: #fffbe0;
+  }
+  & .eoc-track-damage button:nth-child(3).selected {
+    background: var(--sc-orange);
+    border-color: #8f3a0c;
+    color: #fff3df;
+  }
+  & .eoc-track-damage button:nth-child(4).selected {
+    background: #b8431a;
+    border-color: #6f230a;
+    color: #fff3df;
+  }
+  & .eoc-track-damage button:nth-child(5).selected {
+    background: var(--sc-vermilion);
+    border-color: #6f120c;
+    color: #fff3df;
+  }
+  & .eoc-track-damage button:nth-child(6).selected {
+    background: #2a0a08;
+    border-color: #000;
+    color: #ff9c8f;
+  }
+  & .eoc-track-peril button:nth-child(1).selected {
+    background: var(--sc-moss);
+    border-color: #2c4015;
+    color: #f6fbe6;
+  }
+  & .eoc-track-peril button:nth-child(n + 2).selected {
+    background: var(--sc-plum);
+    border-color: #331c49;
+    color: #f5ecff;
+  }
+  & .eoc-track-peril button:nth-child(6).selected {
+    background: #24113a;
+    border-color: #000;
+    color: #d9c2ff;
+  }
+  & .eoc-dodge-card {
+    border-color: #17786f99;
+  }
+  & .eoc-dodge-card h3 {
+    color: #17786f;
+  }
+  & .eoc-parry-card {
+    border-color: #b3261c99;
+  }
+  & .eoc-parry-card h3 {
+    color: var(--sc-vermilion);
+  }
+
+  /* ---- Items, Qualities, Natures and Ranks ---- */
+  & .eoc-item-row {
+    border-bottom: 1px solid var(--sc-line);
+    border-radius: 0;
+  }
+  & .eoc-item-row:hover {
+    background: var(--sc-shade);
+  }
+  & .eoc-item-row > img {
+    background: #2a190d;
+    border-radius: 2px;
+  }
+  & .eoc-item-name small {
+    color: var(--sc-ink-soft);
+  }
+  & .eoc-quality-tag {
+    color: var(--sc-ink);
+    background: #fff8e4aa;
+    border: 1px solid var(--sc-line-strong);
+    border-radius: 2px;
+  }
+  & .eoc-quality-tag:hover,
+  & .eoc-quality-tag:focus-visible {
+    background: #fffaf0;
+    border-color: var(--sc-orange);
+    outline: 0;
+  }
+  & .eoc-chip {
+    color: color-mix(in srgb, var(--c) 62%, #1a0f06);
+    background: color-mix(in srgb, var(--c) 20%, #fff8e4);
+    border-color: color-mix(in srgb, var(--c) 70%, #2a190d);
+    border-radius: 2px;
+  }
+  & .eoc-technique-row {
+    border-left: 4px solid color-mix(in srgb, var(--c) 75%, #2a190d);
+  }
+  & .eoc-rank {
+    color: #fff8e4;
+    background: color-mix(in srgb, var(--r) 62%, #1a0f06);
+    border-radius: 50%;
+    min-width: 22px;
+    height: 22px;
+    font-family: var(--sc-display);
+    word-spacing: 0.22em;
+    font-weight: 400;
+    box-shadow:
+      0 0 0 1.5px #fff8e4aa,
+      0 0 0 2.5px color-mix(in srgb, var(--r) 62%, #1a0f06);
+  }
+  & .eoc-rank[data-rank="S"] {
+    box-shadow:
+      0 0 0 1.5px #fff8e4aa,
+      0 0 0 2.5px #8a5a0c,
+      0 0 8px #d2591a99;
+  }
+  & .eoc-source-data,
+  & prose-mirror .editor-content {
+    background: var(--sc-wash-strong);
+    color: var(--sc-ink);
+  }
+  & .eoc-description p {
+    color: var(--sc-ink);
+  }
+  & .eoc-modifier-header {
+    color: var(--sc-vermilion);
+    border-bottom-color: var(--sc-line-strong);
+  }
+  & .eoc-heritage-benefit {
+    border-top-color: var(--sc-line);
+  }
+  & .eoc-conditionals,
+  & .eoc-equipment-row {
+    background: var(--sc-wash);
+    border-color: var(--sc-line-strong);
+  }
+  & .eoc-combat-traits .eoc-item-name small {
+    color: var(--sc-ink-soft);
+  }
+
+  /* ---- Bloodied sheets soak into the paper ---- */
+  &[data-damage-state] .window-content::before {
+    mix-blend-mode: multiply;
+  }
+  &[data-damage-state="3"] .eoc-hero::after,
+  &[data-damage-state="4"] .eoc-hero::after,
+  &[data-damage-state="5"] .eoc-hero::after {
+    background: #7a0b0c;
+  }
+  &[data-damage-state="5"] .eoc-shell {
+    filter: grayscale(0.5) brightness(0.9);
+  }
+  &.eoc-bleeding .eoc-portrait {
+    border-color: #7a0b0c;
+    box-shadow:
+      3px 3px 0 #7a0b0c66,
+      0 0 0 4px #b3261c55;
+  }
+}

@@ -1,8 +1,8 @@
-import { itemConditionalRows } from './conditional-bonuses.mjs?v=0.3.25';
-import { migrateItemSource } from './item-migration.mjs?v=0.3.25';
-import { bonuses, secondary, selectedHeritage } from './rules.mjs?v=0.3.25';
-import { PHYSICAL_TYPES, JUTSU_TYPES, ITEM_ICONS } from './config.mjs?v=0.3.25';
-import { heritageBonusValues } from './heritage.mjs?v=0.3.25';
+import { itemConditionalRows } from './conditional-bonuses.mjs?v=0.3.32';
+import { migrateItemSource } from './item-migration.mjs?v=0.3.32';
+import { bonuses, secondary, selectedHeritage } from './rules.mjs?v=0.3.32';
+import { PHYSICAL_TYPES, JUTSU_TYPES, ITEM_ICONS } from './config.mjs?v=0.3.32';
+import { heritageBonusValues } from './heritage.mjs?v=0.3.32';
 export class EocActor extends Actor {
   prepareDerivedData() {
     super.prepareDerivedData();

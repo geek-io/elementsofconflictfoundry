@@ -619,3 +619,37 @@
 /* Charactermancer 0.3.25: Skills outside the Profession */
 .eoc-charactermancer .window-content .eoc-cm-advance.eoc-cm-offskill:not(.bought) { border-left-color: var(--eoc-hue); }
 .eoc-charactermancer .eoc-cm-advance.eoc-cm-offskill:not(.bought) small { color: var(--eoc-hue); }
+
+/* ---- Peril drains the colour (0.3.27) ----
+   Each step down the Peril track desaturates the sheet a little more. The filter sits on the
+   shell, so the blood overlays above it keep their colour. Works in both sheet themes. */
+.eoc.eoc-actor[data-peril-state="1"] {
+  --eoc-peril-sat: 0.84;
+}
+.eoc.eoc-actor[data-peril-state="2"] {
+  --eoc-peril-sat: 0.66;
+}
+.eoc.eoc-actor[data-peril-state="3"] {
+  --eoc-peril-sat: 0.48;
+}
+.eoc.eoc-actor[data-peril-state="4"] {
+  --eoc-peril-sat: 0.28;
+}
+.eoc.eoc-actor[data-peril-state="5"] {
+  --eoc-peril-sat: 0.08;
+}
+.eoc.eoc-actor[data-peril-state]:not([data-peril-state="0"]) .eoc-shell {
+  filter: saturate(var(--eoc-peril-sat, 1));
+  backdrop-filter: saturate(var(--eoc-peril-sat, 1));
+}
+.eoc.eoc-actor[data-damage-state="5"][data-peril-state]:not(
+    [data-peril-state="0"]
+  )
+  .eoc-shell {
+  filter: grayscale(0.55) brightness(0.85) saturate(var(--eoc-peril-sat, 1));
+}
+
+/* ---- Combat action rules (0.3.31) ---- */
+.eoc-roll-card .eoc-technique-effect p {
+  white-space: pre-line;
+}

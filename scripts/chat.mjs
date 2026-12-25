@@ -1,7 +1,7 @@
 // Layout adapted from Zweihander's chat-skill/chat-weapon and dice/roll templates.
 // Copyright 2022 Saveliy Ivanov and Kevin Dreßler. MIT: licenses/zweihander-MIT.txt.
-import { SYSTEM_ID, ATTRIBUTES } from './config.mjs?v=0.3.25';
-import { qualityTags } from './qualities.mjs?v=0.3.25';
+import { SYSTEM_ID, ATTRIBUTES } from './config.mjs?v=0.3.32';
+import { qualityTags } from './qualities.mjs?v=0.3.32';
 const signed = (value) => `${value >= 0 ? '+' : ''}${value}`;
 export function testCardContext({ current, result, mode, modifier = 0, difficulty = 0, item = null }) {
   const badges = [

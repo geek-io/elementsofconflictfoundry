@@ -4,9 +4,9 @@
  * itself, the quality rules, the Skill List (PDF p.10) or the formulas the
  * system already applies; nothing here invents rules.
  */
-import { ATTRIBUTES, SKILLS, SKILL_DESCRIPTIONS, TIERS } from './config.mjs?v=0.3.25';
-import { abilityTooltipHtml, formatRulesTooltip, plainRules } from './tooltips.mjs?v=0.3.25';
-import { qualityTags } from './qualities.mjs?v=0.3.25';
+import { ATTRIBUTES, SKILLS, SKILL_DESCRIPTIONS, TIERS } from './config.mjs?v=0.3.32';
+import { abilityTooltipHtml, formatRulesTooltip, plainRules } from './tooltips.mjs?v=0.3.32';
+import { qualityTags } from './qualities.mjs?v=0.3.32';
 
 const TYPE_LABELS = {
   gear: 'Gear',
@@ -160,10 +160,10 @@ export const STAT_TOOLTIPS = Object.fromEntries(
       'You have 3 AP each round in combat. Attacks and Techniques spend them.',
       'New round restores them.',
     ],
-    dodge: ['Dodge', 'Roll the selected Skill to avoid an attack. Choose which Skill you Dodge with below.'],
+    dodge: ['Dodge', 'Roll the selected Skill to avoid an attack. Costs 1 AP in combat unless a Talent or Technique changes it. Choose which Skill you Dodge with below.'],
     parry: [
       'Parry',
-      'Roll the selected Skill to deflect an attack. Choose which Skill you Parry with below.',
+      'Roll the selected Skill to deflect an attack. Costs 1 AP in combat unless a Talent or Technique changes it. Choose which Skill you Parry with below.',
     ],
     xp: [
       'Experience',

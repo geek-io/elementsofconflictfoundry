@@ -1,6 +1,6 @@
-import { SYSTEM_ID, ATTRIBUTES, SKILLS } from './config.mjs?v=0.3.25';
-import { actorAction } from './action-flow.mjs?v=0.3.25';
-import { selectedHeritage } from './rules.mjs?v=0.3.25';
+import { SYSTEM_ID, ATTRIBUTES, SKILLS } from './config.mjs?v=0.3.32';
+import { actorAction } from './action-flow.mjs?v=0.3.32';
+import { selectedHeritage } from './rules.mjs?v=0.3.32';
 import {
   PROFESSION_ATTRIBUTES,
   techniqueLearningCost,
@@ -9,7 +9,7 @@ import {
   heritageNatureRules,
   techniqueProhibited,
   BASIC_NATURES,
-} from './creation-tables.mjs?v=0.3.25';
+} from './creation-tables.mjs?v=0.3.32';
 const copy = (value) => JSON.parse(JSON.stringify(value));
 const EQUIPMENT_TYPES = ['gear', 'weapon', 'armor', 'medicine', 'tool'];
 const EQUIPMENT_PACKS = ['eoc-weapons', 'eoc-armor', 'eoc-medicine', 'eoc-tools', 'eoc-gear'];

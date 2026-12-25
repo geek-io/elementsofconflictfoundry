@@ -1,4 +1,4 @@
-import { ATTRIBUTES } from './config.mjs?v=0.3.25';
+import { ATTRIBUTES } from './config.mjs?v=0.3.32';
 const tiers = { genin: 1, chunin: 2, jonin: 3 };
 export function heritageFromFields(fields) {
   const modifiers = [],

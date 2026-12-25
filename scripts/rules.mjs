@@ -1,5 +1,5 @@
-import { conditionalBonus, conditionalAdjustment } from './conditional-bonuses.mjs?v=0.3.25';
-import { SKILLS, ATTRIBUTES, PHYSICAL_TYPES } from './config.mjs?v=0.3.25';
+import { conditionalBonus, conditionalAdjustment } from './conditional-bonuses.mjs?v=0.3.32';
+import { SKILLS, ATTRIBUTES, PHYSICAL_TYPES } from './config.mjs?v=0.3.32';
 export const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 export function professionAdvances(upstream = {}) {
   const group = (records, count) =>

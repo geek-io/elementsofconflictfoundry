@@ -1,4 +1,4 @@
-import { folderOptions } from './folder-options.mjs?v=0.3.25';
+import { folderOptions } from './folder-options.mjs?v=0.3.32';
 import {
   ATTRIBUTES,
   SKILLS,
@@ -6,9 +6,9 @@ import {
   JUTSU_TYPES,
   PHYSICAL_TYPES,
   SYSTEM_ID,
-} from './config.mjs?v=0.3.25';
-import { NPC_STAT_LABELS } from './import-data.mjs?v=0.3.25';
-import { canImport, prepareImport, createImport, talentOptions } from './import-service.mjs?v=0.3.25';
+} from './config.mjs?v=0.3.32';
+import { NPC_STAT_LABELS } from './import-data.mjs?v=0.3.32';
+import { canImport, prepareImport, createImport, talentOptions } from './import-service.mjs?v=0.3.32';
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const id = (label) => label.toLowerCase().replace(/[^a-z0-9]/g, '');
 const common = [

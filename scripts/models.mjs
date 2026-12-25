@@ -1,6 +1,6 @@
-import { ATTRIBUTES, SKILLS } from './config.mjs?v=0.3.25';
-import { professionAdvances } from './rules.mjs?v=0.3.25';
-import { migrateHeritageData } from './heritage.mjs?v=0.3.25';
+import { ATTRIBUTES, SKILLS } from './config.mjs?v=0.3.32';
+import { professionAdvances } from './rules.mjs?v=0.3.32';
+import { migrateHeritageData } from './heritage.mjs?v=0.3.32';
 import {
   migrateTechniqueData,
   TECHNIQUE_OUTCOMES,
@@ -10,7 +10,7 @@ import {
   TECHNIQUE_ACTIONS,
   TECHNIQUE_RANGES,
   TECHNIQUE_TEMPLATES,
-} from './techniques.mjs?v=0.3.25';
+} from './techniques.mjs?v=0.3.32';
 const { StringField, NumberField, SchemaField } = foundry.data.fields;
 const text = () => new StringField({ required: true, blank: true, initial: '' });
 const number = (initial = 0, min = 0, max) =>
@@ -55,6 +55,8 @@ export class EocActorModel extends foundry.abstract.TypeDataModel {
       heritageUntrainedBonus: number(),
       dodgeSkill: new StringField({ initial: 'coordination', choices: SKILLS.map((s) => s.key) }),
       parrySkill: new StringField({ initial: 'bukijutsu', choices: SKILLS.map((s) => s.key) }),
+      dodgeCost: number(1, 0, 3),
+      parryCost: number(1, 0, 3),
       damageState: number(0, 0, 5),
       perilState: number(0, 0, 5),
       chakraBonus: number(0, -100),

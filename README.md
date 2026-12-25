@@ -8,6 +8,39 @@ A Foundry VTT v14 game system for *Elements of Conflict Zwei*, starting from the
 - [Official Elements of Conflict Discord](https://discord.gg/NfCKFqufM)
 - [Geek IO Discord](https://geek-io.net/discord)
 - Icons: [RPG-Awesome](https://github.com/nagoshiashumari/Rpg-Awesome) by Daniela Howe and Ivan Montiel (BSD 2-Clause Simplified; font/CSS notices included), and [Game-icons.net](https://game-icons.net) by Lorc and Delapouite (CC-BY-3.0). [Credits and bundled licenses](ICON-CREDITS.md).
+- Fonts: [Ninja Naruto](https://www.dafont.com/ninja-naruto.font) by sk89q (The Risen Realm and Keiichi Anime Forever) for Shinobi Scroll headings, shipped unmodified and free of charge under [its own license](licenses/Ninja-Naruto-readme.txt); it is an unofficial fan typeface and its readme credits the original lettering to Kishimoto Masashi, Shueisha and TV Tokyo. Kanji seal outlines from [Yuji Boku](https://github.com/Kinutafontfactory/Yuji) by Kinuta Font Factory under the [SIL Open Font License 1.1](licenses/OFL-Yuji-Boku.txt).
+
+# v 0.3.32
+
+- Dodge and Parry on the character and NPC sheets now cost 1 AP in combat. The roll window has an AP cost box for Talents and Techniques that make them cheaper or free, such as Cat-like Reflexes.
+- Active Effects can change the cost permanently with the new "Dodge AP Cost" and "Parry AP Cost" keys.
+
+# v 0.3.31
+
+- Every Action in Combat from the playtest book (Attack, Movement, Reaction, Special, and Stunt) is now built into the system with its AP cost, Skill Tests, and rules text. Using one spends AP during combat and posts a chat card. The Argon Combat HUD companion module lists them; they are available to other add-ons too.
+
+# v 0.3.30
+
+- Fixed the system failing to load since 0.3.28 (blank character sheets, no Charactermancer button). The cause was a mistake in the new add-on API's Skill list.
+
+# v 0.3.29
+
+- The add-on API moved to `game.eoc`.
+
+# v 0.3.28
+
+- Add-on modules can now reach the system's rolls and actions through an add-on API (`game.eoc` from 0.3.29). This is what the new Argon Combat HUD companion module (`enhancedcombathud-elementsofconflictfoundry`) uses, so attacks, Techniques, and tests from the HUD spend AP and Chakra exactly as the sheet does.
+
+# v 0.3.27
+
+- Shinobi Scroll headings, tabs, and numbers now use the Ninja Naruto brush typeface by sk89q in place of Reggae One. Credit and license are listed above and in `licenses/Ninja-Naruto-readme.txt`.
+- Character and NPC sheets lose colour step by step as the Peril track worsens, down to almost grey at Incapacitated. Blood from the Damage track keeps its colour. Each user can turn this off with "Peril drains sheet colour".
+
+# v 0.3.26
+
+- New Shinobi Scroll theme for character and NPC sheets: a parchment background, ink-brushed rules, manga-style headings, stamped action buttons, and a hanko seal on the portrait carved with the kanji of the character's Chakra Nature.
+- The original dark sheet is kept as the Night theme. Each user picks one under Configure Settings, "Character sheet theme".
+- Bloodied sheets, Chakra Nature colours, tooltips, and every sheet control work the same in both themes.
 
 # v 0.3.25
 

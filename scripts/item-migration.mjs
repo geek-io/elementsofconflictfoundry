@@ -1,4 +1,4 @@
-import { SYSTEM_ID } from './config.mjs?v=0.3.25';
+import { SYSTEM_ID } from './config.mjs?v=0.3.32';
 export const RETIRED_ITEM_TYPES = {
   jutsu: 'technique',
   ritual: 'technique',

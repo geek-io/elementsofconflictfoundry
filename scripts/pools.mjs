@@ -1,4 +1,4 @@
-import { SYSTEM_ID } from './config.mjs?v=0.3.25';
+import { SYSTEM_ID } from './config.mjs?v=0.3.32';
 let queue = Promise.resolve();
 export function poolTransaction(task) {
   const result = queue.then(task);
