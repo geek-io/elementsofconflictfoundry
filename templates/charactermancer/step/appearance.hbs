@@ -1,0 +1,8 @@
+<p class="lead">Roll, choose, or write your own. None of this changes a number.</p>
+<div class="looks">
+  {{#each tables}}<div class="roll-field">
+    <label>{{label}}<select data-appearance="{{id}}" name="cm-pick-{{id}}" data-tooltip="Choose Write in to use your own words."><option value="">Not chosen</option>{{#each choices}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}<option value="{{@root.writeInValue}}" {{#if custom}}selected{{/if}}>Write in…</option></select></label>
+    <button type="button" class="dice" data-action="rollTable" data-table="{{id}}" aria-label="Roll {{label}}" data-tooltip="Rolls 1d100 for {{label}}, posts it to chat and picks the result.">Roll</button>
+    {{#if custom}}<input type="text" data-field="{{id}}" name="cm-{{id}}" value="{{value}}" maxlength="80" placeholder="In your own words" aria-label="{{label}}, written in" data-tooltip="Your own words, up to 80 characters.">{{/if}}
+  </div>{{/each}}
+</div>

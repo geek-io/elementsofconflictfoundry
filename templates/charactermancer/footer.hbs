@@ -1,0 +1,5 @@
+<footer class="walk">
+  <button type="button" data-action="back" data-tooltip="Go to the step before. Nothing is lost." {{#if first}}disabled{{/if}} {{#if busy}}disabled{{/if}}>Back</button>
+  {{#if editable}}{{#unless is.review}}<button type="button" data-action="save" data-tooltip="Keeps this draft on a chat card that you or a GM can open again." {{#if busy}}disabled{{/if}}>Save to chat</button>{{/unless}}{{/if}}
+  {{#unless last}}<button type="button" class="go" data-action="next" data-tooltip="Go to {{nextLabel}}. You can come back at any time." {{#if busy}}disabled{{/if}}>Next: {{nextLabel}}</button>{{/unless}}
+</footer>

@@ -8,7 +8,102 @@ A Foundry VTT v14 game system for *Elements of Conflict Zwei*, starting from the
 - [Official Elements of Conflict Discord](https://discord.gg/NfCKFqufM)
 - [Geek IO Discord](https://geek-io.net/discord)
 - Icons: [RPG-Awesome](https://github.com/nagoshiashumari/Rpg-Awesome) by Daniela Howe and Ivan Montiel (BSD 2-Clause Simplified; font/CSS notices included), and [Game-icons.net](https://game-icons.net) by Lorc and Delapouite (CC-BY-3.0). [Credits and bundled licenses](ICON-CREDITS.md).
-- Fonts: [Ninja Naruto](https://www.dafont.com/ninja-naruto.font) by sk89q (The Risen Realm and Keiichi Anime Forever) for Shinobi Scroll headings, shipped unmodified and free of charge under [its own license](licenses/Ninja-Naruto-readme.txt); it is an unofficial fan typeface and its readme credits the original lettering to Kishimoto Masashi, Shueisha and TV Tokyo. Kanji seal outlines from [Yuji Boku](https://github.com/Kinutafontfactory/Yuji) by Kinuta Font Factory under the [SIL Open Font License 1.1](licenses/OFL-Yuji-Boku.txt).
+- Fonts: [Ninja Naruto](https://www.dafont.com/ninja-naruto.font) by sk89q (The Risen Realm and Keiichi Anime Forever) for names and roll results, shipped unmodified and free of charge under [its own license](licenses/Ninja-Naruto-readme.txt); it is an unofficial fan typeface and its readme credits the original lettering to Kishimoto Masashi, Shueisha and TV Tokyo. Kanji seal outlines from [Yuji Boku](https://github.com/Kinutafontfactory/Yuji) by Kinuta Font Factory under the [SIL Open Font License 1.1](licenses/OFL-Yuji-Boku.txt). Labels and text in [Alegreya Sans](https://github.com/huertatipografica/Alegreya-Sans) by Juan Pablo del Peral of Huerta Tipográfica under the [SIL Open Font License 1.1](licenses/OFL-Alegreya-Sans.txt).
+
+All my work is always free, but a little bit of help is always appreciated!  
+<a href="https://patreon.com/geekioshow"><img src="assets/Patreon-Logo.png" alt="All my work is always free, but a little bit of help is always appreciated" width="240"></a>
+
+# v 0.4.0
+
+**The overhaul is finished.** Every sheet, window and chat card has been redrawn from the pages of the book: ink torn across washed parchment, sealed in gold. If you are updating from 0.3.32, this is everything that is new.
+
+- **Character and NPC sheets:** Chakra is a ring of gold orbs around your portrait. Damage, Peril, Action Points and Plot Armor stay in view on every page, and Skills sit under their attribute. Star a Technique, item, Talent or Trait to keep it on the main page.
+- **Item sheets:** every item opens on what it does, with the rules under it. The fields for changing it have their own page.
+- **Charactermancer:** your sheet takes shape beside the steps as you choose, and the review takes you straight to whatever is missing.
+- **Rolls and chat:** your chance to succeed comes first, and the result is a stroke of ink you can read at a glance.
+- **Spending XP, the Compendium Browser, the coins and the importer** all match.
+- **Light and dark:** everything follows Foundry's own setting. This replaces the "Character sheet theme" setting.
+- **Quicker:** windows redraw only what changed, so they keep your place and no longer lose clicks.
+- **Tooltips:** almost everything you can click or fill in explains itself.
+- **Fixed since 0.3.32:** the Initiative button did nothing for some NPCs, sheets ignored your Chakra Nature, and a GM's note on a Charactermancer character never reached the player.
+- **New for NPCs:** Ambush Tactics rolls 2d10 + Initiative.
+- **Much smaller download:** leftover Zweihander token art, backdrops and sounds are gone. The system never used them. If you picked one of those pictures for a token or an item yourself, choose a new one.
+
+Your worlds and characters carry over as they are. The Argon Combat HUD module does not need an update.
+
+# v 0.3.38
+
+**Every window and chat card now has the new look.** The last ones changed over: spending XP, the Compendium Browser, Fortune and Misfortune, the importer, the roll and Technique windows, the small questions, the rules tooltips, and everything the system posts to chat.
+
+- **Chat cards:** the result is a stroke of ink, black and gold for a success and red for a failure, so you can read it at a glance. Cards already in your chat change too.
+- **Rolling:** your chance to succeed is the first thing you see, and it follows your choices. Talents, Traits and Active Effects are folded away until you want them.
+- **Spend XP:** what you have left stays in view. Advances are grouped by Skill Ranks, Bonus Advances and Talents, and each button says why you can or cannot buy it.
+- **Compendium Browser:** every filter has a label, and Techniques show their Chakra Nature by color.
+- **Fortune and Misfortune:** the two sides now lie on paper and on ink, with the number of coins large on each.
+- **Tooltips:** the buttons on chat cards now explain what they do.
+- **Fixed:** searching for a Technique to learn no longer moves your cursor to the end of the box while you type.
+
+The rules, prices and saved characters have not changed.
+
+# v 0.3.37
+
+The Charactermancer has the new look, and shows your character taking shape as you build it.
+
+- The left side is the start of your real character sheet: name, Profession, Heritage, Chakra Nature, attributes and a ring of Chakra orbs, all filling in as you choose.
+- The eleven steps run down the right, with a gold mark on each finished one. The Next button names the step it leads to.
+- Professions and Heritages are lists you can browse. Every Heritage shows the Bonuses it raises and lowers before you pick it, and its Boons and Banes at every Tier once you do.
+- Chakra Natures are picked by their seal. The window takes the colour of your Nature.
+- The attribute step shows the final number and Bonus beside each roll you place.
+- The review lists what is still missing. Press a line to go straight to that step.
+- XP left is always in view at the top.
+- Fixed: the GM's note to the player was lost when a character was saved or sent back. Players now see it.
+- It follows Foundry's light and dark setting. Saved characters from earlier versions open as before.
+
+# v 0.3.36
+
+New item sheets, for every kind of item, to match the character sheet.
+
+- An item now opens on what it does. Chakra, AP, range, damage, price and the like sit in a line at the top, with the rules under it. The fields for changing it are on their own Details page. An item with nothing written yet opens on Details.
+- Techniques wear the seal and colour of their Chakra Nature. Critical and Sublime results are shown under the rules.
+- Weapon and armor Qualities are explained on the page, not just named. Quantity, Equipped and Carried are right there too.
+- Heritages list their Boons and Banes by Tier, and show which ones your character has not reached yet.
+- Professions have a page for their 20 advances, with a bar that fills as you tick them, and a page for starting equipment.
+- To change a description, press the quill beside it. What you are writing is no longer lost if something else about the item changes.
+- Every field explains itself when you hover over it.
+- Item sheets follow Foundry's light and dark setting, and people who can only look can turn the pages.
+
+# v 0.3.35
+
+- Fixed: the Initiative button did nothing on an NPC opened from the Actors tab when that NPC's token was in the encounter. It now rolls for every token of that NPC in the encounter. Opening a single token's sheet rolls for that token only.
+- The result also appears at the top of the screen, so you can see it when the chat is closed.
+- NPCs with the Ambush Tactics trait now roll 2d10 + Initiative instead of 1d10, from the sheet and from the Combat Tracker.
+
+# v 0.3.34
+
+A completely new character sheet, for shinobi and NPCs. It is drawn from the pages of the book: ink torn across washed parchment, sealed in gold.
+
+- Your portrait sits inside a ring of gold orbs, one for each point of Chakra. Damage, Peril, Action Points and Plot Armor stay in view beside it on every page.
+- Skills are grouped under their attribute. Click a name to roll it, or click the dots to set its Ranks.
+- Favorites: press the star beside a Technique, item, Talent or Trait to keep it on the main page, next to your ready weapons.
+- The tabs are now symbols down the right side. Hover over one to see its name.
+- Chakra Nature has its own line under your name, with a seal for each Nature you have, or an empty frame while it is undiscovered.
+- Fixed: the sheet never picked up your character's Chakra Nature, so the seal and colours always showed the default. They now follow it.
+- Ready weapons lists the weapons you have equipped. Equip them on the Gear page. NPCs still list every weapon.
+- The sheet follows Foundry's own light and dark setting, which replaces the "Character sheet theme" setting and its Scroll and Night sheets. Light looks like the book's pages, dark like its cover.
+- Blood and the draining colour of Peril are still there, but blood now soaks the paper behind the words, so you can always read your numbers.
+- Changing one thing redraws only the part it affects. Someone who can only look at a sheet can now turn its pages.
+- Items, the Charactermancer and the other windows get the same look in the next updates.
+
+# v 0.3.33
+
+This is the first step of a system overhaul. It makes the windows quicker and easier to understand. A new look for the sheets comes next.
+
+- The Charactermancer now redraws only the part that changed. Searching and filtering no longer redraw the whole window, your place in the list is kept, and each step opens at its top. The equipment shop writes out "Brawn Bonus" in damage instead of a code.
+- Fixed lost clicks in the Charactermancer: changing a field and going straight to a button, such as typing a name and pressing Next, could swallow the click.
+- The Charactermancer reads its compendiums all at once and remembers them, so opening it again is quicker.
+- The Compendium Browser keeps the search box still while you type, lists results sooner, and has a "Show more" button instead of stopping at 100 matches. Its Add buttons now line up. Pressing Add twice no longer adds the Item twice.
+- Added tooltips to the Charactermancer, Creation & Advancement, Compendium Browser, importer, Fortune & Misfortune, roll window, and chat cards.
+- The remaining Font Awesome icons and Foundry's default effect icon are replaced with RPG-Awesome and Game-icons.net icons.
 
 # v 0.3.32
 

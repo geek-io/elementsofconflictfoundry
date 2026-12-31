@@ -1,0 +1,21 @@
+<aside class="spine">
+  <div class="portrait">
+    <svg class="ring" role="img" aria-label="Chakra: {{system.chakra.value}} of {{system.chakra.max}}" viewBox="0 0 200 200"><circle class="track" cx="100" cy="100" r="86"/>{{#if ring.orbs}}{{#each ring.orbs}}<circle class="orb {{#if on}}on{{/if}}" cx="{{x}}" cy="{{y}}" r="{{size}}"/>{{/each}}{{else}}<circle class="fill" cx="100" cy="100" r="86" pathLength="100" stroke-dasharray="{{ring.fill}} 100" transform="rotate(-90 100 100)"/>{{/if}}</svg>
+    <img src="{{actor.img}}" data-action="editImage" data-edit="img" alt="{{actor.name}}" data-tooltip="Click to choose another portrait. The orbs around it are your Chakra.">
+  </div>
+  <input class="name {{nameSize}}" name="name" value="{{actor.name}}" aria-label="Character name" placeholder="Name" data-tooltip="The character's name. Click to change it.">
+  <p class="who">{{who}}{{#if from}}<br>{{from}}{{/if}}</p>
+  {{#if showNature}}<div class="nature {{#unless nature.known}}unknown{{/unless}}" tabindex="0" data-tooltip="{{#if nature.known}}Techniques that match your Chakra Nature cost half XP to learn. Change it on the Identity tab.{{else}}This character has not found their Chakra Nature yet. Once it is set on the Identity tab, matching Techniques cost half XP to learn.{{/if}}">{{#each nature.seals}}<span class="seal" data-nature="{{key}}"><img src="systems/elementsofconflictfoundry/assets/themes/scroll/seals/{{key}}.svg" alt=""></span>{{else}}<span class="seal"></span>{{/each}}<span>{{nature.label}}</span></div>{{/if}}
+  <div class="pools">
+    <label data-tooltip-html="{{tips.chakra}}" data-tooltip-class="eoc-rules-tooltip"><span class="value"><input type="number" name="system.chakra.value" value="{{system.chakra.value}}" min="0" aria-label="Current Chakra">/<span>{{system.chakra.max}}</span></span>Chakra</label>
+    <div data-tooltip-html="{{tips.actions}}" data-tooltip-class="eoc-rules-tooltip"><span class="value">{{#each actionMarks}}<button type="button" id="{{@root.rootId}}-ap-{{value}}" class="ap {{#if on}}on{{/if}}" data-action="setActions" data-value="{{value}}" aria-label="{{value}} Action Points"></button>{{/each}}<button type="button" id="{{rootId}}-round" class="again" data-action="newRound" aria-label="New round" data-tooltip="New round: back to 3 Action Points.">↻</button></span>Action Points</div>
+    <label data-tooltip-html="{{tips.plotArmor}}" data-tooltip-class="eoc-rules-tooltip"><span class="value"><input type="number" name="system.shonen" value="{{system.shonen}}" min="0" aria-label="Plot Armor"></span>Plot Armor</label>
+  </div>
+  {{#each tracks}}
+  <section class="track {{key}}">
+    <h2><span data-tooltip-html="{{tip}}" data-tooltip-class="eoc-rules-tooltip">{{label}}</span><small data-tooltip-html="{{thresholdTip}}" data-tooltip-class="eoc-rules-tooltip">{{#each thresholds}}<span>{{this}}</span>{{/each}}</small></h2>
+    {{#each states}}<button type="button" id="{{@root.rootId}}-{{../key}}-{{value}}" class="step {{#if selected}}now{{/if}} {{#if past}}past{{/if}}" data-action="setState" data-track="{{../field}}" data-value="{{value}}" aria-pressed="{{#if selected}}true{{else}}false{{/if}}" data-tooltip="{{tooltip}}">{{label}}</button>{{/each}}
+  </section>
+  {{/each}}
+  <label class="bleeding" data-tooltip="Tick this while the character is bleeding. It is a reminder; it does not change any number by itself."><input type="checkbox" name="system.bleeding" {{checked system.bleeding}}> Bleeding</label>
+</aside>

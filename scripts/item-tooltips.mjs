@@ -4,9 +4,9 @@
  * itself, the quality rules, the Skill List (PDF p.10) or the formulas the
  * system already applies; nothing here invents rules.
  */
-import { ATTRIBUTES, SKILLS, SKILL_DESCRIPTIONS, TIERS } from './config.mjs?v=0.3.32';
-import { abilityTooltipHtml, formatRulesTooltip, plainRules } from './tooltips.mjs?v=0.3.32';
-import { qualityTags } from './qualities.mjs?v=0.3.32';
+import { ATTRIBUTES, SKILLS, SKILL_DESCRIPTIONS, TIERS } from './config.mjs?v=0.4.0';
+import { abilityTooltipHtml, formatRulesTooltip, plainRules } from './tooltips.mjs?v=0.4.0';
+import { qualityTags } from './qualities.mjs?v=0.4.0';
 
 const TYPE_LABELS = {
   gear: 'Gear',
@@ -151,7 +151,12 @@ export const STAT_TOOLTIPS = Object.fromEntries(
       'Click a state to set it.',
       'From the third state on, Peril ignores 1, 2, then 3 of your Skill Ranks.',
     ],
-    initiative: ['Initiative', '3 + Perception Bonus.'],
+    initiative: [
+      'Initiative',
+      '3 + Perception Bonus.',
+      'Rolls 1d10 + this number, and enters the result in the current encounter if there is one.',
+      'An NPC with Ambush Tactics rolls 2d10 instead.',
+    ],
     movement: ['Movement', '3 + Agility Bonus.'],
     techniqueLimit: ['Technique limit', '3 + Intelligence Bonus: how many Techniques you can know.'],
     encumbrance: ['Encumbrance limit', '3 + Brawn Bonus.'],

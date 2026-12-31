@@ -1,0 +1,47 @@
+<section class="page">
+<fieldset {{#if busy}}disabled{{/if}}>
+{{#if profileStep}}
+<header class="top"><h2>Identity and rolls</h2></header>
+{{#if initialized}}<p class="lead">This character is already set up. Spend XP on the next two pages.</p>
+{{else}}
+<p class="lead">Set up a character by hand here. For a guided start, use the Charactermancer in the Actors tab. You begin with 1,000 XP, and 100 of it buys your Specialist Trait.</p>
+<div class="fields">
+  <label>Name<input type="text" data-profile="name" name="cc-name" data-tooltip="The name on the sheet." value="{{profile.name}}"></label>
+  <label>Heritage<select data-profile="heritage" name="cc-heritage" data-tooltip="Changes your Bonuses and gives Boons and Banes."><option value="">Choose later</option>{{#each heritageGroups}}{{#if label}}<optgroup label="{{label}}">{{/if}}{{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}{{#if label}}</optgroup>{{/if}}{{/each}}</select></label>
+  <label>Age<input type="text" data-profile="age" name="cc-age" data-tooltip="Description only." value="{{profile.age}}"></label>
+  <label>Gender<input type="text" data-profile="gender" name="cc-gender" data-tooltip="Description only." value="{{profile.gender}}"></label>
+</div>
+<h2>Roll or choose</h2>
+<div class="looks">{{#each tables}}<div class="roll-field"><label>{{label}}<select data-profile="{{id}}" name="cc-{{id}}" data-tooltip="Choose one, or roll for it. EoC p.{{page}}."><option value="">Not chosen</option>{{selectOptions choices selected=value valueAttr="value" labelAttr="label"}}</select></label><button type="button" class="dice" data-action="rollTable" data-table="{{id}}" aria-label="Roll {{label}}" data-tooltip="Rolls 1d100 for {{label}} and picks the result.">Roll</button></div>{{/each}}</div>
+<p class="note">The printed alignment table lists 96 twice. The first row is used.</p>
+<h2>Primary Attributes</h2>
+<button type="button" class="dice" data-action="rollAttributes" data-tooltip="Rolls 2d10+35 seven times. Rolling again replaces every result.">{{#if rolled}}Roll all seven again{{else}}Roll seven attributes, 2d10+35 each{{/if}}</button>
+{{#if rolled}}<p class="note">You rolled {{values}}. Use each once. Your Profession's +5 is added for you.</p>
+<div class="fields">{{#each attributes}}<label>{{label}}<select data-assignment="{{key}}" name="cc-roll-{{key}}" data-tooltip="Each roll goes to one attribute.">{{selectOptions choices selected=assignment valueAttr="value" labelAttr="label"}}</select></label>{{/each}}</div>{{/if}}
+<label class="wide">Unique memento<input type="text" data-profile="memento" name="cc-memento" data-tooltip="One keepsake that matters to your character." value="{{profile.memento}}"></label>
+<div class="finish"><button type="button" class="go" data-action="initialize" data-tooltip="{{#if rolled}}Writes these choices to the sheet and spends 100 XP on the Specialist Trait.{{else}}Roll your attributes first.{{/if}}" {{#unless rolled}}disabled{{/unless}}>Set up character</button></div>
+{{/if}}
+{{#if history}}<details data-sync="rolls"><summary data-tooltip="Every roll made on this page.">Rolls ({{history.length}})</summary>{{#each history}}<p>{{label}}: {{#if total}}{{total}}, {{/if}}{{result}} (p.{{page}})</p>{{/each}}</details>{{/if}}
+{{/if}}
+
+{{#if advancesStep}}
+<header class="top"><h2>Profession Advances</h2>{{#if hasHeritage}}<button type="button" data-action="heritage" data-tooltip="Opens your Heritage, where its Bonuses, Boons and Banes are set.">Open Heritage</button>{{/if}}</header>
+<p class="lead">Each costs 100 XP. A Skill Rank adds 10% to that Skill. A Bonus Advance adds 1 to that Bonus.</p>
+{{#each advanceGroups}}<h2>{{label}}</h2><div class="buys">{{#each slots}}<button type="button" id="{{@root.rootId}}-{{professionId}}-{{group}}-{{index}}" class="{{#if completed}}on{{/if}}" data-action="buy" data-profession="{{professionId}}" data-group="{{group}}" data-index="{{index}}" data-tooltip="{{tip}}" {{#unless canBuy}}disabled{{/unless}}><b>{{name}}</b><small>{{#if completed}}Bought{{else}}100 XP{{/if}}</small></button>{{/each}}</div>{{else}}<p class="empty">Add a Profession to this character to see its advances.</p>{{/each}}
+{{/if}}
+
+{{#if techniquesStep}}
+<header class="top"><h2>Techniques</h2><span class="count {{#if atLimit}}over{{/if}}">{{techniqueCount}} of {{limit}} known</span></header>
+<p class="lead">By Rank they cost E 100, D 200, C 300, B 400, A 500 and S 600 XP, or half if they match your Chakra Nature.</p>
+<div class="filters"><label class="seek">Search<input type="search" data-technique-search name="cc-search" data-tooltip="Looks in names, types, Ranks and Natures." value="{{query}}" placeholder="Name, Nature, Rank or type"></label><label class="tick" data-tooltip="Hides Techniques you cannot pay for or are not allowed to learn."><input type="checkbox" data-affordable-only name="cc-affordable" {{checked affordableOnly}}>What I can learn now</label></div>
+{{#each techniques}}<div class="row by-nature technique" data-nature="{{nature}}"><span class="rank" data-tooltip="Rank {{system.jutsuRank}}">{{system.jutsuRank}}</span><div class="what"><button type="button" class="link" data-action="view" data-uuid="{{uuid}}" data-tooltip-html="{{tooltip}}" data-tooltip-class="eoc-rules-tooltip">{{name}}</button><small>{{nature}}, {{system.jutsuType}}</small></div><span class="cost" {{#if discounted}}tabindex="0" data-tooltip="Half price: it matches your Chakra Nature."{{/if}}>{{#if priced}}{{#if discounted}}<s>{{base}}</s> {{/if}}<b>{{cost}}</b> XP{{else}}No XP cost set{{/if}}</span><button type="button" class="go" data-action="learn" data-uuid="{{uuid}}" data-tooltip="{{tip}}" {{#unless canBuy}}disabled{{/unless}}>Learn</button></div>{{else}}<p class="empty">{{#if atLimit}}You know as many Techniques as you can. Raise your Intelligence Bonus to learn more.{{else}}No Techniques match. Untick the box to see those you cannot learn yet.{{/if}}</p>{{/each}}
+{{/if}}
+
+{{#if ledgerStep}}
+<header class="top"><h2>XP history</h2></header>
+{{#if gm}}<div class="award"><label>Give XP<input type="number" data-xp-award name="cc-award" data-tooltip="How much XP to give." min="1" step="1" value="100"></label><button type="button" class="go" data-action="award" data-tooltip="Adds this XP to the character.">Give</button></div>{{/if}}
+{{#each ledger}}<div class="row"><div class="what"><b>{{label}}</b><small>{{time}}</small></div><span class="cost">{{#if amount}}<b>+{{amount}}</b> XP{{else}}<b>−{{cost}}</b> XP{{#if restricted}}<br>{{restricted}} Technique-only{{/if}}{{/if}}</span></div>{{else}}<p class="empty">Nothing bought here yet. XP already on the sheet is counted in the total.</p>{{/each}}
+{{#unless completed}}<p class="note">Anything you do not spend is kept for later.</p><div class="finish"><button type="button" data-action="finish" data-tooltip="{{#if initialized}}Marks creation as finished. You can still spend XP here later.{{else}}Set up the character first.{{/if}}" {{#unless initialized}}disabled{{/unless}}>Finish character creation</button></div>{{/unless}}
+{{/if}}
+</fieldset>
+</section>

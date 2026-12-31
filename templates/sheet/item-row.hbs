@@ -1,0 +1,19 @@
+<div class="row draggable {{#if nature}}by-nature{{/if}}" data-item-id="{{id}}" {{#if nature}}data-nature="{{nature}}"{{/if}}>
+  {{#if canFavorite}}{{> "systems/elementsofconflictfoundry/templates/sheet/star.hbs"}}{{/if}}
+  <div class="what">
+    <button type="button" class="link" data-action="editItem" data-id="{{id}}" data-tooltip-html="{{tooltip}}" data-tooltip-class="eoc-rules-tooltip">{{name}}</button>
+    <small>{{detail}}</small>
+    {{#if qualities}}<span class="tags">{{#each qualities}}<span tabindex="0" data-tooltip-html="{{tooltipHtml}}" data-tooltip-class="eoc-rules-tooltip">{{label}}</span>{{/each}}</span>{{/if}}
+  </div>
+  {{#if cost}}<span class="cost">{{cost}}</span>{{/if}}
+  {{#if hasArea}}{{#unless technique}}<button type="button" data-action="targetItem" data-id="{{id}}" data-tooltip="Place this item's area on the map and target everyone inside it.">Area</button>{{/unless}}{{/if}}
+  {{#if physical}}<button type="button" class="{{#if equipped}}on{{/if}}" data-action="equipItem" data-id="{{id}}" aria-pressed="{{#if equipped}}true{{else}}false{{/if}}" data-tooltip="{{#if equipped}}In use. Click to put it away.{{else}}Put this to use. Equipped weapons appear under Ready weapons, and armor protects you.{{/if}}">{{#if equipped}}Equipped{{else}}Equip{{/if}}</button>{{/if}}
+  {{#if trait}}<button type="button" class="{{#if active}}on{{/if}}" data-action="toggleTrait" data-id="{{id}}" data-tooltip="{{#if active}}This Trait is active. Click to end it.{{else}}Activate this Trait. You are asked to confirm any cost.{{/if}}">{{#if active}}Deactivate{{else}}Activate{{/if}}</button>{{/if}}
+  {{#if heritage}}<button type="button" class="{{#if selectedHeritage}}on{{/if}}" data-action="activateHeritage" data-id="{{id}}" data-tooltip="{{#if selectedHeritage}}This Heritage's Bonuses, Boons and Banes apply.{{else}}Use this Heritage. Only one applies at a time.{{/if}}">{{#if selectedHeritage}}In use{{else}}Use this one{{/if}}</button>{{/if}}
+  {{#if identity}}<button type="button" data-action="applyIdentity" data-id="{{id}}" data-tooltip="Writes {{name}} on the sheet as this character's {{typeLabel}}.">Set as {{typeLabel}}</button>{{/if}}
+  {{#if weapon}}<button type="button" class="go" data-action="rollSkill" data-skill="{{skill}}" data-id="{{id}}" data-tooltip="Roll to hit with this weapon. Costs 1 AP in combat.">Attack {{chance}}</button>{{/if}}
+  {{#if technique}}<button type="button" class="go" data-action="useTechnique" data-id="{{id}}" {{#if blocked}}disabled{{/if}} data-tooltip="{{#if draft}}This Technique is a draft. Open it and fill in its rules first.{{else}}{{#if reserved}}Already in use. End it to use it again.{{else}}Use this Technique: pays its Chakra and AP and rolls its test.{{/if}}{{/if}}">Use {{chance}}</button>{{/if}}
+  {{#if reserved}}<button type="button" data-action="endTechnique" data-id="{{id}}" data-tooltip="Stop maintaining this Technique. Your maximum Chakra goes back up by {{reserved}}.">End</button>{{/if}}
+  {{#if hasDamage}}<button type="button" data-action="rollDamage" data-id="{{id}}" data-tooltip="Roll {{formula}}.">Damage</button>{{/if}}
+  <button type="button" class="drop" data-action="deleteItem" data-id="{{id}}" aria-label="Remove {{name}}" data-tooltip="Remove this from the character. You are asked first."><i class="ra ra-cancel" aria-hidden="true"></i></button>
+</div>

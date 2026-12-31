@@ -1,0 +1,173 @@
+/* Charactermancer. The ink column on the left is the character taking shape, the same column the finished
+   sheet has. The frame, controls and rows come from ink.css, the colours from tokens.css. */
+.eoc-maker .window-content { display: grid; grid-template: auto minmax(0, 1fr) auto / 252px minmax(0, 1fr) 190px; }
+.eoc-maker .spine { grid-column: 1; grid-row: 1 / 4; padding-right: 46px; }
+.eoc-maker .steps { grid-column: 3; grid-row: 1 / 4; }
+.eoc-maker :is(.purse, .page, .walk) { grid-column: 2; padding-inline: 30px 20px; }
+
+/* ---- The character so far ---- */
+.eoc-maker .spine .name { margin-top: 6px; font: 400 27px/36px var(--ink-brush); word-spacing: .2em; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eoc-maker .spine .name.mid { font-size: 21px; }
+.eoc-maker .spine .name.long { font-size: 16px; }
+.eoc-maker .portrait img { object-fit: contain; }
+.eoc-maker .spine table { width: 100%; margin: 12px 0 0; border: 0; border-collapse: collapse; background: none; }
+.eoc-maker .spine :is(th, td) { padding: 3px 0; border: 0; border-bottom: 1px solid var(--ink-black-hi); background: none; color: var(--ink-on-black); text-align: right; font: 400 16px/1.2 var(--ink-text); text-shadow: none; }
+.eoc-maker .spine :is(th, td):first-child { text-align: left; }
+.eoc-maker .spine tr { background: none; }
+.eoc-maker .spine thead { border: 0; background: none; }
+.eoc-maker .spine th { font: 700 14px/1.2 var(--ink-label); color: var(--ink-on-black-soft); }
+.eoc-maker .spine :is(td, th):nth-child(2) { width: 34px; color: var(--ink-on-black-soft); }
+.eoc-maker .spine :is(td, th):nth-child(3) { width: 50px; }
+.eoc-maker .spine td b { font-size: 18px; color: var(--ink-on-black-gold); }
+.eoc-maker .spine td small { margin-left: 6px; font-size: 13px; color: var(--ink-on-black-soft); }
+.eoc-maker .totals { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 14px; margin-top: 12px; }
+.eoc-maker .totals > div { display: flex; justify-content: space-between; align-items: baseline; }
+.eoc-maker .totals dt { font: 700 14px/1.5 var(--ink-label); color: var(--ink-on-black-soft); }
+.eoc-maker .totals dd { font: 700 17px/1.3 var(--ink-text); color: var(--ink-on-black-gold); }
+.eoc-maker .who.later { margin-top: 16px; }
+
+/* ---- Steps ---- */
+.eoc-maker .steps { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 2px; padding: 12px 0; overflow: hidden auto; background: var(--ink-black); }
+.eoc-maker .steps button { flex: none; justify-content: flex-start; gap: 10px; width: 100%; height: 42px; padding: 0 12px; border: 0; background: none; color: var(--ink-on-black-soft); font: 700 16px/1.1 var(--ink-label); text-align: left; white-space: normal; }
+.eoc-maker .steps button:hover:not(:disabled) { background: var(--ink-black-hi); color: var(--ink-on-black); }
+.eoc-maker .steps .disc { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border: 1.5px solid var(--ink-on-black-line); border-radius: 50%; font: 700 14px/1 var(--ink-text); }
+.eoc-maker .steps .done .disc { background: var(--ink-orb); border-color: var(--ink-orb); color: var(--ink-black); }
+.eoc-maker .steps .active, .eoc-maker .steps .active:hover:not(:disabled) { background: var(--ink-nature); color: var(--ink-solid-text); }
+.eoc-maker .steps .active:not(.done) .disc { border-color: currentColor; }
+
+/* ---- XP, always in view ---- */
+.eoc-maker .purse { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 20px; padding-block: 10px 8px; border-bottom: 1.5px solid var(--ink-gold-line); }
+.eoc-maker .status { color: var(--ink-soft); }
+.eoc-maker .unsaved-mark { margin-left: 10px; color: var(--ink-bad); }
+.eoc-maker .unsaved-mark[hidden] { display: none; }
+.eoc-maker .coins { display: grid; grid-template-columns: auto auto; justify-content: end; gap: 0 18px; min-width: 210px; color: var(--ink-soft); text-align: right; }
+.eoc-maker .coins > span:only-of-type { grid-column: 1 / -1; }
+.eoc-maker .coins b { font: 700 24px/1.1 var(--ink-text); color: var(--ink-head); }
+.eoc-maker .coins b.over, .eoc-maker .money.over b { color: var(--ink-bad); }
+.eoc-maker .coins .meter { grid-column: 1 / -1; margin: 3px 0 0; }
+.eoc-maker .alert { flex: 1 1 100%; padding: 7px 12px; border-left: 4px solid var(--ink-mark); background: var(--ink-paper-hi); color: var(--ink-ink); }
+.eoc-maker .alert.from-gm { border-color: var(--ink-gold-line); }
+
+/* ---- The step ---- */
+.eoc-maker .page fieldset { display: contents; margin: 0; padding: 0; border: 0; }
+.eoc-maker .page > fieldset > h2, .eoc-maker .page > h2 { margin-top: 20px; }
+.eoc-maker .page .lead { max-width: 74ch; margin: 2px 0 12px; font-size: 16.5px; line-height: 1.4; }
+.eoc-maker .page fieldset .top { margin-top: 24px; }
+.eoc-maker .page fieldset .top h2 { font-size: 19px; }
+.eoc-maker .page .dice { border-color: var(--ink-gold-line); }
+.eoc-maker .page .dice.first { height: 46px; padding: 0 22px; background: var(--ink-solid); border-color: var(--ink-solid); color: var(--ink-solid-text); font-size: 18px; }
+.eoc-maker .page :is(.dice, .go, .walk button)::before { content: none; }
+.eoc-maker .page button.on small { color: inherit; }
+
+/* A list to pick from, with what the pick does beside it */
+.eoc-maker .page.picking { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 0; }
+.eoc-maker .picker { flex: 1; min-height: 0; display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 22px; }
+.eoc-maker :is(.choices, .detail) { min-height: 0; padding-bottom: 16px; overflow: hidden auto; }
+.eoc-maker .choices { display: flex; flex-direction: column; gap: 4px; padding-right: 6px; }
+.eoc-maker .choices .dice { flex: none; width: 100%; margin-bottom: 4px; }
+.eoc-maker .choices h3 { margin-top: 8px; }
+.eoc-maker .choice { flex: none; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; height: auto; padding: 7px 10px; border-color: var(--ink-line); text-align: left; white-space: normal; }
+.eoc-maker .choice b { font: 700 16px/1.15 var(--ink-text); }
+.eoc-maker .choice small { white-space: pre-line; font: 400 14px/1.25 var(--ink-text); color: var(--ink-soft); }
+.eoc-maker .detail .later { color: var(--ink-soft); }
+.eoc-maker .detail small { color: var(--ink-soft); }
+.eoc-maker .lift { width: auto; margin: 4px 0 12px; border: 0; border-collapse: collapse; background: none; }
+.eoc-maker .lift :is(th, td) { padding: 4px 26px 4px 0; border: 0; background: none; color: inherit; text-align: left; text-shadow: none; }
+.eoc-maker .lift :is(thead, tr) { border: 0; background: none; }
+
+.eoc-maker .facts.many { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* Attributes */
+.eoc-maker .assign { display: grid; gap: 2px; max-width: 640px; margin-top: 14px; }
+.eoc-maker .assign label { display: grid; grid-template-columns: 112px 150px minmax(0, 1fr) 40px 64px; align-items: center; gap: 12px; padding: 5px 8px; }
+.eoc-maker .assign label:nth-child(odd) { background: var(--ink-band); }
+.eoc-maker .assign b { font: 700 17px/1 var(--ink-label); color: var(--ink-head); }
+.eoc-maker .assign :is(span, small) { color: var(--ink-soft); }
+.eoc-maker .assign strong { font: 700 22px/1 var(--ink-text); text-align: right; }
+
+/* A choice you can also roll */
+.eoc-maker .looks { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px 26px; }
+.eoc-maker .roll-field { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 6px 8px; }
+.eoc-maker .roll-field label { font: 700 15px/1.3 var(--ink-label); color: var(--ink-soft); }
+.eoc-maker .roll-field > input { grid-column: 1 / -1; }
+
+/* Natures */
+.eoc-maker .natures { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 12px; margin-top: 16px; }
+.eoc-maker .natures button { flex-direction: column; gap: 8px; height: 148px; padding: 12px 6px; border-color: var(--ink-line); }
+.eoc-maker .natures .seal { width: 66px; height: 66px; padding: 8px; }
+.eoc-maker .natures .blank { background: none; border: 2px dashed var(--ink-soft); }
+.eoc-maker .natures b { font: 700 18px/1 var(--ink-label); }
+.eoc-maker .natures small { font: 400 14px/1 var(--ink-text); color: var(--ink-soft); }
+.eoc-maker .natures .on .seal { outline: 2px solid var(--ink-paper-hi); }
+.eoc-maker .natures .on .blank { border-color: currentColor; outline: 0; }
+
+/* Things to buy */
+.eoc-maker .buys { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 6px; margin-top: 8px; }
+.eoc-maker .buys button { justify-content: space-between; height: 38px; border-color: var(--ink-line); }
+.eoc-maker .buys b { overflow: hidden; text-overflow: ellipsis; }
+.eoc-maker .buys small { font-weight: 400; color: var(--ink-soft); }
+.eoc-maker .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); align-items: end; gap: 8px 14px; margin: 6px 0 10px; }
+.eoc-maker .filters .seek { grid-column: span 2; }
+.eoc-maker .filters label { display: block; }
+.eoc-maker .filters input[type=search] { display: block; height: 30px; margin: 0; }
+.eoc-maker .filters label { font: 700 14px/1.3 var(--ink-label); color: var(--ink-soft); }
+.eoc-maker .filters .tick { display: flex; align-items: center; gap: 8px; height: 30px; font: 400 15px/1 var(--ink-text); color: var(--ink-ink); }
+.eoc-maker .row .cost { flex: 0 0 104px; text-align: right; }
+.eoc-maker .row > button { flex: none; min-width: 74px; }
+.eoc-maker .cost b { font-size: 16px; color: var(--ink-ink); }
+.eoc-maker .rank { flex: none; width: 28px; font: 400 22px/1 var(--ink-brush); color: var(--ink-head); text-align: center; }
+.eoc-maker .bought { box-shadow: inset 4px 0 0 var(--ink-nature-mark); }
+.eoc-maker .have { flex: none; font-weight: 700; color: var(--ink-head); }
+.eoc-maker .stepper { flex: none; display: flex; align-items: center; }
+.eoc-maker .stepper button { width: 28px; height: 28px; padding: 0; font-size: 17px; }
+.eoc-maker .stepper b { width: 34px; text-align: center; }
+.eoc-maker .money b { font-size: 20px; color: var(--ink-head); }
+.eoc-maker .what .bad { color: var(--ink-bad); }
+.eoc-maker .kit-list { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 8px; }
+.eoc-maker .page .piece { height: auto; padding: 1px 0; border: 0; border-bottom: 1.5px solid var(--ink-gold-line); background: none; font: 700 16px/1.4 var(--ink-text); white-space: normal; text-align: left; }
+.eoc-maker .page .piece.plain { border-color: transparent; font-weight: 400; }
+.eoc-maker .page .piece.choice-piece { border-bottom: 1.5px dashed var(--ink-mark); }
+
+.eoc-maker .page > .note + .row { margin-top: 8px; }
+
+/* Review */
+.eoc-maker .todo { padding: 10px 14px; border: 1.5px solid var(--ink-mark); background: var(--ink-paper-hi); }
+.eoc-maker .todo ul { margin: 4px 0 0; padding-left: 18px; }
+.eoc-maker .todo li { margin: 3px 0; }
+.eoc-maker .page .todo .link { text-decoration: underline; text-underline-offset: 3px; }
+.eoc-maker .ready { padding: 10px 14px; border: 1.5px solid var(--ink-gold-line); background: var(--ink-paper-hi); font-weight: 700; }
+.eoc-maker .review { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 6px 28px; margin-top: 16px; }
+.eoc-maker .review dl > div { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 10px; padding: 4px 0; border-bottom: 1px solid var(--ink-line); }
+.eoc-maker .review dt { font: 700 15px/1.35 var(--ink-label); color: var(--ink-soft); }
+.eoc-maker .review dd { overflow-wrap: anywhere; white-space: pre-line; }
+.eoc-maker .finish { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.eoc-maker .finish button { flex: 1 1 170px; height: 38px; }
+
+/* ---- Back and Next ---- */
+.eoc-maker .walk { display: flex; gap: 10px; padding-block: 10px; border-top: 1.5px solid var(--ink-gold-line); }
+.eoc-maker .walk button { height: 36px; min-width: 96px; }
+.eoc-maker .walk .go { margin-left: auto; background: var(--ink-solid); border-color: var(--ink-solid); color: var(--ink-solid-text); }
+.eoc-maker .walk .go:hover:not(:disabled) { background: var(--ink-solid-hi); border-color: var(--ink-solid-hi); }
+
+/* ---- Narrow windows ---- */
+@container eoc-sheet (max-width: 1000px) {
+  .eoc-maker .window-content { grid-template-columns: 252px minmax(0, 1fr) 50px; }
+  .eoc-maker .steps .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .eoc-maker .steps button { justify-content: center; padding: 0; }
+  .eoc-maker .picker { grid-template-columns: 190px minmax(0, 1fr); gap: 14px; }
+}
+@container eoc-sheet (max-width: 760px) {
+  .eoc-maker .window-content { grid-template-columns: minmax(0, 1fr) 50px; }
+  .eoc-maker .spine { display: none; }
+  .eoc-maker :is(.purse, .page, .walk) { grid-column: 1; padding-inline: 16px 14px; }
+  .eoc-maker .steps { grid-column: 2; }
+  .eoc-maker .assign label { grid-template-columns: 100px minmax(0, 1fr) 34px 60px; }
+  .eoc-maker .assign span { display: none; }
+}
+@container eoc-sheet (max-width: 560px) {
+  .eoc-maker .page.picking { display: block; overflow: hidden auto; }
+  .eoc-maker .picker { display: block; }
+  .eoc-maker .choices { max-height: 220px; margin-bottom: 12px; }
+  .eoc-maker .detail { overflow: visible; }
+  .eoc-maker .page .row { flex-wrap: wrap; }
+}

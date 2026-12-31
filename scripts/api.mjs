@@ -1,15 +1,15 @@
 // Public API for add-on modules (for example the Argon Combat HUD companion module).
 // Reach it as game.eoc once the "init" hook has run. Every action goes through the same
 // handlers the character sheet uses, so AP, Chakra, rerolls and chat cards behave identically.
-import { SYSTEM_ID, SKILLS, DAMAGE_STATES, PERIL_STATES } from './config.mjs?v=0.3.32';
-import { TECHNIQUE_TYPES, TECHNIQUE_ACTIONS } from './techniques.mjs?v=0.3.32';
-import { secondary } from './rules.mjs?v=0.3.32';
-import { actorTestChance } from './npc-tests.mjs?v=0.3.32';
-import { damageFormulaFor, usesCombatAP } from './action-flow.mjs?v=0.3.32';
-import { itemTooltipHtml } from './item-tooltips.mjs?v=0.3.32';
-import { COMBAT_ACTION_TYPES, COMBAT_ACTIONS, actionCostLabel } from './combat-action-data.mjs?v=0.3.32';
-import { useCombatAction } from './combat-actions.mjs?v=0.3.32';
-import { EocActorSheet } from './sheets.mjs?v=0.3.32';
+import { SYSTEM_ID, SKILLS, DAMAGE_STATES, PERIL_STATES } from './config.mjs?v=0.4.0';
+import { TECHNIQUE_TYPES, TECHNIQUE_ACTIONS } from './techniques.mjs?v=0.4.0';
+import { secondary } from './rules.mjs?v=0.4.0';
+import { actorTestChance } from './npc-tests.mjs?v=0.4.0';
+import { damageFormulaFor, usesCombatAP } from './action-flow.mjs?v=0.4.0';
+import { itemTooltipHtml } from './item-tooltips.mjs?v=0.4.0';
+import { COMBAT_ACTION_TYPES, COMBAT_ACTIONS, actionCostLabel } from './combat-action-data.mjs?v=0.4.0';
+import { useCombatAction } from './combat-actions.mjs?v=0.4.0';
+import { EocActorSheet } from './sheets.mjs?v=0.4.0';
 
 // The sheet handlers only need the Actor and a window to tuck away while a template is placed.
 const stand = (actor) => ({ actor, minimize: async () => {}, maximize: async () => {} });

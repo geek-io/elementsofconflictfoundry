@@ -1,0 +1,10 @@
+<header class="purse">
+  <p class="status {{#if dirty}}unsaved{{/if}}">{{statusLabel}}, by {{author}}<strong class="unsaved-mark" {{#unless dirty}}hidden{{/unless}}>Unsaved changes</strong></p>
+  <div class="coins" tabindex="0" data-tooltip-html="{{tips.xp}}" data-tooltip-class="eoc-rules-tooltip">
+    <span><b class="{{#if xpOver}}over{{/if}}">{{summary.xp.general}}</b> XP left</span>
+    {{#if summary.xp.restrictedTotal}}<span><b>{{summary.xp.restricted}}</b> only for Techniques</span>{{/if}}
+    <div class="meter" role="progressbar" aria-label="XP spent" aria-valuemin="0" aria-valuemax="{{summary.xp.total}}" aria-valuenow="{{summary.xp.spent}}"><span style="width: {{xpPercent}}%"></span></div>
+  </div>
+  {{#if error}}<p class="alert" role="alert">{{error}}</p>{{/if}}
+  {{#if draft.gmNote}}{{#unless gm}}<p class="alert from-gm"><b>From your GM:</b> {{draft.gmNote}}</p>{{/unless}}{{/if}}
+</header>

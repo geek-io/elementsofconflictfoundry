@@ -1,9 +1,10 @@
-import { conditionalTargets, editConditionalBonus } from './conditional-bonuses.mjs?v=0.3.32';
+import { inkDialog } from './dialogs.mjs?v=0.4.0';
+import { conditionalTargets, editConditionalBonus } from './conditional-bonuses.mjs?v=0.4.0';
 // Configuration/modifier layout adapted from Zweihander skill-test-dialog (MIT).
-import { SYSTEM_ID, ATTRIBUTES } from './config.mjs?v=0.3.32';
-import { plainRules } from './tooltips.mjs?v=0.3.32';
-import { usesCombatAP } from './action-flow.mjs?v=0.3.32';
-import { actorTestChance } from './npc-tests.mjs?v=0.3.32';
+import { SYSTEM_ID, ATTRIBUTES } from './config.mjs?v=0.4.0';
+import { plainRules } from './tooltips.mjs?v=0.4.0';
+import { usesCombatAP } from './action-flow.mjs?v=0.4.0';
+import { actorTestChance } from './npc-tests.mjs?v=0.4.0';
 export const DIFFICULTIES = [
   [-30, 'Arduous (−30%)'],
   [-20, 'Hard (−20%)'],
@@ -27,7 +28,7 @@ export async function promptTest(actor, key, options = {}) {
     readonly: !effect.isOwner || effect.isSuppressed,
     changes: (effect.system?.changes ?? effect.changes ?? [])
       .map((change) => `${change.key}: ${change.value}`)
-      .join(' · '),
+      .join(', '),
   }));
   const content = await foundry.applications.handlebars.renderTemplate(
     `systems/${SYSTEM_ID}/templates/roll-dialog.hbs`,
@@ -64,9 +65,9 @@ export async function promptTest(actor, key, options = {}) {
     },
   );
   const pending = [];
-  return foundry.applications.api.DialogV2.prompt({
-    classes: ['eoc', 'eoc-test-dialog'],
-    position: { width: 700 },
+  return inkDialog('prompt', {
+    classes: ['eoc-test'],
+    position: { width: 520 },
     window: { title: options.title ?? (options.technique ? `Use ${options.technique.name}` : `${start.skill.label} Test`) },
     content,
     render: (event, dialog) => {
@@ -129,8 +130,8 @@ export async function promptTest(actor, key, options = {}) {
         (options.technique
           ? 'Use Technique'
           : options.weapon
-            ? `Attack${combatAP ? ' · 1 AP' : ''}`
-            : 'Roll Test'),
+            ? `Attack${combatAP ? ' (1 AP)' : ''}`
+            : 'Roll'),
       callback: async (event, button) => {
         await Promise.all(pending);
         const f = button.form.elements;

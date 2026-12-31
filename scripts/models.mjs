@@ -1,6 +1,6 @@
-import { ATTRIBUTES, SKILLS } from './config.mjs?v=0.3.32';
-import { professionAdvances } from './rules.mjs?v=0.3.32';
-import { migrateHeritageData } from './heritage.mjs?v=0.3.32';
+import { ATTRIBUTES, SKILLS } from './config.mjs?v=0.4.0';
+import { professionAdvances } from './rules.mjs?v=0.4.0';
+import { migrateHeritageData } from './heritage.mjs?v=0.4.0';
 import {
   migrateTechniqueData,
   TECHNIQUE_OUTCOMES,
@@ -10,7 +10,7 @@ import {
   TECHNIQUE_ACTIONS,
   TECHNIQUE_RANGES,
   TECHNIQUE_TEMPLATES,
-} from './techniques.mjs?v=0.3.32';
+} from './techniques.mjs?v=0.4.0';
 const { StringField, NumberField, SchemaField } = foundry.data.fields;
 const text = () => new StringField({ required: true, blank: true, initial: '' });
 const number = (initial = 0, min = 0, max) =>

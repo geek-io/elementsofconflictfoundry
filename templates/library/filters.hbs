@@ -1,0 +1,8 @@
+<header class="finder">
+  <p class="lead">{{#if actorName}}Add entries to {{actorName}}, or drag them onto any sheet.{{else}}Click a name to read it, or drag it onto a sheet or the Items tab.{{/if}}</p>
+  <div class="filters">
+    <label class="seek">Search<input type="search" name="search" value="{{query}}" placeholder="Name, category, tag or source" data-tooltip="Looks in names, categories, tags and sources as you type."></label>
+    <label>Kind<select name="category" data-tooltip="Show one kind of Item. Each kind has filters of its own."><option value="">Everything</option>{{selectOptions categories selected=category}}</select></label>
+    {{#each facets}}<label>{{label}}<select name="facet-{{key}}" data-facet="{{key}}" data-tooltip="Keep only the entries that match. Filters add up."><option value="">All</option>{{selectOptions choices selected=selected valueAttr="value" labelAttr="label"}}</select></label>{{/each}}
+  </div>
+</header>

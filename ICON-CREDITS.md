@@ -35,6 +35,16 @@ Document and Technique discipline images are made by Lorc and Delapouite, availa
 | `icons/ninjutsu.svg` | [fireball](https://game-icons.net/1x1/lorc/fireball.html) | Lorc |
 | `icons/taijutsu.svg` | [fist](https://game-icons.net/1x1/lorc/fist.html) | Lorc |
 | `icons/fuinjutsu.svg` | [knot](https://game-icons.net/1x1/delapouite/knot.html) | Delapouite |
+| `assets/icons/crossed-swords.svg` | [crossed-swords](https://game-icons.net/1x1/lorc/crossed-swords.html) | Lorc |
+| `assets/icons/scroll-unfurled.svg` | [scroll-unfurled](https://game-icons.net/1x1/lorc/scroll-unfurled.html) | Lorc |
+| `assets/icons/knapsack.svg` | [knapsack](https://game-icons.net/1x1/lorc/knapsack.html) | Lorc |
+| `assets/icons/ninja-mask.svg` | [ninja-mask](https://game-icons.net/1x1/lorc/ninja-mask.html) | Lorc |
+| `assets/icons/aura.svg` | [aura](https://game-icons.net/1x1/lorc/aura.html) | Lorc |
+| `assets/icons/quill-ink.svg` | [quill-ink](https://game-icons.net/1x1/lorc/quill-ink.html) | Lorc |
+| `assets/icons/open-book.svg` | [open-book](https://game-icons.net/1x1/lorc/open-book.html) | Lorc |
+| `assets/icons/settings-knobs.svg` | [settings-knobs](https://game-icons.net/1x1/delapouite/settings-knobs.html) | Delapouite |
+| `assets/icons/progression.svg` | [progression](https://game-icons.net/1x1/delapouite/progression.html) | Delapouite |
+| `assets/icons/family-tree.svg` | [family-tree](https://game-icons.net/1x1/delapouite/family-tree.html) | Delapouite |
 
 ## Shinobi Scroll theme
 

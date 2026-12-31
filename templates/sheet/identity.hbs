@@ -1,0 +1,28 @@
+<section class="page tab {{tabs.identity.cssClass}}" data-group="sheet" data-tab="identity">
+  <header class="top"><h2>Identity</h2>{{#unless npc}}<button type="button" class="go" data-action="characterCreation" data-tooltip="Spend XP on Skills, Bonuses, Talents and Techniques, and see what you have bought.">Spend XP</button>{{/unless}}</header>
+  <div class="fields">
+    <label data-tooltip="The path this character follows. Dropping a Profession here fills it in.">Profession<input type="text" name="system.profession" value="{{system.profession}}"></label>
+    <label data-tooltip="The bloodline shown on the sheet. The Heritage in use below is the one whose rules apply.">Heritage<input type="text" name="system.heritage" value="{{system.heritage}}"></label>
+    <label data-tooltip="Home village.">Village<input type="text" name="system.village" value="{{system.village}}"></label>
+    <label data-tooltip-html="{{tips.tier}}" data-tooltip-class="eoc-rules-tooltip">Tier<select name="system.tier" data-dtype="Number">{{selectOptions tiers selected=system.tier valueAttr="value" labelAttr="label"}}</select></label>
+    <label data-tooltip="Techniques that match cost half XP to learn. For more than one, write them with a slash: Fire / Wind.">Chakra Nature<input type="text" name="system.chakraNature" value="{{system.chakraNature}}" list="{{rootId}}-natures" placeholder="Undiscovered"></label>
+    <label data-tooltip="Added to maximum Chakra, for anything the sheet does not know about.">Extra Chakra<input type="number" name="system.chakraBonus" value="{{system.chakraBonus}}"></label>
+    <label data-tooltip="Description only.">Age<input type="text" name="system.age" value="{{system.age}}"></label>
+    <label data-tooltip="Description only.">Gender<input type="text" name="system.gender" value="{{system.gender}}"></label>
+    <label data-tooltip="All the XP this character has ever been given.">XP gained<input type="number" name="system.experience" value="{{system.experience}}" min="0"></label>
+    <label data-tooltip="XP already used. Spend XP keeps this up to date for you.">XP spent<input type="number" name="system.spentExperience" value="{{system.spentExperience}}" min="0"></label>
+    {{#if npc}}
+    <label data-tooltip="As printed in the stat block.">Size<input type="text" name="system.npcSize" value="{{system.npcSize}}"></label>
+    <label data-tooltip="As printed in the stat block.">Threat rating<input type="text" name="system.npcThreatRating" value="{{system.npcThreatRating}}"></label>
+    <label data-tooltip="Use the printed Parry chance instead of the one worked out from the Skill.">Printed Parry<input type="number" name="system.npcDefenses.parry" value="{{system.npcDefenses.parry}}" min="0" max="200" placeholder="From Skill"></label>
+    <label data-tooltip="Use the printed Dodge chance instead of the one worked out from the Skill.">Printed Dodge<input type="number" name="system.npcDefenses.dodge" value="{{system.npcDefenses.dodge}}" min="0" max="200" placeholder="From Skill"></label>
+    <label class="tick" data-tooltip="Right-clicking an attribute then steps through 50 and 55."><input type="checkbox" name="system.npcElite" {{checked system.npcElite}}> Elite</label>
+    {{/if}}
+  </div>
+  <datalist id="{{rootId}}-natures">{{#each natureChoices}}<option value="{{this}}"></option>{{/each}}</datalist>
+  <label class="wide" data-tooltip="Your ninja way, in your own words.">Nindo<input type="text" name="system.nindo" value="{{system.nindo}}"></label>
+  <label class="wide" data-tooltip="How the character looks.">Appearance<textarea name="system.appearance" rows="3">{{system.appearance}}</textarea></label>
+  <label class="wide" data-tooltip="Where the character comes from and what drives them.">Background<textarea name="system.background" rows="7">{{system.background}}</textarea></label>
+  <header class="top"><h2>Profession, Heritage, Talents and Traits</h2><button type="button" data-action="createItem" data-section="identity" data-tooltip="Makes an empty record for you to fill in.">New record</button></header>
+  {{#each recordGroups}}<section><h3>{{label}}</h3>{{#each items}}{{> "systems/elementsofconflictfoundry/templates/sheet/item-row.hbs"}}{{/each}}</section>{{else}}<p class="empty">Drop a Profession, Heritage, Talent or Trait here.</p>{{/each}}
+</section>

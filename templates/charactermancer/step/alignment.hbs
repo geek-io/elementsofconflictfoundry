@@ -1,0 +1,10 @@
+<p class="lead">War is the weakness that shows under stress. Peace is the strength you strive for.</p>
+<div class="looks">
+  {{#each tables}}<div class="roll-field">
+    <label>{{label}}<select data-field="{{id}}" name="cm-{{id}}" data-tooltip="Choose one, or roll for it."><option value="">Not chosen</option>{{selectOptions choices selected=value valueAttr="value" labelAttr="label"}}</select></label>
+    <button type="button" class="dice" data-action="rollTable" data-table="{{id}}" aria-label="Roll {{label}}" data-tooltip="Rolls 1d100 for {{label}}, posts it to chat and picks the result.">Roll</button>
+  </div>{{/each}}
+</div>
+<p class="note">The printed table lists 96 twice. The first row is used.</p>
+<label class="wide">Nindo<textarea data-field="nindo" name="cm-nindo" data-tooltip="Your ninja way, in your own words." rows="3">{{draft.nindo}}</textarea></label>
+<label class="wide">Unique memento<input type="text" data-field="memento" name="cm-memento" data-tooltip="One keepsake that matters to your character." value="{{draft.memento}}"></label>

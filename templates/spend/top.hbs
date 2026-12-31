@@ -1,0 +1,11 @@
+<header class="purse">
+  <h2>{{actor.name}}</h2>
+  <button type="button" data-action="refresh" data-tooltip="Reads the compendiums and this character again. Use it after changing an Item." {{#if busy}}disabled{{/if}}>Refresh</button>
+  <div class="coins" tabindex="0" data-tooltip-html="{{tips.xp}}" data-tooltip-class="eoc-rules-tooltip">
+    <span><b class="{{#if over}}over{{/if}}">{{balance.general}}</b> XP left</span>
+    {{#if balance.restricted}}<span><b>{{balance.restricted}}</b> only for Techniques</span>{{/if}}
+    <div class="meter" role="progressbar" aria-label="XP spent" aria-valuemin="0" aria-valuemax="{{balance.gained}}" aria-valuenow="{{balance.spent}}"><span style="width: {{percent}}%"></span></div>
+    <small>{{balance.spent}} spent of {{balance.gained}}</small>
+  </div>
+  {{#if error}}<p class="alert" role="alert">{{error}}</p>{{/if}}
+</header>

@@ -1,0 +1,14 @@
+<aside class="spine" aria-label="Your character so far">
+  <div class="portrait">
+    <svg class="ring" role="img" aria-label="Chakra: {{chakraMax}}" viewBox="0 0 200 200"><circle class="track" cx="100" cy="100" r="86"/>{{#if ring.orbs}}{{#each ring.orbs}}<circle class="orb on" cx="{{x}}" cy="{{y}}" r="{{size}}"/>{{/each}}{{else}}{{#if chakraMax}}<circle class="fill" cx="100" cy="100" r="86" pathLength="100" stroke-dasharray="100 100" transform="rotate(-90 100 100)"/>{{/if}}{{/if}}</svg>
+    <img src="{{portrait}}" alt="" data-tooltip="{{#if chakraMax}}The orbs are your Chakra. You choose a portrait on the finished sheet.{{else}}Chakra orbs appear here once you have rolled your attributes.{{/if}}">
+  </div>
+  <p class="name {{nameSize}}">{{#if draft.name}}{{draft.name}}{{else}}New Shinobi{{/if}}</p>
+  <p class="who">{{who}}{{#if from}}<br>{{from}}{{/if}}</p>
+  <div class="nature {{#unless nature.known}}unknown{{/unless}}" tabindex="0" data-tooltip="Techniques that match your Chakra Nature cost half XP to learn.">{{#each nature.seals}}<span class="seal" data-nature="{{key}}"><img src="systems/elementsofconflictfoundry/assets/themes/scroll/seals/{{key}}.svg" alt=""></span>{{else}}<span class="seal"></span>{{/each}}<span>{{nature.label}}</span></div>
+  <table>
+    <thead><tr><th>Attribute</th><th>%</th><th>Bonus</th></tr></thead>
+    <tbody>{{#each attributeRows}}<tr data-tooltip-html="{{tooltip}}" data-tooltip-class="eoc-rules-tooltip" tabindex="0"><td>{{label}}{{#if changes}}<small>{{changes}}</small>{{/if}}</td><td>{{#if value}}{{value}}{{/if}}</td><td>{{#if value}}<b>{{bonus}}</b>{{/if}}</td></tr>{{/each}}</tbody>
+  </table>
+  {{#if summary.secondary}}<dl class="totals">{{#each totals}}<div tabindex="0" data-tooltip-html="{{tip}}" data-tooltip-class="eoc-rules-tooltip"><dt>{{label}}</dt><dd>{{value}}</dd></div>{{/each}}</dl>{{else}}<p class="who later">Your numbers appear here once you have rolled your attributes.</p>{{/if}}
+</aside>

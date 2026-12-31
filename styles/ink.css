@@ -1,0 +1,137 @@
+/* What every converted window shares: frame, controls, side tabs, pages, rows and fields.
+   Colours come from tokens.css. Each window adds its own layout in a file of its own. */
+
+/* ---- Window ---- */
+.eoc-ink { container: eoc-sheet / inline-size; background: var(--ink-paper); border: 0; border-radius: 0; }
+.eoc-ink .window-header { background: var(--ink-black); color: var(--ink-on-black); border: 0; }
+.eoc-ink .window-content {
+  position: relative; padding: 0; gap: 0; overflow: hidden;
+  font: 400 15px/1.25 var(--ink-text); color: var(--ink-ink); scrollbar-color: var(--ink-line) transparent;
+  background: var(--ink-texture), color-mix(in oklab, var(--ink-paper), var(--ink-nature) 2.5%);
+}
+
+/* Foundry's own control styles, cleared once so the rules below win without force. */
+.eoc-ink .window-content :where(h1, h2, h3, h4, p, small, label, section, details, summary, dl, dt, dd) { margin: 0; padding: 0; border: 0; font: inherit; color: inherit; letter-spacing: normal; text-shadow: none; }
+.eoc-ink .window-content :where(button) {
+  width: auto; min-height: 0; height: 30px; margin: 0; padding: 0 10px; border: 1.5px solid var(--ink-edge); border-radius: 0; background: var(--ink-paper-hi); color: var(--ink-ink);
+  font: 700 15px/1 var(--ink-text); white-space: nowrap; box-shadow: none; text-shadow: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: none;
+}
+.eoc-ink .window-content :where(button:hover:not(:disabled)) { border-color: var(--ink-mark); background: var(--ink-paper-hi); color: var(--ink-ink); }
+.eoc-ink .window-content :where(button:disabled) { opacity: .5; cursor: not-allowed; }
+.eoc-ink .window-content :where(input:not([type=checkbox]), select, textarea) {
+  width: 100%; height: 30px; margin: 0; padding: 0 6px; border: 0; border-bottom: 1.5px solid var(--ink-line); border-radius: 0; background: color-mix(in oklab, var(--ink-paper-hi), transparent 45%); color: var(--ink-ink);
+  font: 400 15px/1.3 var(--ink-text); box-shadow: none; outline: 0;
+}
+.eoc-ink .window-content :where(textarea) { height: auto; padding: 6px 8px; resize: vertical; border: 1.5px solid var(--ink-line); }
+.eoc-ink .window-content :where(option) { background: var(--ink-paper-hi); color: var(--ink-ink); }
+.eoc-ink .window-content :where(input, select, textarea):hover { border-color: var(--ink-gold-line); }
+.eoc-ink .window-content :where(input, select, textarea, button, summary, [tabindex]):focus-visible { outline: 2.5px solid var(--ink-focus); outline-offset: 1px; box-shadow: none; }
+.eoc-ink .window-content input[type=number] { appearance: textfield; -moz-appearance: textfield; }
+.eoc-ink .window-content input::placeholder, .eoc-ink .window-content textarea::placeholder { color: var(--ink-soft); opacity: 1; }
+.eoc-ink .window-content input[type=checkbox] { appearance: none; flex: none; position: relative; width: 18px; height: 18px; margin: 0; border: 1.5px solid var(--ink-soft); border-radius: 0; background: var(--ink-paper-hi); cursor: pointer; }
+.eoc-ink .window-content input[type=checkbox]::before { content: none; }
+.eoc-ink .window-content input[type=checkbox]:checked { border-color: var(--ink-solid); background: var(--ink-solid); }
+.eoc-ink .window-content input[type=checkbox]:checked::after { content: ""; position: absolute; inset: 0 0 3px; width: 6px; height: 11px; margin: auto; transform: rotate(45deg); border: solid var(--ink-solid-text); border-width: 0 2.5px 2.5px 0; }
+
+/* ---- Torn ink column ---- */
+.eoc-ink .spine { position: relative; z-index: 1; margin-right: -16px; padding: 12px 34px 14px 16px; overflow: hidden auto; scrollbar-width: none; color: var(--ink-on-black); background: url("../assets/ink/spine.svg") 0 0 / 268px 100% no-repeat; }
+.eoc-ink .portrait { position: relative; width: 164px; height: 164px; margin: 0 auto; }
+.eoc-ink .portrait img { position: absolute; inset: 23px; width: 118px; height: 118px; border: 0; border-radius: 50%; object-fit: cover; object-position: top; background: var(--ink-black-hi); }
+.eoc-ink .ring { position: absolute; inset: 0; width: 100%; height: 100%; }
+.eoc-ink .ring circle { fill: none; stroke: var(--ink-on-black-line); stroke-width: 1.5; }
+.eoc-ink .ring .orb { fill: var(--ink-black); stroke: var(--ink-on-black-gold); }
+.eoc-ink .ring .orb.on { fill: var(--ink-orb); stroke: var(--ink-orb); }
+.eoc-ink .ring .fill { stroke: var(--ink-orb); stroke-width: 9; }
+.eoc-ink .who { text-align: center; color: var(--ink-on-black-soft); }
+.eoc-ink .nature { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 36px; margin-top: 8px; font: 700 18px/1.05 var(--ink-label); }
+.eoc-ink .nature.unknown { color: var(--ink-on-black-soft); }
+.eoc-ink .unknown .seal { background: none; border: 2px dashed var(--ink-on-black-soft); }
+
+/* ---- Side tabs ---- */
+.eoc-ink .rail { position: relative; z-index: 5; display: flex; flex-direction: column; justify-content: flex-start; gap: 4px; height: 100%; margin: 0; padding: 14px 0 0; border: 0; background: var(--ink-black); }
+.eoc-ink .rail button { position: relative; flex: none; width: 56px; height: 54px; padding: 0; border: 0; background: none; }
+.eoc-ink .rail img { width: 32px; height: 32px; border: 0; opacity: .8; pointer-events: none; }
+.eoc-ink .rail .label { position: absolute; right: 100%; top: 0; height: 100%; display: flex; align-items: center; max-width: 0; overflow: hidden; background: var(--ink-black); color: var(--ink-on-black); font: 700 19px/1 var(--ink-label); transition: max-width .16s ease-out; pointer-events: none; }
+.eoc-ink .rail .label::before, .eoc-ink .rail .label::after { content: ""; flex: none; width: 16px; }
+.eoc-ink .rail button:is(:hover, :focus-visible) .label { max-width: 220px; }
+.eoc-ink .rail button:hover:not(:disabled) { background: var(--ink-black-hi); }
+.eoc-ink .rail button:hover .label { background: var(--ink-black-hi); }
+.eoc-ink .rail button.active, .eoc-ink .rail button.active .label, .eoc-ink .rail button.active:hover:not(:disabled) { background: var(--ink-nature); }
+.eoc-ink .rail button.active img, .eoc-ink .rail button:hover img { opacity: 1; }
+
+/* ---- Pages ---- */
+.eoc-ink .page { position: relative; z-index: 1; min-width: 0; padding: 14px 18px 18px; overflow: hidden auto; }
+.eoc-ink .page.tab:not(.active) { display: none; }
+.eoc-ink .page h2 { padding-bottom: 1px; border-bottom: 1.5px solid var(--ink-gold-line); font: 700 19px/1.3 var(--ink-label); color: var(--ink-head); }
+.eoc-ink .page h3 { font: 700 18px/1.3 var(--ink-label); color: var(--ink-head); }
+.eoc-ink .page > section { margin-top: 12px; }
+.eoc-ink .page > section > h3 { border-bottom: 1.5px solid var(--ink-gold-line); }
+.eoc-ink .top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.eoc-ink .top h2 { flex: 1; border: 0; font-size: 24px; white-space: nowrap; }
+.eoc-ink .page > .top ~ .top { margin-top: 20px; }
+.eoc-ink .count { margin-right: 6px; color: var(--ink-soft); }
+.eoc-ink .count.over { color: var(--ink-bad); font-weight: 700; }
+.eoc-ink .ryo { display: flex; align-items: center; gap: 6px; color: var(--ink-soft); }
+.eoc-ink .ryo input { width: 96px; }
+.eoc-ink .empty, .eoc-ink .note { color: var(--ink-soft); }
+.eoc-ink .empty { padding: 10px 0; }
+.eoc-ink .note { margin-top: 6px; }
+.eoc-ink .page .go { background: var(--ink-solid); border-color: var(--ink-solid); color: var(--ink-solid-text); }
+.eoc-ink .page .go:hover:not(:disabled) { background: var(--ink-solid-hi); border-color: var(--ink-solid-hi); }
+.eoc-ink .page button.on { background: var(--ink-ink); border-color: var(--ink-ink); color: var(--ink-paper-hi); }
+.eoc-ink .page .link { justify-content: flex-start; min-width: 0; max-width: 100%; height: auto; padding: 0; border: 0; background: none; font: inherit; text-align: left; white-space: normal; }
+.eoc-ink .page .link:hover:not(:disabled) { background: none; color: var(--ink-head); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Rows */
+.eoc-ink .row { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 4px 4px 4px 2px; }
+.eoc-ink .row:nth-of-type(even) { background: var(--ink-band); }
+.eoc-ink .row > img { width: 30px; height: 30px; border: 0; }
+.eoc-ink .what { flex: 1; min-width: 0; }
+.eoc-ink .what .link { font: 700 16px/18px var(--ink-text); }
+.eoc-ink .what small { display: block; font-size: 14px; line-height: 17px; color: var(--ink-soft); }
+.eoc-ink .by-nature .what small::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 6px; background: var(--n); }
+.eoc-ink .tags { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 14px; color: var(--ink-soft); }
+.eoc-ink .tags span { border-bottom: 1px dotted var(--ink-soft); cursor: help; }
+.eoc-ink .cost { flex: 0 0 116px; color: var(--ink-soft); font-size: 14.5px; }
+.eoc-ink .page .star { flex: none; width: 30px; padding: 0; border-color: transparent; background: none; color: var(--ink-star); }
+.eoc-ink .page .star.on { background: none; border-color: transparent; color: var(--ink-star); }
+.eoc-ink .star svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.eoc-ink .star.on svg, .eoc-ink .star:hover:not(:disabled) svg { fill: currentColor; }
+.eoc-ink .page .drop { flex: none; width: 28px; padding: 0; border-color: transparent; background: none; color: var(--ink-soft); }
+.eoc-ink .page .drop:hover:not(:disabled) { color: var(--ink-bad); border-color: var(--ink-bad); }
+
+/* The numbers people look for first, rules text, and a bar that fills */
+.eoc-ink .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 0; margin-bottom: 14px; overflow: hidden; border-block: 1.5px solid var(--ink-gold-line); }
+.eoc-ink .facts.many { grid-template-columns: repeat(auto-fit, minmax(94px, 1fr)); }
+.eoc-ink .facts > div { padding: 6px 10px 7px; }
+.eoc-ink .facts > div + div { box-shadow: -1px 0 0 var(--ink-line); }
+.eoc-ink .facts dt { font: 700 14px/1.2 var(--ink-label); color: var(--ink-soft); }
+.eoc-ink .facts dd { margin: 0; font: 700 18px/1.2 var(--ink-text); color: var(--ink-head); overflow-wrap: anywhere; }
+.eoc-ink .facts dd.wordy { font-size: 15px; }
+.eoc-ink .prose { font-size: 16.5px; line-height: 1.5; max-width: 72ch; }
+.eoc-ink .prose :is(h1, h2, h3, h4) { margin: 14px 0 4px; padding: 0; border-bottom: 1.5px solid var(--ink-gold-line); font: 700 19px/1.3 var(--ink-label); color: var(--ink-head); }
+.eoc-ink .prose :is(p, ul, ol) { margin: 0 0 9px; }
+.eoc-ink .prose a.content-link { padding: 0 4px; border: 0; border-bottom: 1px solid var(--ink-gold-line); border-radius: 0; background: none; color: var(--ink-head); }
+.eoc-ink .prose a.content-link i { color: inherit; }
+.eoc-ink .meter { height: 6px; margin: 6px 0 12px; background: var(--ink-line); }
+.eoc-ink .meter span { display: block; height: 100%; background: var(--ink-solid); }
+
+/* Fields */
+.eoc-ink .fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px 16px; margin-top: 6px; }
+.eoc-ink .fields label, .eoc-ink .wide { display: block; font: 700 15px/1.3 var(--ink-label); color: var(--ink-soft); }
+.eoc-ink .fields .tick { display: flex; align-items: center; gap: 8px; }
+.eoc-ink .wide { margin-top: 10px; }
+.eoc-ink .page[data-tab=notes].active { display: flex; flex-direction: column; gap: 8px; }
+.eoc-ink .journal { flex: 1; min-height: 200px; font-size: 16px; line-height: 1.5; }
+
+/* Fold-outs and conditional bonuses */
+.eoc-ink .page details { margin-top: 12px; }
+.eoc-ink .page summary { width: fit-content; font: 700 17px/1.4 var(--ink-label); color: var(--ink-head); cursor: pointer; }
+.eoc-ink .conditional { display: grid; grid-template-columns: 22px minmax(0, 1.4fr) minmax(0, 1fr) 56px 30px; align-items: center; gap: 8px; margin: 4px 0; }
+.eoc-ink .page details > button { margin-top: 6px; }
+
+/* Chakra Nature seals */
+.eoc-ink .seal { flex: none; width: 34px; height: 34px; padding: 4px; background: var(--n, var(--ink-solid)); }
+.eoc-ink .seal img { width: 100%; height: 100%; border: 0; filter: brightness(0) invert(.96); }
+
+@media (prefers-reduced-motion: reduce) { .eoc-ink .rail .label { transition: none; } }

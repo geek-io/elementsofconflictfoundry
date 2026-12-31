@@ -1,19 +1,25 @@
-import { matchesLibrary, libraryFacets } from './library-filters.mjs?v=0.3.32';
-import { SYSTEM_ID, PHYSICAL_TYPES, JUTSU_TYPES } from './config.mjs?v=0.3.32';
-import { abilityTooltipHtml } from './tooltips.mjs?v=0.3.32';
+import { matchesLibrary, libraryFacets } from './library-filters.mjs?v=0.4.0';
+import { SYSTEM_ID, PHYSICAL_TYPES, JUTSU_TYPES } from './config.mjs?v=0.4.0';
+import { abilityTooltipHtml } from './tooltips.mjs?v=0.4.0';
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
+/** How many matches are listed at a time. */
+const PAGE = 100;
+/** The compendium's name without the system's, left out when it only repeats the Item's kind. */
+function shelf(record) {
+  const name = String(record.source ?? '').replace(/^EoC\s*·\s*/, ''),
+    kind = game.i18n.localize(`TYPES.Item.${record.type}`);
+  return name === `${kind}s` || name === kind ? '' : name;
+}
 export class EocLibrary extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
-    classes: ['eoc', 'eoc-library'],
+    classes: ['eoc-ink', 'eoc-maker', 'eoc-library'],
     window: { title: 'EoC Compendium Browser', resizable: true },
     position: { width: 820, height: 720 },
-    actions: { add: EocLibrary.add, view: EocLibrary.view },
+    actions: { add: EocLibrary.add, view: EocLibrary.view, more: EocLibrary.more },
   };
   static PARTS = {
-    main: {
-      template: `systems/${SYSTEM_ID}/templates/library.hbs`,
-      scrollable: ['', '.eoc-library-results'],
-    },
+    filters: { template: `systems/${SYSTEM_ID}/templates/library/filters.hbs` },
+    results: { template: `systems/${SYSTEM_ID}/templates/library/results.hbs`, scrollable: [''] },
   };
   constructor(actor = null, category = '') {
     super();
@@ -22,13 +28,14 @@ export class EocLibrary extends HandlebarsApplicationMixin(ApplicationV2) {
     this.category = category;
     this.records = [];
     this.filters = {};
+    this.shown = PAGE;
   }
   async _prepareContext(options) {
     if (!this.loaded) {
-      for (const pack of game.packs.filter(
-        (p) => p.metadata.packageName === SYSTEM_ID && p.documentName === 'Item',
-      )) {
-        if (!pack.visible) continue;
+      const packs = game.packs.filter(
+        (p) => p.metadata.packageName === SYSTEM_ID && p.documentName === 'Item' && p.visible,
+      );
+      const readIndex = async (pack) => {
         try {
           const index = await pack.getIndex({
             fields: [
@@ -64,7 +71,8 @@ export class EocLibrary extends HandlebarsApplicationMixin(ApplicationV2) {
         } catch (error) {
           console.error(`${SYSTEM_ID} | Library index failed`, pack.collection, error);
         }
-      }
+      };
+      await Promise.all(packs.map(readIndex));
       this.loaded = true;
       this.records.sort((a, b) => a.name.localeCompare(b.name));
     }
@@ -91,52 +99,86 @@ export class EocLibrary extends HandlebarsApplicationMixin(ApplicationV2) {
             .map((type) => [type, game.i18n.localize(`TYPES.Item.${type}`)]),
         ),
       },
-      records: matches.slice(0, 100),
+      records: matches.slice(0, this.shown).map((record) => ({
+        ...record,
+        line: [
+          game.i18n.localize(`TYPES.Item.${record.type}`),
+          record.system?.nature && `${record.system.nature}, Rank ${record.system.jutsuRank}`,
+          shelf(record),
+          record.system?.contentStatus === 'draft' && 'draft',
+        ]
+          .filter(Boolean)
+          .join(', '),
+      })),
+      more: matches.length > this.shown,
+      single: matches.length === 1,
       total: matches.length,
       actorName: this.actor?.name,
       editable: this.actor?.isOwner ?? false,
     };
   }
-  _onRender(context, options) {
-    super._onRender(context, options);
-    const search = this.element.querySelector('[name=search]');
-    search.addEventListener('input', (event) => {
-      this.query = event.target.value;
-      clearTimeout(this.timer);
-      this.timer = setTimeout(async () => {
-        await this.render();
-        const input = this.element?.querySelector('[name=search]');
-        input?.focus();
-        input?.setSelectionRange(this.query.length, this.query.length);
-      }, 250);
-    });
-    this.element.querySelector('[name=category]').addEventListener('change', (event) => {
-      this.category = event.target.value;
-      this.filters = {};
-      this.render();
-    });
-    for (const input of this.element.querySelectorAll('[data-facet]'))
-      input.addEventListener('change', (event) => {
-        this.filters[input.dataset.facet] = event.target.value;
-        this.render();
-      });
-    for (const row of this.element.querySelectorAll('[data-drag-uuid]')) {
-      row.draggable = true;
-      row.addEventListener('dragstart', (event) =>
+  async _onFirstRender(context, options) {
+    await super._onFirstRender(context, options);
+    this.element.addEventListener('dragstart', (event) => {
+      const row = event.target.closest?.('[data-drag-uuid]');
+      if (row)
         event.dataTransfer.setData(
           'text/plain',
           JSON.stringify({ type: 'Item', uuid: row.dataset.dragUuid }),
-        ),
-      );
-    }
+        );
+    });
+  }
+  _attachPartListeners(partId, root, options) {
+    super._attachPartListeners(partId, root, options);
+    if (partId !== 'filters') return;
+    root.querySelector('[name=search]').addEventListener('input', (event) => {
+      this.query = event.target.value;
+      clearTimeout(this.timer);
+      this.timer = setTimeout(() => this.list(), 150);
+    });
+    root.querySelector('[name=category]').addEventListener('change', (event) => {
+      this.category = event.target.value;
+      this.filters = {};
+      this.list(['filters', 'results']);
+    });
+    for (const input of root.querySelectorAll('[data-facet]'))
+      input.addEventListener('change', (event) => {
+        this.filters[input.dataset.facet] = event.target.value;
+        this.list();
+      });
+  }
+  /** List the matches from the top. The search box is left alone while someone types in it. */
+  async list(parts = ['results']) {
+    if (!this.rendered) return;
+    this.shown = PAGE;
+    await this.render({ parts });
+    const results = this.element?.querySelector('.results');
+    if (results) results.scrollTop = 0;
+  }
+  async close(options) {
+    clearTimeout(this.timer);
+    return super.close(options);
+  }
+  static more() {
+    this.shown += PAGE;
+    return this.render({ parts: ['results'] });
   }
   static async view(event, target) {
     const doc = await fromUuid(target.dataset.uuid);
     doc?.sheet.render(true);
   }
   static async add(event, target) {
-    if (!this.actor?.isOwner) return;
-    const doc = await fromUuid(target.dataset.uuid);
+    if (!this.actor?.isOwner || target.disabled) return;
+    // A second press while the first is being saved would add the Item twice.
+    target.disabled = true;
+    try {
+      await this.addToActor(target.dataset.uuid);
+    } finally {
+      target.disabled = false;
+    }
+  }
+  async addToActor(uuid) {
+    const doc = await fromUuid(uuid);
     if (!doc) return;
     const data = doc.toObject();
     delete data._id;

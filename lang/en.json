@@ -5,11 +5,19 @@
     "Tabs": {
       "skills": "Skills & Combat",
       "combat": "Combat",
-      "inventory": "Inventory",
+      "inventory": "Gear",
       "identity": "Identity",
       "notes": "Notes",
       "effects": "Effects",
-      "jutsu": "Technique"
+      "jutsu": "Techniques"
+    },
+    "ItemTabs": {
+      "description": "Description",
+      "advances": "Advances",
+      "equipment": "Equipment",
+      "gifts": "Boons and Banes",
+      "details": "Details",
+      "effects": "Effects"
     }
   },
   "TYPES": {

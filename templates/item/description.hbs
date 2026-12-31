@@ -1,0 +1,19 @@
+<section class="page tab {{tabs.description.cssClass}}" data-group="sheet" data-tab="description">
+  {{#if facts}}<dl class="facts {{#if manyFacts}}many{{/if}}">{{#each facts}}<div tabindex="0" data-tooltip="{{tip}}"><dt>{{label}}</dt><dd class="{{#if wordy}}wordy{{/if}}">{{value}}</dd></div>{{/each}}</dl>{{/if}}
+  {{#if physical}}<div class="strip">
+    <label data-tooltip="How many you have.">Quantity<input type="number" name="system.quantity" value="{{system.quantity}}" min="0"></label>
+    <label data-tooltip="{{equipTip}}"><input type="checkbox" name="system.equipped" {{checked system.equipped}}>Equipped</label>
+    <label data-tooltip="Untick this for things left behind. Only what you carry counts toward Encumbrance."><input type="checkbox" name="system.carried" {{checked system.carried}}>Carried</label>
+  </div>{{/if}}
+  {{#if trait}}<div class="strip"><button type="button" class="{{#if system.active}}on{{else}}go{{/if}}" data-action="toggleTrait" data-tooltip="{{#if system.active}}This Trait is active. Click to end it.{{else}}Activate this Trait. You are asked to confirm any cost.{{/if}}">{{#if system.active}}Deactivate{{else}}Activate{{/if}}</button>{{#if antagonist}}<span class="count">The GM has {{misfortune}} Misfortune</span>{{/if}}</div>{{/if}}
+  {{#if qualities}}<dl class="qualities">{{#each qualities}}<div><dt>{{label}}.</dt> <dd>{{rule}}</dd></div>{{/each}}</dl>{{/if}}
+  {{#if skillRule}}<p class="prose">{{skillRule}}</p>{{/if}}
+  {{#each gifts}}<h3>{{label}}</h3>{{#each rows}}<div class="gift {{#unless unlocked}}later{{/unless}}"><h4>{{name}} <small>{{tierLabel}}{{#unless unlocked}}, not reached yet{{/unless}}</small></h4><p>{{description}}</p></div>{{/each}}{{/each}}
+  {{#if system.requirements}}<p class="note"><b>Requires:</b> {{system.requirements}}</p>{{/if}}
+  {{#if gifts}}<details data-sync="original"><summary data-tooltip="The Heritage as it was written, before it was sorted into Boons and Banes.">Full text</summary>{{/if}}
+  {{#if editable}}<prose-mirror class="prose" name="system.description" data-document-uuid="{{item.uuid}}" value="{{system.description}}" toggled>{{{enriched}}}</prose-mirror>{{else}}<div class="prose">{{{enriched}}}</div>{{/if}}
+  {{#unless written}}{{#if editable}}<p class="empty">Nothing written yet. Press the quill on the right to describe this.</p>{{else}}<p class="empty">Nothing written yet.</p>{{/if}}{{/unless}}
+  {{#if gifts}}</details>{{/if}}
+  {{#if outcomes}}<div class="outcomes">{{#each outcomes}}<section><h3>{{label}}</h3><p>{{value}}</p></section>{{/each}}</div>{{/if}}
+  {{#if system.source}}<p class="source">{{system.source}}</p>{{/if}}
+</section>

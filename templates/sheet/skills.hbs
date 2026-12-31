@@ -1,0 +1,49 @@
+<section class="page tab {{tabs.skills.cssClass}}" data-group="sheet" data-tab="skills">
+  <div class="quick">
+    <button type="button" data-action="rollSkill" data-skill="{{dodge.key}}" data-test-label="Dodge" data-tooltip-html="{{tips.dodge}}" data-tooltip-class="eoc-rules-tooltip">Dodge<b>{{dodge.chance}}</b></button>
+    <button type="button" data-action="rollSkill" data-skill="{{parry.key}}" data-test-label="Parry" data-tooltip-html="{{tips.parry}}" data-tooltip-class="eoc-rules-tooltip">Parry<b>{{parry.chance}}</b></button>
+    <button type="button" data-action="rollInitiative" data-tooltip-html="{{tips.initiative}}" data-tooltip-class="eoc-rules-tooltip">Initiative<b>+{{stats.initiative}}</b></button>
+    <div tabindex="0" data-tooltip-html="{{tips.movement}}" data-tooltip-class="eoc-rules-tooltip">Move<b>{{stats.movement}}</b></div>
+    <button type="button" data-action="pools" data-tooltip="{{pool.tooltip}}">{{pool.label}}<b>{{pool.value}}</b></button>
+  </div>
+  <div class="columns">
+    {{#each columns}}<div>{{#each this}}
+      <section class="attribute eoc-attribute" data-attribute="{{key}}">
+        <h3><span class="title" tabindex="0" data-tooltip-html="{{tooltip}}" data-tooltip-class="eoc-rules-tooltip">{{label}}</span>{{#if differs}}<small data-tooltip="What counts in play after your Heritage. The number beside it is the one you can change.">{{effective}} in play</small>{{/if}}<input type="number" name="system.attributes.{{key}}" value="{{value}}" min="0" max="100" aria-label="{{label}}" data-tooltip-html="{{tooltip}}" data-tooltip-class="eoc-rules-tooltip"><b data-tooltip="{{label}} Bonus. It feeds damage, thresholds and your other numbers.">+{{bonus}}</b></h3>
+        {{#if ../../npc}}<button type="button" class="ability" data-action="assignAttribute" data-attribute="{{key}}" data-tooltip="Set this attribute and give it an ability. Right-click the attribute to step through the usual values.">{{#if ability}}{{ability}}{{else}}Assign ability{{/if}}</button>{{/if}}
+        {{#each skills}}<div class="skill {{#if rank}}trained{{/if}} {{#if special}}special{{/if}}" data-associated-attribute="{{attribute}}"><button type="button" class="link" data-action="rollSkill" data-skill="{{key}}" data-tooltip-html="{{tooltip}}" data-tooltip-class="eoc-rules-tooltip" aria-label="Roll {{label}}, {{chance}}%"><span>{{label}}</span></button><span class="pips">{{#each pips}}<button type="button" id="{{@root.rootId}}-{{../key}}-{{value}}" class="{{#if on}}on{{/if}}" data-action="setRank" data-skill="{{../key}}" data-value="{{value}}" aria-label="{{../label}}: {{value}} Ranks" data-tooltip="{{tooltip}}"></button>{{/each}}</span><b data-tooltip="Roll this or less on 1d100. Peril and bonuses are already counted.">{{chance}}</b></div>{{/each}}
+      </section>
+    {{/each}}</div>{{/each}}
+  </div>
+  <p class="note">Skills in italics are Special: with no Ranks they roll with Disadvantage.</p>
+  <div class="pair">
+    <section>
+      <h2>Ready weapons</h2>
+      {{#each readyWeapons}}<div class="row draggable" data-item-id="{{id}}"><div class="what"><button type="button" class="link" data-action="editItem" data-id="{{id}}" data-tooltip-html="{{tooltip}}" data-tooltip-class="eoc-rules-tooltip">{{name}}</button><small>{{brief}}</small></div><button type="button" class="go" data-action="rollSkill" data-skill="{{skill}}" data-id="{{id}}" data-tooltip="Roll to hit with this weapon. Costs 1 AP in combat.">Attack {{chance}}</button>{{#if hasDamage}}<button type="button" data-action="rollDamage" data-id="{{id}}" data-tooltip="Roll {{formula}}.">Damage</button>{{/if}}</div>{{else}}<p class="empty">{{#if npc}}Drop a weapon here to give this NPC an attack.{{else}}Equip a weapon on the Gear tab and it appears here.{{/if}}</p>{{/each}}
+    </section>
+    <section>
+      <h2>Favorites</h2>
+      {{#each favorites}}<div class="row draggable" data-item-id="{{id}}">{{> "systems/elementsofconflictfoundry/templates/sheet/star.hbs"}}<div class="what"><button type="button" class="link" data-action="editItem" data-id="{{id}}" data-tooltip-html="{{tooltip}}" data-tooltip-class="eoc-rules-tooltip">{{name}}</button><small>{{#if cost}}{{cost}}{{else}}{{brief}}{{/if}}</small></div>
+        {{#if technique}}<button type="button" class="go" data-action="useTechnique" data-id="{{id}}" {{#if blocked}}disabled{{/if}} data-tooltip="{{#if blocked}}{{#if draft}}This Technique is a draft. Open it and fill in its rules first.{{else}}Already in use. End it on the Techniques tab.{{/if}}{{else}}Use this Technique: pays its Chakra and AP and rolls its test.{{/if}}">Use {{chance}}</button>{{/if}}
+        {{#if weapon}}<button type="button" class="go" data-action="rollSkill" data-skill="{{skill}}" data-id="{{id}}" data-tooltip="Roll to hit with this weapon. Costs 1 AP in combat.">Attack {{chance}}</button>{{/if}}
+        {{#if trait}}<button type="button" class="{{#if active}}on{{/if}}" data-action="toggleTrait" data-id="{{id}}" data-tooltip="{{#if active}}This Trait is active. Click to end it.{{else}}Activate this Trait. You are asked to confirm any cost.{{/if}}">{{#if active}}Deactivate{{else}}Activate{{/if}}</button>{{/if}}
+      </div>{{else}}<p class="empty">Press the star beside a Technique, item or Talent to keep it here.</p>{{/each}}
+    </section>
+  </div>
+  {{#if npc}}<section class="npc-traits"><h2>NPC Traits</h2>{{#each npcTraitRows}}{{> "systems/elementsofconflictfoundry/templates/sheet/item-row.hbs"}}{{else}}<p class="empty">Drop Traits here.</p>{{/each}}</section>{{/if}}
+  <details data-sync="conditional-bonuses"><summary data-tooltip="Bonuses you switch on only when their situation applies.">Conditional bonuses{{#if conditionalBonuses.length}} ({{conditionalBonuses.length}}){{/if}}</summary>
+    {{#each conditionalBonuses}}<div class="conditional" data-conditional-id="{{id}}"><input type="checkbox" data-conditional-field="enabled" {{checked enabled}} aria-label="Use {{name}}" data-tooltip="Counts in your rolls while ticked."><input type="text" data-conditional-field="name" value="{{name}}" aria-label="Bonus name" data-tooltip="A name you will recognise when you roll."><select data-conditional-field="target" aria-label="Applies to" data-tooltip="What this bonus changes.">{{selectOptions ../conditionalTargets selected=target}}</select><input type="number" data-conditional-field="value" value="{{value}}" min="-100" max="100" aria-label="Bonus value" data-tooltip="How much it adds. Use a minus sign to take away."><button type="button" class="drop" data-action="removeConditional" data-id="{{id}}" aria-label="Remove {{name}}" data-tooltip="Remove this bonus."><i class="ra ra-cancel" aria-hidden="true"></i></button></div>{{/each}}
+    <button type="button" data-action="addConditional" data-tooltip="Adds an empty bonus to fill in. For permanent bonuses, use an Active Effect.">Add a conditional bonus</button>
+  </details>
+  <details data-sync="adjustments"><summary data-tooltip="Fine-tune the numbers the sheet works out, and choose your Dodge and Parry Skills.">Adjustments</summary>
+    <div class="fields">
+      <label data-tooltip="The Skill you Dodge with.">Dodge Skill<select name="system.dodgeSkill">{{selectOptions skills selected=system.dodgeSkill valueAttr="key" labelAttr="label"}}</select></label>
+      <label data-tooltip="The Skill you Parry with.">Parry Skill<select name="system.parrySkill">{{selectOptions skills selected=system.parrySkill valueAttr="key" labelAttr="label"}}</select></label>
+      {{#each attributes}}<label data-tooltip="Added to your {{label}} Bonus, for advances and anything else the sheet does not know about.">{{label}} Bonus<input type="number" name="system.bonusAdjustments.{{key}}" value="{{adjustment}}" min="-20" max="20"></label>{{/each}}
+      {{#each secondaryAdjustments}}<label data-tooltip="Added to the {{label}} the sheet works out.">{{label}}<input type="number" name="system.secondaryAdjustments.{{key}}" value="{{value}}"></label>{{/each}}
+    </div>
+  </details>
+  <details data-sync="skill-records"><summary data-tooltip="Skill Items keep a Skill's full rules with this character.">Skill records ({{skillRecords.length}})</summary>
+    {{#each skillRecords}}<div class="row draggable" data-item-id="{{id}}"><div class="what"><button type="button" class="link" data-action="editItem" data-id="{{id}}" data-tooltip-html="{{tooltip}}" data-tooltip-class="eoc-rules-tooltip">{{name}}</button></div><button type="button" class="drop" data-action="deleteItem" data-id="{{id}}" aria-label="Remove {{name}}" data-tooltip="Remove this from the character. You are asked first."><i class="ra ra-cancel" aria-hidden="true"></i></button></div>{{else}}<p class="empty">Drop Skill Items here to keep their rules. Ranks are set in the list above.</p>{{/each}}
+  </details>
+</section>

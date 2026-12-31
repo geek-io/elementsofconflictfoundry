@@ -1,0 +1,8 @@
+<header class="banner">
+  <img class="picture" src="{{item.img}}" data-action="editImage" data-edit="img" alt="{{item.name}}" data-tooltip="{{#if editable}}Click to choose another picture.{{else}}{{item.name}}{{/if}}">
+  <div>
+    <input class="name {{nameSize}}" name="name" value="{{item.name}}" aria-label="Item name" placeholder="Name" data-tooltip="{{item.name}}">
+    <p class="kind"><b>{{kind.lead}}</b>{{#if kind.rest}}, {{kind.rest}}{{/if}}{{#if owner}}. Belongs to {{owner}}{{/if}}</p>
+  </div>
+  {{#if nature}}<div class="seals" tabindex="0" data-tooltip="{{nature.label}}. If it matches your own Chakra Nature, this costs half XP to learn.">{{#each nature.seals}}<span class="seal" data-nature="{{key}}"><img src="systems/elementsofconflictfoundry/assets/themes/scroll/seals/{{key}}.svg" alt=""></span>{{/each}}</div>{{/if}}
+</header>

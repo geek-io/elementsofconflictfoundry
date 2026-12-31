@@ -1,0 +1,79 @@
+<section class="page tab {{tabs.details.cssClass}}" data-group="sheet" data-tab="details">
+  {{#if physical}}<h2>In the shop</h2>
+  <div class="fields">
+    <label data-tooltip="What one costs, in ryo.">Price<input type="text" name="system.price" value="{{system.price}}"></label>
+    <label data-tooltip="Weight of one. Carried items count toward the Encumbrance limit.">Encumbrance each<input type="number" name="system.encumbrance" value="{{system.encumbrance}}" min="0" step="any"></label>
+    <label data-tooltip="The group it is listed under.">Category<input type="text" name="system.category" value="{{system.category}}"></label>
+    {{#if armor}}<label data-tooltip="Added to the wearer's Damage Threshold while equipped. Only the best armor counts.">Damage Threshold bonus<input type="number" name="system.armorBonus" value="{{system.armorBonus}}" min="0"></label>{{/if}}
+  </div>{{/if}}
+  {{#if weapon}}<h2>In a fight</h2>
+  <div class="fields">
+    <label data-tooltip="The Skill rolled to hit with it.">Attack Skill<select name="system.skill">{{selectOptions skills selected=system.skill valueAttr="key" labelAttr="label"}}</select></label>
+    <label data-tooltip="Rolled on a hit. Write a Bonus as @bonuses.combat, @bonuses.brawn and so on. 1d6x6 is a die that explodes on 6.">Damage<input type="text" name="system.damageFormula" value="{{system.damageFormula}}" placeholder="@bonuses.combat + 1d6x6"></label>
+    <label data-tooltip="How far away it can be used.">Range<input type="text" name="system.range" value="{{system.range}}"></label>
+    <label data-tooltip="For shields: added to the Damage Threshold while equipped. Only the best shield counts.">Shield bonus<input type="number" name="system.armorBonus" value="{{system.armorBonus}}" min="0"></label>
+    <label data-tooltip="Which attacks it can make, and where the Compendium Browser lists it. Automatic goes by its category.">Style<select name="system.weaponStyle">{{selectOptions weaponStyles selected=system.weaponStyle}}</select></label>
+    <label data-tooltip="Only for NPCs: use this printed chance instead of the one worked out from the Skill.">Printed chance (NPC)<input type="number" name="system.testChance" value="{{system.testChance}}" min="0" max="200" placeholder="From Skill"></label>
+    <label class="full" data-tooltip="Separate them with commas. Known Qualities are explained on the Description page.">Qualities<input type="text" name="system.qualities" value="{{system.qualities}}"></label>
+  </div>{{/if}}
+  {{#if technique}}<h2>What it is</h2>
+  <div class="fields">
+    <label data-tooltip="The art it belongs to.">Type<select name="system.jutsuType">{{selectOptions techniqueTypes selected=system.jutsuType}}</select></label>
+    <label data-tooltip="Sets what it costs to learn: E 100, D 200, C 300, B 400, A 500, S 600 XP.">Rank<select name="system.jutsuRank">{{selectOptions jutsuRanks selected=system.jutsuRank}}</select></label>
+    <label data-tooltip="A character with a matching Nature learns it for half XP.">Chakra Nature<input type="text" name="system.nature" value="{{system.nature}}" list="{{rootId}}-natures" placeholder="Neutral"></label>
+    <label data-tooltip="Only if it differs from the usual price for its Rank.">XP to learn<input type="number" name="system.xpCost" value="{{system.xpCost}}" min="0" step="1" placeholder="By Rank"></label>
+    <label data-tooltip="The Skill rolled to use it.">Test Skill<select name="system.skill">{{selectOptions skills selected=system.skill valueAttr="key" labelAttr="label"}}</select></label>
+    <label data-tooltip="Rolled on a hit. Write a Bonus as @bonuses.willpower and so on. Leave it blank if it deals none.">Damage<input type="text" name="system.damageFormula" value="{{system.damageFormula}}"></label>
+    <label data-tooltip="Only for NPCs: use this printed chance instead of the one worked out from the Skill.">Printed chance (NPC)<input type="number" name="system.testChance" value="{{system.testChance}}" min="0" max="200" placeholder="From Skill"></label>
+  </div>
+  <datalist id="{{rootId}}-natures">{{#each natureChoices}}<option value="{{this}}"></option>{{/each}}</datalist>
+  <h2>What it costs</h2>
+  <div class="fields">
+    <label data-tooltip="Taken automatically when it is used.">Chakra<input type="number" name="system.chakraCost" value="{{system.chakraCost}}" min="0" step="1"></label>
+    <label data-tooltip="Spend: gone until recovered. Reserve: maximum Chakra is lower for as long as it is kept going.">Paid by<select name="system.chakraCostMode">{{selectOptions chakraCostModes selected=system.chakraCostMode}}</select></label>
+    <label data-tooltip="AP taken in combat.">Action Points<input type="number" name="system.actionCost" value="{{system.actionCost}}" min="0" max="3" step="1"></label>
+    <label data-tooltip="What kind of action using it is.">Action<select name="system.actionType">{{selectOptions techniqueActions selected=system.actionType}}</select></label>
+    <label data-tooltip="Printed wording, shown in place of the number. For example: 1 Chakra per Clone.">Chakra, as printed<input type="text" name="system.chakraCostText" value="{{system.chakraCostText}}"></label>
+    <label data-tooltip="Printed wording, shown in place of the number.">AP, as printed<input type="text" name="system.actionCostText" value="{{system.actionCostText}}"></label>
+  </div>
+  <div class="ticks">
+    <label data-tooltip="Asks how much Chakra and AP to pay each time it is used."><input type="checkbox" name="system.variableCost" {{checked system.variableCost}}>Cost varies</label>
+    <label data-tooltip="Untick this while the rules are unfinished. A draft cannot be used or learned."><input type="checkbox" name="system.configured" {{checked system.configured}}>Ready for play</label>
+  </div>
+  <h2>How it reaches</h2>
+  <div class="fields">
+    <label data-tooltip="The range band.">Range<select name="system.range">{{selectOptions techniqueRanges selected=system.range}}</select></label>
+    <label data-tooltip="Printed wording, shown in place of the range band. A shape named here, such as Explosion, is also used on the map.">Range, as printed<input type="text" name="system.rangeText" value="{{system.rangeText}}"></label>
+    <label data-tooltip="How long it lasts.">Duration<select name="system.duration">{{selectOptions techniqueDurations selected=system.duration}}</select></label>
+    <label data-tooltip="Printed wording, including any upkeep. Shown in place of the duration.">Duration, as printed<input type="text" name="system.durationText" value="{{system.durationText}}"></label>
+  </div>{{/if}}
+  {{#if trait}}<h2>Trait</h2>
+  <div class="fields">
+    <label data-tooltip="Antagonist Traits belong to the GM's characters and can cost Misfortune.">Used by<select name="system.audience">{{selectOptions traitAudiences selected=system.audience}}</select></label>
+    {{#if antagonist}}<label data-tooltip="When it can be used.">Action<select name="system.actionType">{{selectOptions traitActionTypes selected=system.actionType}}</select></label>
+    <label data-tooltip="AP taken in combat when it is activated.">Action Points<input type="number" name="system.actionCost" value="{{system.actionCost}}" min="0" max="3" step="1"></label>
+    <label data-tooltip="Taken from the GM's shared Misfortune when it is activated, if the box below is ticked.">Misfortune<input type="number" name="system.misfortuneCost" value="{{system.misfortuneCost}}" min="0"></label>{{/if}}
+  </div>
+  {{#if antagonist}}<div class="ticks"><label data-tooltip="Untick this if it is free to use."><input type="checkbox" name="system.spendMisfortune" {{checked system.spendMisfortune}}>Costs Misfortune</label></div>{{/if}}{{/if}}
+  {{#if skillRecord}}<h2>Skill</h2>
+  <div class="fields"><label data-tooltip="The Skill this record describes. Ranks are set on the character.">Skill<select name="system.skill">{{selectOptions skills selected=system.skill valueAttr="key" labelAttr="label"}}</select></label></div>{{/if}}
+  <h2>Where it comes from</h2>
+  <div class="fields">
+    {{#unless physical}}<label data-tooltip="The group it is listed under.">Category<input type="text" name="system.category" value="{{system.category}}"></label>{{/unless}}
+    <label data-tooltip="Book and page.">Source<input type="text" name="system.source" value="{{system.source}}"></label>
+    <label data-tooltip="Separate them with commas. The Compendium Browser can filter by them.">Tags<input type="text" name="system.tags" value="{{system.tags}}"></label>
+    <label class="full" data-tooltip="What a character needs first. This is a note for people; nothing is checked for you.">Requirements<input type="text" name="system.requirements" value="{{system.requirements}}"></label>
+  </div>
+  {{#if technique}}<details data-sync="outcomes"><summary data-tooltip="What happens on criticals and on a roll of 1 or 100. The matching text is added to the chat card.">Special results</summary>{{#each techniqueOutcomes}}<label class="wide" data-tooltip="Added to the chat card on this result, and shown on the Description page.">{{label}}<textarea name="system.{{key}}" rows="3">{{value}}</textarea></label>{{/each}}</details>{{/if}}
+  <details data-sync="area"><summary data-tooltip="The shape placed on the map when this is used.">Area on the map</summary><div class="fields">
+    <label data-tooltip="None: a shape named in the range, or the Spread Quality, still counts.">Shape<select name="system.template">{{selectOptions techniqueTemplates selected=system.template}}</select></label>
+    <label data-tooltip="In paces: the radius of a circle, or the length of a ray or cone. 0 uses the usual size.">Length or radius<input type="number" name="system.areaLength" value="{{system.areaLength}}" min="0" step="any"></label>
+    <label data-tooltip="In paces: how wide a ray is, or the far end of a cone. 0 uses the usual size.">Width<input type="number" name="system.areaWidth" value="{{system.areaWidth}}" min="0" step="any"></label>
+    <label data-tooltip="In paces: how wide a cone is where it begins. 0 uses the usual size.">Cone start width<input type="number" name="system.areaStartWidth" value="{{system.areaStartWidth}}" min="0" step="any"></label>
+  </div></details>
+  {{#if technique}}<details data-sync="clones"><summary data-tooltip="Whether using this puts a clone's token on the map.">Clones</summary><div class="fields">
+    <label data-tooltip="Automatic goes by the name: Techniques called Clone make one.">Makes a clone<select name="system.cloneMode">{{selectOptions cloneModes selected=system.cloneMode}}</select></label>
+    <label data-tooltip="Played where the clone appears. Needs the Sequencer module: a database path or a file.">Appearance effect<input type="text" name="system.cloneEffect" value="{{system.cloneEffect}}" placeholder="Optional"></label>
+  </div></details>{{/if}}
+  {{#if upstream}}<details data-sync="raw"><summary data-tooltip="The data this was imported from, kept for reference.">Imported data</summary><pre class="raw">{{upstream}}</pre></details>{{/if}}
+</section>

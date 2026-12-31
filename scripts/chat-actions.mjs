@@ -1,9 +1,9 @@
-import { conditionalDamageFormula } from './conditional-bonuses.mjs?v=0.3.32';
-import { SYSTEM_ID } from './config.mjs?v=0.3.32';
-import { bonuses } from './rules.mjs?v=0.3.32';
-import { postRollCard, totalCardContext } from './chat.mjs?v=0.3.32';
-import { damageFormulaFor } from './action-flow.mjs?v=0.3.32';
-import { openPools } from './pool-window.mjs?v=0.3.32';
+import { conditionalDamageFormula } from './conditional-bonuses.mjs?v=0.4.0';
+import { SYSTEM_ID } from './config.mjs?v=0.4.0';
+import { bonuses } from './rules.mjs?v=0.4.0';
+import { postRollCard, totalCardContext } from './chat.mjs?v=0.4.0';
+import { damageFormulaFor } from './action-flow.mjs?v=0.4.0';
+import { openPools } from './pool-window.mjs?v=0.4.0';
 export async function rollChatDamage(message) {
   const actor = message.speakerActor,
     test = message.flags?.[SYSTEM_ID]?.test;
@@ -36,7 +36,9 @@ export function addChatActions(message, html) {
   if (test.success && damageFormulaFor(actor.items.get(test.itemId))) {
     const damage = document.createElement('button');
     damage.type = 'button';
-    damage.textContent = 'Roll Damage';
+    damage.className = 'main';
+    damage.textContent = 'Roll damage';
+    damage.dataset.tooltip = 'Rolls this weapon or Technique’s damage. Sixes explode.';
     damage.addEventListener('click', async () => {
       damage.disabled = true;
       try {
@@ -51,7 +53,8 @@ export function addChatActions(message, html) {
   }
   const pools = document.createElement('button');
   pools.type = 'button';
-  pools.textContent = 'Fortune / Misfortune';
+  pools.textContent = 'Coins';
+  pools.dataset.tooltip = 'Opens Fortune and Misfortune.';
   pools.addEventListener('click', openPools);
   actions.append(pools);
   card.append(actions);

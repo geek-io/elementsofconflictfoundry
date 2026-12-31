@@ -35,7 +35,7 @@ async function exactPath(path) {
     current = resolve(current, part);
   }
 }
-for (const path of [...manifest.esmodules, ...manifest.styles, ...manifest.languages.map(l => l.path), ...manifest.packs.map(p => p.path), "templates/actor.hbs", "templates/item.hbs", "templates/library.hbs"]) await exactPath(path);
+for (const path of [...manifest.esmodules, ...manifest.styles, ...manifest.languages.map(l => l.path), ...manifest.packs.map(p => p.path), "templates/sheet/spine.hbs", "templates/sheet/skills.hbs", "templates/item/banner.hbs", "templates/item/description.hbs", "templates/item/details.hbs", "templates/item/advances.hbs", "templates/item/equipment.hbs", "templates/item/gifts.hbs", "templates/item/effects.hbs", ...["top","steps","body","summary","footer","step/profession","step/attributes","step/heritage","step/appearance","step/nature","step/alignment","step/identity","step/equipment","step/advances","step/techniques","step/review"].map((name) => `templates/charactermancer/${name}.hbs`), "templates/library/filters.hbs", "templates/library/results.hbs"]) await exactPath(path);
 for(const type of ITEM_TYPES) {
   if(!manifest.documentTypes.Item[type])throw Error(`Unregistered Item type: ${type}`);
   await exactPath(ITEM_ICONS[type].replace(`systems/${manifest.id}/`,""));
@@ -43,8 +43,9 @@ for(const type of ITEM_TYPES) {
 for(const path of ["ICON-CREDITS.md","licenses/RPG-Awesome-BSD-2-Clause.txt","licenses/RPG-Awesome-OFL-1.1.txt","licenses/RPG-Awesome-MIT.txt","licenses/Game-icons-CC-BY-3.0.txt","assets/rpg-awesome/fonts/rpgawesome-webfont.woff",...['bukijutsu','genjutsu','ninjutsu','taijutsu','fuinjutsu'].map(type=>`icons/${type}.svg`)])await exactPath(path);
 const credits=JSON.parse(await readFile(resolve(root,"data/icon-attribution.json"),"utf8"));
 for(const credit of credits){await exactPath(credit.file);if(credit.license!=="CC-BY-3.0" || !credit.author || !credit.url.startsWith("https://game-icons.net/"))throw Error(`Missing icon attribution: ${credit.file}`);}
-for(const directory of ['scripts','templates','styles'])for(const file of await readdir(resolve(root,directory)))if(/\.(mjs|hbs|css)$/.test(file))new TextDecoder('utf-8',{fatal:true}).decode(await readFile(resolve(root,directory,file)));
+for(const directory of ['scripts','templates','styles'])for(const file of await readdir(resolve(root,directory),{recursive:true}))if(/\.(mjs|hbs|css)$/.test(file))new TextDecoder('utf-8',{fatal:true}).decode(await readFile(resolve(root,directory,file)));
 for (const file of await readdir(resolve(root, "scripts"))) if (file.endsWith(".mjs")) execFileSync(process.execPath, ["--check", resolve(root, "scripts", file)]);
 for (const language of manifest.languages) JSON.parse(await readFile(resolve(root, language.path), "utf8"));
-for (const file of await readdir(resolve(root, "templates"))) if (file.endsWith(".hbs")) Handlebars.precompile(await readFile(resolve(root, "templates", file), "utf8"));
+for (const file of await readdir(resolve(root, "templates"), { recursive: true })) if (file.endsWith(".hbs")) Handlebars.precompile(await readFile(resolve(root, "templates", file), "utf8"));
+execFileSync(process.execPath, [resolve(root, "tools/version.mjs")], { stdio: "inherit" });
 console.log("Manifest, versions, JSON, runtime syntax, Handlebars templates, and case-sensitive asset paths passed. Live Foundry verification pending.");

@@ -1,21 +1,23 @@
-import { registerAnimationIntegration } from './animations.mjs?v=0.3.32';
+import { forgetPack } from './creation-service.mjs?v=0.4.0';
+import { registerAnimationIntegration } from './animations.mjs?v=0.4.0';
 registerAnimationIntegration();
-import { addCharactermancerButton, addCharactermancerCardControls } from './charactermancer.mjs?v=0.3.32';
+import { addCharactermancerButton, addCharactermancerCardControls } from './charactermancer.mjs?v=0.4.0';
 Hooks.on('renderActorDirectory', addCharactermancerButton);
+Hooks.on('updateCompendium', forgetPack);
 Hooks.on('renderChatMessageHTML', addCharactermancerCardControls);
-import { persistItemMigrations } from './item-migration.mjs?v=0.3.32';
+import { persistItemMigrations } from './item-migration.mjs?v=0.4.0';
 Hooks.once('ready', () =>
   persistItemMigrations().catch((error) => {
     console.error(error);
     ui.notifications.error('Item migration could not be saved: ' + error.message);
   }),
 );
-import { registerCloneSocket } from './clones.mjs?v=0.3.32';
+import { registerCloneSocket } from './clones.mjs?v=0.4.0';
 Hooks.once('ready', registerCloneSocket);
-import { registerDamageSocket, addDamageControls } from './damage.mjs?v=0.3.32';
+import { registerDamageSocket, addDamageControls } from './damage.mjs?v=0.4.0';
 Hooks.once('ready', registerDamageSocket);
 Hooks.on('renderChatMessageHTML', addDamageControls);
-import { SYSTEM_ID, ITEM_TYPES, RECORD_TYPES } from './config.mjs?v=0.3.32';
+import { SYSTEM_ID, ITEM_TYPES, RECORD_TYPES } from './config.mjs?v=0.4.0';
 import {
   EocActorModel,
   EocItemModel,
@@ -24,24 +26,24 @@ import {
   EocProfessionModel,
   EocJutsuModel,
   EocHeritageModel,
-} from './models.mjs?v=0.3.32';
-import { EocActorSheet, EocNpcSheet, EocItemSheet } from './sheets.mjs?v=0.3.32';
-import { registerMultiTargetExplosions } from './dice.mjs?v=0.3.32';
-import { EocActor, EocItem, EocActiveEffect } from './documents.mjs?v=0.3.32';
-import { addCompendiumBrowser } from './library.mjs?v=0.3.32';
-import { decorateChatMessage } from './chat.mjs?v=0.3.32';
-import { initializePools, addPoolButton, refreshPools } from './pool-window.mjs?v=0.3.32';
-import { registerRerollSocket, addRerollControl } from './rerolls.mjs?v=0.3.32';
-import { addChatActions } from './chat-actions.mjs?v=0.3.32';
-import { onProfessionCreated } from './profession-equipment.mjs?v=0.3.32';
-import { addImportButton } from './importer.mjs?v=0.3.32';
-import { configureInitiative } from './initiative.mjs?v=0.3.32';
-import { api } from './api.mjs?v=0.3.32';
+} from './models.mjs?v=0.4.0';
+import { EocActorSheet, EocNpcSheet, EocItemSheet } from './sheets.mjs?v=0.4.0';
+import { registerMultiTargetExplosions } from './dice.mjs?v=0.4.0';
+import { EocActor, EocItem, EocActiveEffect } from './documents.mjs?v=0.4.0';
+import { addCompendiumBrowser } from './library.mjs?v=0.4.0';
+import { decorateChatMessage } from './chat.mjs?v=0.4.0';
+import { initializePools, addPoolButton, refreshPools } from './pool-window.mjs?v=0.4.0';
+import { registerRerollSocket, addRerollControl } from './rerolls.mjs?v=0.4.0';
+import { addChatActions } from './chat-actions.mjs?v=0.4.0';
+import { onProfessionCreated } from './profession-equipment.mjs?v=0.4.0';
+import { addImportButton } from './importer.mjs?v=0.4.0';
+import { configureInitiative, initiativeCombatant } from './initiative.mjs?v=0.4.0';
+import { api } from './api.mjs?v=0.4.0';
 Hooks.on('renderActorDirectory', (app, html) => addImportButton('npc', app, html));
 Hooks.on('renderItemDirectory', (app, html) => addImportButton('item', app, html));
 Hooks.on('createItem', onProfessionCreated);
 Hooks.on('renderChatMessageHTML', addChatActions);
-import { addEffectKeyDropdowns } from './effect-keys.mjs?v=0.3.32';
+import { addEffectKeyDropdowns } from './effect-keys.mjs?v=0.4.0';
 Hooks.once('ready', () => {
   initializePools();
   registerRerollSocket();
@@ -57,6 +59,7 @@ Hooks.once('init', () => {
   configureInitiative();
   CONFIG.Actor.documentClass = EocActor;
   CONFIG.Item.documentClass = EocItem;
+  CONFIG.Combatant.documentClass = initiativeCombatant(CONFIG.Combatant.documentClass);
   CONFIG.ActiveEffect.documentClass = EocActiveEffect;
   registerMultiTargetExplosions(foundry.dice.terms.Die);
   CONFIG.Actor.dataModels.character = EocActorModel;
@@ -75,19 +78,6 @@ Hooks.once('init', () => {
     type: Number,
     default: 0,
     range: { min: 0, max: 100, step: 1 },
-  });
-  game.settings.register(SYSTEM_ID, 'sheetTheme', {
-    name: 'Character sheet theme',
-    hint: 'Shinobi Scroll is the parchment sheet. Night is the original dark sheet. Each user chooses their own.',
-    scope: 'client',
-    config: true,
-    type: String,
-    choices: { scroll: 'Shinobi Scroll (parchment)', night: 'Night (original dark sheet)' },
-    default: 'scroll',
-    onChange: () => {
-      for (const app of foundry.applications.instances.values())
-        if (app.document?.documentName === 'Actor') app.render();
-    },
   });
   game.settings.register(SYSTEM_ID, 'bloodiedSheets', {
     name: 'Bloodied character sheets',

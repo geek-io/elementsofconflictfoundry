@@ -1,0 +1,3 @@
+<nav class="rail" aria-label="Pages">
+  {{#each steps}}<button type="button" id="{{@root.rootId}}-{{id}}" data-action="step" data-step="{{id}}" class="{{#if active}}active{{/if}}" aria-label="{{label}}" {{#if active}}aria-current="page"{{/if}} {{#if ../busy}}disabled{{/if}}><span class="label">{{label}}</span><img src="{{picture}}" alt=""></button>{{/each}}
+</nav>

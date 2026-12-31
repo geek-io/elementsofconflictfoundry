@@ -1,7 +1,7 @@
 // Layout adapted from Zweihander's chat-skill/chat-weapon and dice/roll templates.
 // Copyright 2022 Saveliy Ivanov and Kevin Dreßler. MIT: licenses/zweihander-MIT.txt.
-import { SYSTEM_ID, ATTRIBUTES } from './config.mjs?v=0.3.32';
-import { qualityTags } from './qualities.mjs?v=0.3.32';
+import { SYSTEM_ID, ATTRIBUTES } from './config.mjs?v=0.4.0';
+import { qualityTags } from './qualities.mjs?v=0.4.0';
 const signed = (value) => `${value >= 0 ? '+' : ''}${value}`;
 export function testCardContext({ current, result, mode, modifier = 0, difficulty = 0, item = null }) {
   const badges = [
@@ -17,7 +17,7 @@ export function testCardContext({ current, result, mode, modifier = 0, difficult
   return {
     kind: 'test',
     title: item?.name || `${current.skill.label} Test`,
-    subtitle: `${current.skill.label} · ${ATTRIBUTES[current.skill.attribute]}`,
+    subtitle: `${current.skill.label}, ${ATTRIBUTES[current.skill.attribute]}`,
     img: item?.img,
     outcome: result.label,
     outcomeClass: `${result.success ? 'success' : 'failure'}${result.critical ? ' critical' : ''}`,
@@ -43,7 +43,7 @@ export function totalCardContext({ roll, title, kind, item = null }) {
   return {
     kind,
     title,
-    subtitle: kind === 'damage' ? 'Damage Roll' : 'Initiative Roll',
+    subtitle: kind === 'damage' ? 'Damage' : 'Initiative',
     img: item?.img,
     total: roll.total,
     formula: roll.formula,
@@ -78,4 +78,5 @@ export function decorateChatMessage(message, html) {
   // Core replaces custom content for viewers who cannot see a private/blind Roll.
   if (message.flags?.[SYSTEM_ID]?.card && message.isContentVisible && html.querySelector('.eoc-roll-card'))
     html.classList.add('eoc-chat-message');
+  else if (message.flags?.[SYSTEM_ID]?.charactermancer) html.classList.add('eoc-chat-message');
 }

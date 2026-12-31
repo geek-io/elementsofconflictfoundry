@@ -1,4 +1,4 @@
-import { ATTRIBUTES, SKILLS } from './config.mjs?v=0.3.32';
+import { ATTRIBUTES, SKILLS } from './config.mjs?v=0.4.0';
 export function systemEffectKeys() {
   const groups = [
     {

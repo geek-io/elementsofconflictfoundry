@@ -1,4 +1,4 @@
-import { folderOptions } from './folder-options.mjs?v=0.3.32';
+import { folderOptions } from './folder-options.mjs?v=0.4.0';
 import {
   ATTRIBUTES,
   SKILLS,
@@ -6,9 +6,9 @@ import {
   JUTSU_TYPES,
   PHYSICAL_TYPES,
   SYSTEM_ID,
-} from './config.mjs?v=0.3.32';
-import { NPC_STAT_LABELS } from './import-data.mjs?v=0.3.32';
-import { canImport, prepareImport, createImport, talentOptions } from './import-service.mjs?v=0.3.32';
+} from './config.mjs?v=0.4.0';
+import { NPC_STAT_LABELS } from './import-data.mjs?v=0.4.0';
+import { canImport, prepareImport, createImport, talentOptions } from './import-service.mjs?v=0.4.0';
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const id = (label) => label.toLowerCase().replace(/[^a-z0-9]/g, '');
 const common = [
@@ -26,7 +26,7 @@ const physical = [
   ['armorbonus', 'Armor / Shield Bonus'],
 ];
 const technique = [
-  ['learningxpcost', 'Learning XP Cost (optional)'],
+  ['learningxpcost', 'XP to learn (optional)'],
   ['techniquetype', 'Technique Type'],
   ['rank', 'Rank'],
   ['nature', 'Element / Nature'],
@@ -40,8 +40,8 @@ const technique = [
 ];
 export class EocImporter extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
-    classes: ['eoc', 'eoc-importer'],
-    position: { width: 850, height: 850 },
+    classes: ['eoc-ink', 'eoc-maker', 'eoc-importer'],
+    position: { width: 780, height: 820 },
     window: { title: 'EoC NPC & Item Importer', resizable: true },
     actions: {
       mode: EocImporter.setMode,
@@ -53,7 +53,7 @@ export class EocImporter extends HandlebarsApplicationMixin(ApplicationV2) {
   static PARTS = {
     main: {
       template: `systems/${SYSTEM_ID}/templates/importer.hbs`,
-      scrollable: ['', '.eoc-import-preview'],
+      scrollable: [''],
     },
   };
   constructor(kind = 'npc') {
@@ -169,7 +169,7 @@ export class EocImporter extends HandlebarsApplicationMixin(ApplicationV2) {
           data.type === 'npc'
             ? Object.entries(data.system.attributes)
                 .map(([key, value]) => `${ATTRIBUTES[key]} ${value}`)
-                .join(' · ')
+                .join(', ')
             : '',
         details: JSON.stringify(data, null, 2),
         items: data.items?.map((item) => `${item.name} (${item.type})`).join(', '),
@@ -204,7 +204,7 @@ export class EocImporter extends HandlebarsApplicationMixin(ApplicationV2) {
     this.plan = null;
     this.error = '';
     this.element.querySelector('[data-action="create"]')?.setAttribute('disabled', '');
-    for (const node of this.element.querySelectorAll('.eoc-import-preview')) node.remove();
+    for (const node of this.element.querySelectorAll('.preview')) node.remove();
   }
   static setMode(event, target) {
     if (this.busy) return;

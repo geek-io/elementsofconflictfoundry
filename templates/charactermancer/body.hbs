@@ -1,0 +1,16 @@
+<section class="page {{#if picker}}picking{{/if}}">
+  <header class="top"><h2>{{step.label}}</h2>{{#if countLabel}}<span class="count {{#if countOver}}over{{/if}}">{{countLabel}}</span>{{/if}}{{#if step.page}}<span class="count">EoC p.{{step.page}}</span>{{/if}}</header>
+  <fieldset {{#if busy}}disabled{{/if}} {{#if locked}}disabled{{/if}}>
+    {{#if is.profession}}{{> "systems/elementsofconflictfoundry/templates/charactermancer/step/profession.hbs"}}{{/if}}
+    {{#if is.attributes}}{{> "systems/elementsofconflictfoundry/templates/charactermancer/step/attributes.hbs"}}{{/if}}
+    {{#if is.heritage}}{{> "systems/elementsofconflictfoundry/templates/charactermancer/step/heritage.hbs"}}{{/if}}
+    {{#if is.appearance}}{{> "systems/elementsofconflictfoundry/templates/charactermancer/step/appearance.hbs"}}{{/if}}
+    {{#if is.nature}}{{> "systems/elementsofconflictfoundry/templates/charactermancer/step/nature.hbs"}}{{/if}}
+    {{#if is.alignment}}{{> "systems/elementsofconflictfoundry/templates/charactermancer/step/alignment.hbs"}}{{/if}}
+    {{#if is.identity}}{{> "systems/elementsofconflictfoundry/templates/charactermancer/step/identity.hbs"}}{{/if}}
+    {{#if is.equipment}}{{> "systems/elementsofconflictfoundry/templates/charactermancer/step/equipment.hbs"}}{{/if}}
+    {{#if is.advances}}{{> "systems/elementsofconflictfoundry/templates/charactermancer/step/advances.hbs"}}{{/if}}
+  </fieldset>
+  {{#if is.techniques}}{{> "systems/elementsofconflictfoundry/templates/charactermancer/step/techniques.hbs"}}{{/if}}
+  {{#if is.review}}{{> "systems/elementsofconflictfoundry/templates/charactermancer/step/review.hbs"}}{{/if}}
+</section>

@@ -1,0 +1,5 @@
+<section class="page results">
+  <p class="note">{{#if more}}The first {{records.length}} of {{total}} matches{{else}}{{total}} {{#if single}}match{{else}}matches{{/if}}{{/if}}</p>
+  {{#each records}}<div class="row {{#if system.nature}}by-nature{{/if}}" {{#if system.nature}}data-nature="{{system.nature}}"{{/if}} draggable="true" data-drag-uuid="{{uuid}}"><img src="{{img}}" alt=""><div class="what"><button type="button" class="link" data-action="view" data-uuid="{{uuid}}" {{#if tooltip}}data-tooltip-html="{{tooltip}}" data-tooltip-class="eoc-rules-tooltip"{{else}}data-tooltip="Open this to read its rules, or drag the row onto a sheet."{{/if}}>{{name}}</button><small>{{line}}</small></div>{{#if ../editable}}<button type="button" class="go" data-action="add" data-uuid="{{uuid}}" data-tooltip="Copy this onto {{../actorName}}'s sheet. It costs no XP or ryo.">Add</button>{{/if}}</div>{{else}}<p class="empty">Nothing matches. Clear a filter or search for something shorter.</p>{{/each}}
+  {{#if more}}<button type="button" class="more" data-action="more" data-tooltip="Adds the next 100 matches to the list.">Show more</button>{{/if}}
+</section>

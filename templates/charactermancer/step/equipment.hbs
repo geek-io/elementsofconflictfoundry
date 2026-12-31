@@ -1,0 +1,32 @@
+{{#if summary.profession}}
+<h2>{{summary.profession.name}} starting kit</h2>
+{{#if kit.length}}<div class="kit-list">{{#each kit}}{{#if uuid}}<button type="button" class="piece" data-action="view" data-uuid="{{uuid}}" data-tooltip-html="{{tooltip}}" data-tooltip-class="eoc-rules-tooltip">{{text}}</button>{{else}}<span class="piece {{#if choice}}choice-piece{{else}}plain{{/if}}">{{text}}</span>{{/if}}{{/each}}</div>
+<p class="note">Underlined pieces are added to your Gear for you.{{#if kitHasChoices}} Dashed ones are yours to pick: find the item below and press <b>Take from kit</b>, which costs no ryo.{{/if}}</p>
+{{else}}<p class="note">The Profession's description lists its starting equipment.</p>{{/if}}
+{{#if grantedEquipment.length}}<p class="note"><b>Also added:</b> {{#each grantedEquipment}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}</p>{{/if}}
+<header class="top"><h2>Your equipment</h2><span class="money {{#if ryo.over}}over{{/if}}" tabindex="0" data-tooltip="{{ryo.spent}} spent of {{ryo.total}}. What you do not spend goes to your character."><b>{{ryo.left}}</b> left</span></header>
+<div class="meter {{#if ryo.over}}over{{/if}}" role="progressbar" aria-label="Ryo spent"><span style="width: {{ryo.percent}}%"></span></div>
+{{#each gearLines}}<div class="row">
+  <div class="what"><button type="button" class="link" data-action="view" data-uuid="{{uuid}}" {{#if tooltip}}data-tooltip-html="{{tooltip}}" data-tooltip-class="eoc-rules-tooltip"{{else}}data-tooltip="Open this item."{{/if}}>{{name}}</button>{{#if problem}}<small class="bad">{{problem}}</small>{{/if}}</div>
+  <span class="cost">{{costLabel}}</span>
+  <span class="stepper"><button type="button" data-action="buyGear" data-uuid="{{uuid}}" data-free="{{free}}" data-delta="-1" aria-label="One fewer {{name}}" data-tooltip="{{#if free}}Put one back.{{else}}Take one away and get its ryo back.{{/if}}" {{#unless @root.editable}}disabled{{/unless}}>−</button><b>{{quantity}}</b><button type="button" data-action="buyGear" data-uuid="{{uuid}}" data-free="{{free}}" data-delta="1" aria-label="One more {{name}}" data-tooltip="{{#if free}}Take one more from your kit.{{else}}Buy one more.{{/if}}" {{#unless @root.editable}}disabled{{/unless}}>+</button></span>
+</div>{{else}}<p class="empty">Nothing bought or chosen yet.</p>{{/each}}
+<header class="top"><h2>The shop</h2><span class="count">{{stockCountLabel}}</span></header>
+<div class="filters">
+  <label class="seek">Search<input type="search" data-shop-search name="cm-shop-search" value="{{shop.query}}" placeholder="Name, type or Quality" data-tooltip="Looks in names, types, categories and Qualities."></label>
+  <label>Type<select data-shop="type" name="cm-shop-type" data-tooltip="Show one kind of equipment."><option value="">All types</option>{{#each shop.types}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+  <label>Category<select data-shop="category" name="cm-shop-category" data-tooltip="Narrow the chosen type further."><option value="">All categories</option>{{#each shop.categories}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+  <label>Quality<select data-shop="quality" name="cm-shop-quality" data-tooltip="Show only equipment with this Quality."><option value="">Any Quality</option>{{#each shop.qualities}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+  <label>Sort by<select data-shop="sort" name="cm-shop-sort" data-tooltip="Changes the order of the list only.">{{#each shop.sorts}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+  <label class="tick" data-tooltip="Hides what costs more ryo than you have left."><input type="checkbox" data-shop="affordable" name="cm-shop-affordable" {{checked shop.affordable}}>What I can afford</label>
+  {{#if shop.filtered}}<button type="button" data-action="clearShop" data-tooltip="Shows the whole shop again. What you bought stays.">Clear</button>{{/if}}
+</div>
+{{#each stock}}<div class="row">
+  <div class="what"><button type="button" class="link" data-action="view" data-uuid="{{uuid}}" data-tooltip-html="{{tooltip}}" data-tooltip-class="eoc-rules-tooltip">{{name}}</button><small>{{line}}</small></div>
+  {{#if owned}}<span class="have">{{owned}} taken</span>{{/if}}
+  <span class="cost">{{priceLabel}}</span>
+  {{#if @root.kitHasChoices}}<button type="button" data-action="buyGear" data-uuid="{{uuid}}" data-free="true" data-tooltip="Take this as one of your Profession's kit choices. It costs no ryo; your GM checks it on review." {{#unless @root.editable}}disabled{{/unless}}>Take from kit</button>{{/if}}
+  <button type="button" class="go" data-action="buyGear" data-uuid="{{uuid}}" {{#unless canBuy}}disabled{{/unless}} data-tooltip="{{#if blocker}}{{blocker}}{{else}}Pay {{priceLabel}} and add one to your equipment.{{/if}}">Buy</button>
+</div>{{else}}<p class="empty">No equipment matches these filters.</p>{{/each}}
+<label class="wide">Notes for your GM<textarea data-field="equipmentNotes" name="cm-equipmentNotes" data-tooltip="Your GM reads this when reviewing the character." rows="3" placeholder="Anything the lists above cannot show, such as the clothing you wear.">{{draft.equipmentNotes}}</textarea></label>
+{{else}}<p class="empty">Choose a Profession first. It decides your starting kit.</p>{{/if}}

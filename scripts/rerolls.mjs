@@ -1,10 +1,10 @@
-import { SYSTEM_ID, SKILLS } from './config.mjs?v=0.3.32';
-import { testResult } from './rules.mjs?v=0.3.32';
-import { poolTransaction, poolValues, poolChange, savePools } from './pools.mjs?v=0.3.32';
-import { postRollCard, testCardContext } from './chat.mjs?v=0.3.32';
-import { techniqueRules } from './tooltips.mjs?v=0.3.32';
-import { JUTSU_TYPES } from './config.mjs?v=0.3.32';
-import { techniqueOutcome } from './techniques.mjs?v=0.3.32';
+import { SYSTEM_ID, SKILLS } from './config.mjs?v=0.4.0';
+import { testResult } from './rules.mjs?v=0.4.0';
+import { poolTransaction, poolValues, poolChange, savePools } from './pools.mjs?v=0.4.0';
+import { postRollCard, testCardContext } from './chat.mjs?v=0.4.0';
+import { techniqueRules } from './tooltips.mjs?v=0.4.0';
+import { JUTSU_TYPES } from './config.mjs?v=0.4.0';
+import { techniqueOutcome } from './techniques.mjs?v=0.4.0';
 export function rerollEligible(test) {
   return Boolean(
     test?.snapshot &&
@@ -62,7 +62,7 @@ export async function executeReroll(messageId, userId) {
       }
       context.title = test.title;
       context.badges.push({
-        label: `Reroll · 1 ${pool === 'fortune' ? 'Fortune' : 'Misfortune'}`,
+        label: `Reroll (1 ${pool === 'fortune' ? 'Fortune' : 'Misfortune'}`,
         kind: pool,
       });
       const data = {
@@ -151,7 +151,8 @@ export function addRerollControl(message, html) {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'eoc-reroll';
-  button.textContent = `Reroll · 1 ${message.speakerActor.type === 'npc' ? 'Misfortune' : 'Fortune'}`;
+  button.textContent = `Reroll (1 ${message.speakerActor.type === 'npc' ? 'Misfortune' : 'Fortune'})`;
+  button.dataset.tooltip = 'Rolls this test again. The coin moves to the other side.';
   button.addEventListener('click', async () => {
     button.disabled = true;
     try {

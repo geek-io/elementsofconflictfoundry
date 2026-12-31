@@ -1,0 +1,16 @@
+<p class="lead">Choose the path that suits your idea, or let the dice decide. It costs 100 of your 1,000 XP and brings its Specialist Trait.</p>
+<div class="picker">
+  <div class="choices">
+    <button type="button" class="dice" data-action="rollTable" data-table="profession" data-tooltip="Rolls 1d100 on the Profession table, posts it to chat and picks the result.">Roll d100</button>
+    {{#each professions}}<button type="button" id="{{@root.rootId}}-p{{@index}}" class="choice {{#if selected}}on{{/if}}" data-action="choose" data-field="profession" data-value="{{value}}" aria-pressed="{{#if selected}}true{{else}}false{{/if}}" data-tooltip="{{#if selected}}This is your Profession.{{else}}Pick this Profession and read about it.{{/if}}"><b>{{label}}</b><small>{{line}}</small></button>{{/each}}
+  </div>
+  <div class="detail prose">
+    {{#if summary.profession}}
+    <dl class="facts">
+      <div tabindex="0" {{#if specialistTooltip}}data-tooltip-html="{{specialistTooltip}}" data-tooltip-class="eoc-rules-tooltip"{{else}}data-tooltip="This Profession has no Specialist Trait linked."{{/if}}><dt>Specialist Trait</dt><dd class="wordy">{{#if summary.specialist}}{{summary.specialist.name}}{{else}}None linked{{/if}}</dd></div>
+      {{#if professionAttributeLabel}}<div tabindex="0" data-tooltip="Added to this attribute once you have rolled."><dt>{{professionAttributeLabel}}</dt><dd>+5</dd></div>{{/if}}
+    </dl>
+    {{{professionDescription}}}
+    {{else}}<p class="empty">Pick a Profession to read what it does.</p>{{/if}}
+  </div>
+</div>

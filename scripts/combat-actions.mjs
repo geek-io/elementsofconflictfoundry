@@ -1,13 +1,14 @@
 // Runs an Action in Combat: asks for any choice, spends AP in combat, then rolls or posts the rules.
-import { SYSTEM_ID, SKILLS } from './config.mjs?v=0.3.32';
-import { actionCost, actionPaces, combatAction, weaponFits } from './combat-action-data.mjs?v=0.3.32';
-import { spendActionPoints, usesCombatAP } from './action-flow.mjs?v=0.3.32';
-import { secondary, skillChance } from './rules.mjs?v=0.3.32';
-import { postRollCard } from './chat.mjs?v=0.3.32';
-import { promptTest } from './roll-dialog.mjs?v=0.3.32';
-import { techniqueArea } from './area.mjs?v=0.3.32';
-import { animateItemUse } from './animations.mjs?v=0.3.32';
-import { EocActorSheet } from './sheets.mjs?v=0.3.32';
+import { inkDialog } from './dialogs.mjs?v=0.4.0';
+import { SYSTEM_ID, SKILLS } from './config.mjs?v=0.4.0';
+import { actionCost, actionPaces, combatAction, weaponFits } from './combat-action-data.mjs?v=0.4.0';
+import { spendActionPoints, usesCombatAP } from './action-flow.mjs?v=0.4.0';
+import { secondary, skillChance } from './rules.mjs?v=0.4.0';
+import { postRollCard } from './chat.mjs?v=0.4.0';
+import { promptTest } from './roll-dialog.mjs?v=0.4.0';
+import { techniqueArea } from './area.mjs?v=0.4.0';
+import { animateItemUse } from './animations.mjs?v=0.4.0';
+import { EocActorSheet } from './sheets.mjs?v=0.4.0';
 
 const escape = (value) => foundry.utils.escapeHTML(String(value));
 const byName = (a, b) => a.name.localeCompare(b.name);
@@ -23,8 +24,7 @@ async function choose(action, fields) {
         `<label>${escape(field.label)}<select name="${field.name}">${field.choices.map((c) => `<option value="${escape(c.value)}">${escape(c.label)}</option>`).join('')}</select></label>`,
     )
     .join('');
-  const values = await foundry.applications.api.DialogV2.prompt({
-    classes: ['eoc'],
+  const values = await inkDialog('prompt', {
     window: { title: action.label },
     content,
     rejectClose: false,
@@ -144,7 +144,7 @@ export async function useCombatAction(actor, id) {
           badges,
           details: [],
           rules: action.rules,
-          rulesLabel: 'Action Rules',
+          rulesLabel: 'What it does',
         });
       }
       const paces = actionPaces(action, secondary(actor.system, actor.items.contents).movement);

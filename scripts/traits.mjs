@@ -1,5 +1,5 @@
-import { poolTransaction, poolValues, poolChange, savePools } from './pools.mjs?v=0.3.32';
-import { actorAction, usesCombatAP } from './action-flow.mjs?v=0.3.32';
+import { poolTransaction, poolValues, poolChange, savePools } from './pools.mjs?v=0.4.0';
+import { actorAction, usesCombatAP } from './action-flow.mjs?v=0.4.0';
 export function triggerTrait(item) {
   const task = async () => {
     if (!item.isOwner || item.type !== 'trait') return false;

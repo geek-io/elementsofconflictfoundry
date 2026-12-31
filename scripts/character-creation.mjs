@@ -1,4 +1,4 @@
-import { SYSTEM_ID, ATTRIBUTES } from './config.mjs?v=0.3.32';
+import { SYSTEM_ID, ATTRIBUTES } from './config.mjs?v=0.4.0';
 import {
   CREATION_TABLES,
   tableResult,
@@ -6,7 +6,7 @@ import {
   isDraftTechnique,
   techniqueProhibited,
   heritageOptionGroups,
-} from './creation-tables.mjs?v=0.3.32';
+} from './creation-tables.mjs?v=0.4.0';
 import {
   creationCatalogue,
   initializeCharacter,
@@ -15,15 +15,24 @@ import {
   xpBalances,
   awardCreationXP,
   actorNatureRules,
-} from './creation-service.mjs?v=0.3.32';
-import { abilityTooltipHtml } from './tooltips.mjs?v=0.3.32';
+} from './creation-service.mjs?v=0.4.0';
+import { STAT_TOOLTIPS } from './item-tooltips.mjs?v=0.4.0';
+import { pressWatcher } from './window-tools.mjs?v=0.4.0';
+import { abilityTooltipHtml } from './tooltips.mjs?v=0.4.0';
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const open = new Map();
+const GROUPS = { skills: 'Skill Ranks', bonuses: 'Bonus Advances', talents: 'Talents' };
+const PAGES = [
+  ['profile', 'Identity and rolls', 'ninja-mask'],
+  ['advances', 'Profession Advances', 'progression'],
+  ['techniques', 'Techniques', 'scroll-unfurled'],
+  ['ledger', 'XP history', 'tied-scroll'],
+];
 export class EocCharacterCreation extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
-    classes: ['eoc', 'eoc-creation'],
-    window: { title: 'Character Creation & Advancement', resizable: true },
-    position: { width: 980, height: 850 },
+    classes: ['eoc-ink', 'eoc-maker', 'eoc-spend'],
+    window: { title: 'Spend XP', resizable: true },
+    position: { width: 860, height: 760 },
     actions: {
       refresh: EocCharacterCreation.refresh,
       step: EocCharacterCreation.step,
@@ -39,10 +48,9 @@ export class EocCharacterCreation extends HandlebarsApplicationMixin(Application
     },
   };
   static PARTS = {
-    main: {
-      template: `systems/${SYSTEM_ID}/templates/character-creation.hbs`,
-      scrollable: ['', '.eoc-creation-body'],
-    },
+    top: { template: `systems/${SYSTEM_ID}/templates/spend/top.hbs` },
+    rail: { template: `systems/${SYSTEM_ID}/templates/spend/rail.hbs` },
+    body: { template: `systems/${SYSTEM_ID}/templates/spend/body.hbs`, scrollable: [''] },
   };
   constructor(actor) {
     super();
@@ -95,7 +103,15 @@ export class EocCharacterCreation extends HandlebarsApplicationMixin(Application
           cost: price?.cost,
           base: price?.base,
           discounted: price?.discounted,
+          nature: e.system.nature || 'Neutral',
           canBuy: Boolean(price && price.cost <= balance.total && techniqueCount < limit),
+          tip: !price
+            ? 'Open this Technique and give it an XP cost first.'
+            : techniqueCount >= limit
+              ? 'You already know as many Techniques as you can.'
+              : price.cost > balance.total
+                ? `You need ${price.cost} XP for this.`
+                : `Spend ${price.cost} XP to learn this.`,
         };
       })
       .filter(
@@ -115,12 +131,17 @@ export class EocCharacterCreation extends HandlebarsApplicationMixin(Application
       balance,
       gm: game.user.isGM,
       completed: this.actor.system.creationState?.completed,
-      steps: [
-        ['profile', '1. Tables & Identity'],
-        ['advances', '2. Profession Advances'],
-        ['techniques', '3. Techniques'],
-        ['ledger', '4. XP Ledger'],
-      ].map(([id, label]) => ({ id, label, active: this.stepId === id })),
+      rootId: this.id,
+      tips: STAT_TOOLTIPS,
+      over: balance.general < 0,
+      percent: balance.gained ? Math.min(100, Math.round((balance.spent / balance.gained) * 100)) : 0,
+      atLimit: techniqueCount >= limit,
+      steps: PAGES.map(([id, label, picture]) => ({
+        id,
+        label,
+        active: this.stepId === id,
+        picture: `systems/${SYSTEM_ID}/assets/icons/${picture}.svg`,
+      })),
       profileStep: this.stepId === 'profile',
       advancesStep: this.stepId === 'advances',
       techniquesStep: this.stepId === 'techniques',
@@ -144,15 +165,12 @@ export class EocCharacterCreation extends HandlebarsApplicationMixin(Application
         assignment: this.profile.assignments?.[key] ?? index,
         choices: (this.profile.values ?? []).map((value, i) => ({
           value: i,
-          label: `Roll ${i + 1}: ${value}`,
+          label: `${value} (roll ${i + 1})`,
         })),
       })),
       rolled: Boolean(this.profile.values?.length === 7),
       values: (this.profile.values ?? []).join(', '),
-      advances: advanceOptions(this.actor).map((a) => ({
-        ...a,
-        canBuy: initialized && !a.completed && balance.general >= 100,
-      })),
+      advanceGroups: this.advanceGroups(initialized, balance),
       techniques,
       query: this.query,
       affordableOnly: this.affordableOnly,
@@ -163,8 +181,39 @@ export class EocCharacterCreation extends HandlebarsApplicationMixin(Application
       hasHeritage: this.actor.items.some((i) => i.type === 'heritage'),
     };
   }
+  /** Every Profession's advances, a group for each kind. */
+  advanceGroups(initialized, balance) {
+    const groups = new Map();
+    for (const advance of advanceOptions(this.actor)) {
+      const label = `${advance.profession}: ${GROUPS[advance.group]}`,
+        affordable = balance.general >= 100;
+      if (!groups.has(label)) groups.set(label, []);
+      groups.get(label).push({
+        ...advance,
+        canBuy: initialized && !advance.completed && affordable,
+        tip: advance.completed
+          ? 'You have this.'
+          : !initialized
+            ? 'Set the character up first.'
+            : affordable
+              ? 'Spend 100 XP on this.'
+              : 'You need 100 XP for this.',
+      });
+    }
+    return [...groups].map(([label, slots]) => ({ label, slots }));
+  }
+  async _onFirstRender(context, options) {
+    await super._onFirstRender(context, options);
+    this.pressOver = pressWatcher(this.element);
+  }
+  /** Never replace a button while it is being pressed, or its click would be lost. */
+  async _preRender(context, options) {
+    await super._preRender(context, options);
+    await this.pressOver?.();
+  }
   async _onRender(context, options) {
     await super._onRender(context, options);
+    if (!options.parts.includes('body')) return;
     for (const el of this.element.querySelectorAll('[data-profile]'))
       el.addEventListener('input', () => {
         const key = el.dataset.profile;
@@ -181,15 +230,16 @@ export class EocCharacterCreation extends HandlebarsApplicationMixin(Application
       this.query = e.target.value;
       clearTimeout(this.searchTimer);
       this.searchTimer = setTimeout(async () => {
-        await this.render();
-        const input = this.element.querySelector('[data-technique-search]');
+        const { selectionStart, selectionEnd } = e.target;
+        await this.render({ parts: ['body'] });
+        const input = this.element?.querySelector('[data-technique-search]');
         input?.focus();
-        input?.setSelectionRange(this.query.length, this.query.length);
-      }, 250);
+        input?.setSelectionRange(selectionStart, selectionEnd);
+      }, 150);
     });
     this.element.querySelector('[data-affordable-only]')?.addEventListener('change', (e) => {
       this.affordableOnly = e.target.checked;
-      this.render();
+      this.render({ parts: ['body'] });
     });
   }
   queueDraft() {

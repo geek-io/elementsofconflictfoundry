@@ -1,0 +1,22 @@
+<p class="lead">Your bloodline moves some Bonuses up and others down, and brings Boons and Banes. Only the Genin ones apply for now.</p>
+<div class="picker">
+  <div class="choices">
+    {{#each heritageGroups}}{{#if label}}<h3>{{label}}</h3>{{/if}}{{#each options}}<button type="button" id="{{@root.rootId}}-h{{@../index}}-{{@index}}" class="choice {{#if selected}}on{{/if}}" data-action="choose" data-field="heritage" data-value="{{value}}" aria-pressed="{{#if selected}}true{{else}}false{{/if}}" data-tooltip="{{#if selected}}This is your Heritage.{{else}}Pick this Heritage and read about it.{{/if}}"><b>{{label}}</b><small>{{line}}</small></button>{{/each}}{{/each}}
+  </div>
+  <div class="detail prose">
+    {{#if summary.heritage}}
+    {{#if heritageChoices}}
+    <h3>Your Bonuses</h3>
+    <p>Choose three to raise by 1 and three others to lower by 1.</p>
+    <table class="lift">
+      <thead><tr><th>Bonus</th><th>+1</th><th>−1</th></tr></thead>
+      <tbody>{{#each heritageChoices}}<tr><td>{{label}}</td><td><input type="checkbox" data-heritage-choice="plus:{{key}}" name="cm-plus:{{key}}" aria-label="{{label}} +1" data-tooltip="Raise this Bonus by 1. Pick three." {{checked plus}}></td><td><input type="checkbox" data-heritage-choice="minus:{{key}}" name="cm-minus:{{key}}" aria-label="{{label}} −1" data-tooltip="Lower this Bonus by 1. Pick three others." {{checked minus}}></td></tr>{{/each}}</tbody>
+    </table>
+    {{else}}{{#if heritageModifiers}}<dl class="facts {{#if manyModifiers}}many{{/if}}">{{#each heritageModifiers}}<div tabindex="0" data-tooltip="Changes your {{label}} Bonus."><dt>{{label}}</dt><dd>{{value}}</dd></div>{{/each}}</dl>{{/if}}{{/if}}
+    {{#if summary.natureLocked}}<p><b>Chakra Nature:</b> this Heritage gives you {{#each summary.natureRules.affinities}}{{this}}{{#unless @last}} or {{/unless}}{{/each}}, so you do not roll for it. Its Techniques cost half XP.</p>{{/if}}
+    {{#each summary.natureRules.prohibited}}<p><b>Closed to you:</b> {{this}} Nature Techniques.</p>{{/each}}
+    {{#each heritageGifts}}<h3>{{label}}</h3>{{#each rows}}<p class="{{#if later}}later{{/if}}"><b>{{name}}</b> <small>{{tierLabel}}</small><br>{{description}}</p>{{else}}<p class="empty">None listed.</p>{{/each}}{{/each}}
+    <details data-sync="full"><summary data-tooltip="The Heritage as it was written.">Full text</summary>{{{heritageDescription}}}</details>
+    {{else}}<p class="empty">Pick a Heritage to read what it does.</p>{{/if}}
+  </div>
+</div>

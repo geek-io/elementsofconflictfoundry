@@ -1,0 +1,4 @@
+<section class="page tab {{tabs.jutsu.cssClass}}" data-group="sheet" data-tab="jutsu">
+  <header class="top"><h2>Techniques</h2><span class="count" tabindex="0" data-tooltip-html="{{tips.techniqueLimit}}" data-tooltip-class="eoc-rules-tooltip">{{techniqueCount}} of {{stats.techniqueLimit}} known</span><button type="button" data-action="libraryJutsu" data-tooltip="Look through every Technique in the compendiums.">Find a Technique</button><button type="button" data-action="createItem" data-type="technique" data-tooltip="Makes an empty Technique for you to fill in.">New Technique</button></header>
+  {{#each techniqueGroups}}<section><h3>{{label}}</h3>{{#each items}}{{> "systems/elementsofconflictfoundry/templates/sheet/item-row.hbs"}}{{/each}}</section>{{else}}<p class="empty">No Techniques yet. Press Find a Technique, or drop one here to learn it.</p>{{/each}}
+</section>

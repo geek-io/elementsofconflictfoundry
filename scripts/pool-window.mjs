@@ -1,13 +1,14 @@
 // Two coin bowls adapted from Zweihander FortuneTracker (MIT; licenses/zweihander-MIT.txt).
-import { SYSTEM_ID } from './config.mjs?v=0.3.32';
-import { poolValues, requestPoolAction, registerPoolSocket } from './pools.mjs?v=0.3.32';
-const { ApplicationV2, HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
+import { inkDialog } from './dialogs.mjs?v=0.4.0';
+import { SYSTEM_ID } from './config.mjs?v=0.4.0';
+import { poolValues, requestPoolAction, registerPoolSocket } from './pools.mjs?v=0.4.0';
+const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 export class EocPoolWindow extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     id: 'eoc-fortune-pools',
-    classes: ['eoc', 'eoc-pools'],
+    classes: ['eoc-ink', 'eoc-pools'],
     window: { title: 'Fortune & Misfortune', resizable: true },
-    position: { width: 550, height: 400 },
+    position: { width: 600, height: 440 },
     actions: { spend: EocPoolWindow.spend, manage: EocPoolWindow.manage },
   };
   static PARTS = { main: { template: `systems/${SYSTEM_ID}/templates/pools.hbs` } };
@@ -24,6 +25,11 @@ export class EocPoolWindow extends HandlebarsApplicationMixin(ApplicationV2) {
         value: state[key],
         disabled: !game.users.activeGM || !state[key] || (key === 'misfortune' && !game.user.isGM),
         coins: Array.from({ length: Math.min(40, state[key]) }, (_, index) => ({ index })),
+        line: key === 'fortune' ? 'For the players: rerolls and bigger hits.' : 'For the GM: Antagonist Traits and rerolls.',
+        tip:
+          key === 'misfortune' && !game.user.isGM
+            ? 'Only the GM can spend Misfortune.'
+            : 'Spend one coin. It moves to the other side.',
         image: `systems/${SYSTEM_ID}/assets/fortune-${key === 'fortune' ? 'life' : 'death'}.webp`,
       })),
     };
@@ -39,10 +45,10 @@ export class EocPoolWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!game.user.isGM) return;
     if (
       target.dataset.operation === 'reset' &&
-      !(await DialogV2.confirm({
-        window: { title: 'Reset session coins' },
+      !(await inkDialog('confirm', {
+        window: { title: 'New session' },
         content:
-          '<p>Create two coins per active player plus the GM, with one in Misfortune. Players can then move rolled sixes to Misfortune by spending Fortune.</p>',
+          '<p>Set the coins up again? There will be two for each player here and two for the GM, with one of them in Misfortune.</p>',
       }))
     )
       return;
@@ -59,8 +65,13 @@ export function openPools() {
   window.render(true);
 }
 export function refreshPools(setting) {
-  if (setting?.key === `${SYSTEM_ID}.fortune` || setting?.key === `${SYSTEM_ID}.misfortune`)
+  if (setting?.key === `${SYSTEM_ID}.fortune` || setting?.key === `${SYSTEM_ID}.misfortune`) {
     if (window?.rendered) window.render();
+    // Actor sheets show the number of coins beside Dodge and Parry.
+    for (const app of foundry.applications.instances.values())
+      if (app.document?.documentName === 'Actor' && app.constructor.PARTS?.spine)
+        app.render({ parts: ['skills'] });
+  }
 }
 export function addPoolButton(app, html) {
   const root = html instanceof HTMLElement ? html : app.element;

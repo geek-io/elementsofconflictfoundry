@@ -1,3 +1,4 @@
+import { inkDialog } from './dialogs.mjs?v=0.4.0';
 export function effectRows(document) {
   const effects =
     document.documentName === 'Actor' ? [...document.allApplicableEffects()] : document.effects.contents;
@@ -9,7 +10,7 @@ export function effectRows(document) {
     status: effect.disabled ? 'Disabled' : effect.isSuppressed ? 'Suppressed' : 'Active',
     changes: (effect.system?.changes ?? effect.changes ?? [])
       .map((change) => `${change.key}: ${change.value}`)
-      .join(' · '),
+      .join(', '),
   }));
 }
 async function ownEffect(sheet, uuid) {
@@ -23,7 +24,7 @@ export async function createEffect() {
   const [effect] = await this.document.createEmbeddedDocuments('ActiveEffect', [
     {
       name: 'New Effect',
-      img: 'icons/svg/aura.svg',
+      img: 'systems/elementsofconflictfoundry/assets/icons/aura.svg',
       transfer: this.document.documentName === 'Item',
       disabled: false,
     },
@@ -42,8 +43,8 @@ export async function deleteEffect(event, target) {
   const effect = await ownEffect(this, target.dataset.uuid);
   if (
     effect &&
-    (await foundry.applications.api.DialogV2.confirm({
-      window: { title: 'Remove Effect' },
+    (await inkDialog('confirm', {
+      window: { title: 'Remove effect' },
       content: `<p>Remove ${foundry.utils.escapeHTML(effect.name)}?</p>`,
     }))
   )

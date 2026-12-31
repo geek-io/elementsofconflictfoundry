@@ -1,0 +1,16 @@
+<p class="lead">You can know 3 + your Intelligence Bonus. By Rank they cost E 100, D 200, C 300, B 400, A 500 and S 600 XP, or half if they match your Nature.</p>
+<div class="filters">
+  <label class="seek">Search<input type="search" data-technique-search name="cm-technique-search" value="{{query}}" placeholder="Name, Nature, Rank or type" data-tooltip="Looks in names, types, Ranks and Natures."></label>
+  <label>Chakra Nature<select data-filter="nature" name="cm-filter-nature" data-tooltip="Show Techniques of one Chakra Nature."><option value="">All Natures</option>{{selectOptions filterOptions.nature selected=filters.nature valueAttr="value" labelAttr="label"}}</select></label>
+  <label>Rank<select data-filter="rank" name="cm-filter-rank" data-tooltip="Higher Ranks cost more XP to learn."><option value="">All Ranks</option>{{selectOptions filterOptions.rank selected=filters.rank valueAttr="value" labelAttr="label"}}</select></label>
+  <label>Type<select data-filter="type" name="cm-filter-type" data-tooltip="Show one kind of Technique, such as Ninjutsu."><option value="">All types</option>{{selectOptions filterOptions.type selected=filters.type valueAttr="value" labelAttr="label"}}</select></label>
+  <label class="tick" data-tooltip="Hides Techniques you cannot pay for or are not allowed to learn."><input type="checkbox" data-affordable-only name="cm-affordable" {{checked affordableOnly}}>What I can learn now</label>
+  {{#if filtered}}<button type="button" data-action="clearFilters" data-tooltip="Shows every Technique again. What you learned stays.">Clear</button>{{/if}}
+</div>
+<p class="note">{{techniqueCountLabel}}. Hover over a name for its rules, or click to open it.</p>
+{{#each techniqueList}}<div class="row by-nature technique {{#if bought}}bought{{/if}}" data-nature="{{nature}}">
+  <span class="rank" data-tooltip="Rank {{rank}}">{{rank}}</span>
+  <div class="what"><button type="button" class="link" data-action="view" data-uuid="{{uuid}}" data-tooltip-html="{{tooltip}}" data-tooltip-class="eoc-rules-tooltip">{{name}}</button><small>{{nature}}, {{type}}</small></div>
+  <span class="cost" {{#if discounted}}tabindex="0" data-tooltip="Half price: it matches your Chakra Nature."{{/if}}>{{#if priced}}{{#if discounted}}<s>{{base}}</s> {{/if}}<b>{{cost}}</b> XP{{else}}No XP cost set{{/if}}</span>
+  <button type="button" class="{{#if bought}}on{{else}}go{{/if}}" data-action="toggleTechnique" data-uuid="{{uuid}}" {{#if disabled}}disabled{{/if}} {{#if @root.locked}}disabled{{/if}} data-tooltip="{{#if blocker}}{{blocker}}{{else}}{{#if bought}}Give this Technique back and regain its XP.{{else}}Spend {{cost}} XP to learn this Technique.{{/if}}{{/if}}">{{#if bought}}Forget{{else}}Learn{{/if}}</button>
+</div>{{else}}<p class="empty">No Techniques match these filters.</p>{{/each}}

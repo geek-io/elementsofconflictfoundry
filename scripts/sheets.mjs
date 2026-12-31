@@ -1,23 +1,28 @@
-import { animateItemUse } from './animations.mjs?v=0.3.32';
+import { inkDialog } from './dialogs.mjs?v=0.4.0';
+import { animateItemUse } from './animations.mjs?v=0.4.0';
 import {
   itemTooltipHtml,
   skillTooltipHtml,
   attributeTooltipHtml,
   STAT_TOOLTIPS,
-} from './item-tooltips.mjs?v=0.3.32';
-import { useCombatAction } from './combat-actions.mjs?v=0.3.32';
-import { TIERS } from './config.mjs?v=0.3.32';
-import { primaryNature } from './creation-tables.mjs?v=0.3.32';
-import { openCharacterCreation } from './character-creation.mjs?v=0.3.32';
-import { learnDroppedTechnique } from './technique-learning.mjs?v=0.3.32';
+} from './item-tooltips.mjs?v=0.4.0';
+import { useCombatAction } from './combat-actions.mjs?v=0.4.0';
+import { TIERS } from './config.mjs?v=0.4.0';
+import { primaryNature, BASIC_NATURES } from './creation-tables.mjs?v=0.4.0';
+import { chakraRing, natureView, techniqueCost, markValue, partsForChange } from './sheet-view.mjs?v=0.4.0';
+import { pressWatcher } from './window-tools.mjs?v=0.4.0';
+import { readableFormula } from './item-view.mjs?v=0.4.0';
+import { EocItemSheet, toggleTraitItem } from './item-sheet.mjs?v=0.4.0';
+export { EocItemSheet };
+import { openCharacterCreation } from './character-creation.mjs?v=0.4.0';
+import { learnDroppedTechnique } from './technique-learning.mjs?v=0.4.0';
 import {
-  CONDITIONAL_ITEM_TYPES,
   conditionalTargets,
   editConditionalBonus,
   conditionalDamageFormula,
-} from './conditional-bonuses.mjs?v=0.3.32';
-import { isCloneTechnique, chooseCloneLocation, requestClone } from './clones.mjs?v=0.3.32';
-import { placeTechniqueArea, techniqueArea } from './area.mjs?v=0.3.32';
+} from './conditional-bonuses.mjs?v=0.4.0';
+import { isCloneTechnique, chooseCloneLocation, requestClone } from './clones.mjs?v=0.4.0';
+import { placeTechniqueArea, techniqueArea } from './area.mjs?v=0.4.0';
 import {
   ATTRIBUTES,
   SYSTEM_ID,
@@ -28,7 +33,7 @@ import {
   PHYSICAL_TYPES,
   JUTSU_TYPES,
   ITEM_ICONS,
-} from './config.mjs?v=0.3.32';
+} from './config.mjs?v=0.4.0';
 
 import {
   bonuses,
@@ -37,53 +42,60 @@ import {
   skillChance,
   testResult,
   professionProgress,
-} from './rules.mjs?v=0.3.32';
+} from './rules.mjs?v=0.4.0';
 
-import { bindSkillHighlights } from './sheet-ui.mjs?v=0.3.32';
+import { bindSkillHighlights } from './sheet-ui.mjs?v=0.4.0';
 
-import { EocLibrary } from './library.mjs?v=0.3.32';
+import { EocLibrary } from './library.mjs?v=0.4.0';
 
-import { effectRows, createEffect, editEffect, toggleEffect, deleteEffect } from './effects.mjs?v=0.3.32';
-
-import { triggerTrait } from './traits.mjs?v=0.3.32';
-
-import { changeHeritageList, updateHeritageList } from './heritage.mjs?v=0.3.32';
+import { effectRows, createEffect, editEffect, toggleEffect, deleteEffect } from './effects.mjs?v=0.4.0';
 
 import {
   spendTechnique,
   releaseTechnique,
-  TECHNIQUE_TYPES,
-  TECHNIQUE_RANKS,
-  TECHNIQUE_DURATIONS,
-  TECHNIQUE_ACTIONS,
-  TECHNIQUE_RANGES,
-  TECHNIQUE_TEMPLATES,
-} from './techniques.mjs?v=0.3.32';
+} from './techniques.mjs?v=0.4.0';
 
-import { qualityTags } from './qualities.mjs?v=0.3.32';
+import { qualityTags } from './qualities.mjs?v=0.4.0';
 
-import { postRollCard, testCardContext, totalCardContext } from './chat.mjs?v=0.3.32';
+import { postRollCard, testCardContext, totalCardContext } from './chat.mjs?v=0.4.0';
 
-import { openPools } from './pool-window.mjs?v=0.3.32';
+import { openPools } from './pool-window.mjs?v=0.4.0';
 
-import { abilityTooltipHtml, techniqueRules } from './tooltips.mjs?v=0.3.32';
-import { promptTest } from './roll-dialog.mjs?v=0.3.32';
-import { creationTypes, weaponAttack, damageFormulaFor, usesCombatAP } from './action-flow.mjs?v=0.3.32';
-import { cycleNpcAttribute, assignNpcAttribute, abilityTypes } from './npc.mjs?v=0.3.32';
-import { TECHNIQUE_OUTCOMES, techniqueOutcome } from './techniques.mjs?v=0.3.32';
-import { changeEquipment, grantProfessionEquipment } from './profession-equipment.mjs?v=0.3.32';
-import { actorTestChance } from './npc-tests.mjs?v=0.3.32';
-import { rollActorInitiative } from './initiative.mjs?v=0.3.32';
+import { abilityTooltipHtml, techniqueRules } from './tooltips.mjs?v=0.4.0';
+import { promptTest } from './roll-dialog.mjs?v=0.4.0';
+import { creationTypes, weaponAttack, damageFormulaFor } from './action-flow.mjs?v=0.4.0';
+import { cycleNpcAttribute, assignNpcAttribute, abilityTypes } from './npc.mjs?v=0.4.0';
+import { techniqueOutcome } from './techniques.mjs?v=0.4.0';
+import { grantProfessionEquipment } from './profession-equipment.mjs?v=0.4.0';
+import { actorTestChance } from './npc-tests.mjs?v=0.4.0';
+import { rollActorInitiative } from './initiative.mjs?v=0.4.0';
 
-const { HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
+const { HandlebarsApplicationMixin } = foundry.applications.api;
 
 const escape = (value) => foundry.utils.escapeHTML(String(value));
+const SHEET = `systems/${SYSTEM_ID}/templates/sheet`;
+const ICONS = `systems/${SYSTEM_ID}/assets/icons`;
+/** The attributes in each of the three columns of Skills. */
+const COLUMNS = [
+  ['combat', 'brawn', 'agility'],
+  ['perception', 'intelligence'],
+  ['willpower', 'fellowship'],
+];
+const SECONDARY = {
+  initiative: 'Initiative',
+  movement: 'Movement',
+  damage: 'Damage Threshold',
+  peril: 'Peril Threshold',
+  encumbrance: 'Encumbrance limit',
+  techniqueLimit: 'Technique limit',
+};
+const FAVORITE_TYPES = [...PHYSICAL_TYPES, ...JUTSU_TYPES, 'talent', 'trait'];
 
 export class EocActorSheet extends HandlebarsApplicationMixin(foundry.applications.sheets.ActorSheetV2) {
   static DEFAULT_OPTIONS = {
-    classes: ['eoc', 'eoc-actor'],
+    classes: ['eoc-ink', 'eoc-actor'],
     tag: 'form',
-    position: { width: 980, height: 820 },
+    position: { width: 980, height: 830 },
     window: { resizable: true },
 
     form: { submitOnChange: true, closeOnSubmit: false },
@@ -108,6 +120,9 @@ export class EocActorSheet extends HandlebarsApplicationMixin(foundry.applicatio
       useTechnique: EocActorSheet.useTechnique,
       endTechnique: EocActorSheet.endTechnique,
       newRound: EocActorSheet.newRound,
+      setActions: EocActorSheet.setActions,
+      setRank: EocActorSheet.setRank,
+      toggleFavorite: EocActorSheet.toggleFavorite,
       rollInitiative: EocActorSheet.rollInitiative,
       applyIdentity: EocActorSheet.applyIdentity,
       toggleTrait: EocActorSheet.toggleTrait,
@@ -121,29 +136,67 @@ export class EocActorSheet extends HandlebarsApplicationMixin(foundry.applicatio
   static TABS = {
     sheet: {
       tabs: [
-        { id: 'skills', label: 'EOC.Tabs.skills', icon: '' },
-        { id: 'jutsu', label: 'EOC.Tabs.jutsu', icon: 'ra ra-scroll-unfurled' },
-        { id: 'inventory', label: 'EOC.Tabs.inventory', icon: 'ra ra-wooden-sign' },
-        { id: 'identity', label: 'EOC.Tabs.identity', icon: 'ra ra-player' },
-        { id: 'effects', label: 'EOC.Tabs.effects', icon: 'ra ra-aura' },
-        { id: 'notes', label: 'EOC.Tabs.notes', icon: 'ra ra-book' },
+        { id: 'skills', label: 'EOC.Tabs.skills' },
+        { id: 'jutsu', label: 'EOC.Tabs.jutsu' },
+        { id: 'inventory', label: 'EOC.Tabs.inventory' },
+        { id: 'identity', label: 'EOC.Tabs.identity' },
+        { id: 'effects', label: 'EOC.Tabs.effects' },
+        { id: 'notes', label: 'EOC.Tabs.notes' },
       ],
       initial: 'skills',
     },
   };
 
-  static PARTS = {
-    main: {
-      template: `systems/${SYSTEM_ID}/templates/actor.hbs`,
-      scrollable: [
-        '.eoc-tab-content',
-        '.eoc-tests-column',
-        '.eoc-combat-column',
-        '.eoc-attributes',
-        '.tab.active',
-      ],
-    },
+  static TAB_PICTURES = {
+    skills: 'crossed-swords',
+    jutsu: 'scroll-unfurled',
+    inventory: 'knapsack',
+    identity: 'ninja-mask',
+    effects: 'aura',
+    notes: 'quill-ink',
   };
+
+  static PARTS = {
+    spine: { template: `${SHEET}/spine.hbs`, scrollable: [''] },
+    rail: { template: `${SHEET}/rail.hbs` },
+    ...Object.fromEntries(
+      ['skills', 'jutsu', 'inventory', 'identity', 'effects', 'notes'].map((id) => [
+        id,
+        {
+          template: `${SHEET}/${id}.hbs`,
+          templates: [`${SHEET}/star.hbs`, `${SHEET}/item-row.hbs`],
+          scrollable: [''],
+        },
+      ]),
+    ),
+  };
+
+  /** Draw only what a change can alter: ticking a box on the left must not rebuild every list. */
+  _configureRenderOptions(options) {
+    if (!options.isFirstRender && !options.parts && options.renderContext === 'updateActor') {
+      const parts = partsForChange(options.renderData);
+      if (parts) options.parts = parts;
+    }
+    super._configureRenderOptions(options);
+  }
+
+  /** Never replace a button while it is being pressed, or its click would be lost. */
+  async _preRender(context, options) {
+    await super._preRender(context, options);
+    await this.pressOver?.();
+  }
+
+  async _onFirstRender(context, options) {
+    await super._onFirstRender(context, options);
+    this.pressOver = pressWatcher(this.element);
+  }
+
+  /** People who may only look can still turn pages and open what is listed. */
+  _toggleDisabled(disabled) {
+    super._toggleDisabled(disabled);
+    for (const button of this.element.querySelectorAll('[data-action="tab"], [data-action="editItem"]'))
+      button.disabled = false;
+  }
 
   async _prepareContext(options) {
     const b = bonuses(this.actor.system);
@@ -187,8 +240,201 @@ export class EocActorSheet extends HandlebarsApplicationMixin(foundry.applicatio
       hasDamage: Boolean(item.system.damageFormula),
     });
 
+    const base = await super._prepareContext(options),
+      system = this.actor.system,
+      isNpc = this.actor.type === 'npc',
+      sheetTabs = base.tabs ?? {};
+    /** One Item as a row on any page: what it is, what it costs and which buttons it gets. */
+    const row = (item) => {
+      const s = item.system,
+        technique = JUTSU_TYPES.includes(item.type),
+        weapon = item.type === 'weapon',
+        physical = PHYSICAL_TYPES.includes(item.type),
+        profession = item.type === 'profession',
+        progress = profession ? professionProgress(s.advances) : null,
+        draft = technique && s.configured === false,
+        reserved = system.chakraReservations?.[item.id] ?? 0,
+        rolled = weapon || (technique && !['Passive', 'Internalized'].includes(s.duration)),
+        skill = s.skill || (technique ? 'ninjutsu' : 'bukijutsu');
+      const qualityNames = qualityTags(s.qualities)
+        .map((tag) => tag.label)
+        .join(', ');
+      return {
+        id: item.id,
+        name: item.name,
+        type: item.type,
+        typeLabel: game.i18n.localize(`TYPES.Item.${item.type}`),
+        tooltip: itemTooltipHtml(item),
+        canFavorite: FAVORITE_TYPES.includes(item.type),
+        favorite: Boolean(item.flags?.[SYSTEM_ID]?.favorite),
+        skill,
+        chance: rolled ? actorTestChance(this.actor, skill, 0, 0, { item }).chance : '',
+        technique,
+        weapon,
+        physical,
+        draft,
+        reserved,
+        blocked: draft || Boolean(reserved),
+        nature: technique ? s.nature || 'Neutral' : '',
+        rank: s.jutsuRank ?? '',
+        cost: technique ? techniqueCost(s) : '',
+        equipped: physical && Boolean(s.equipped),
+        qualities: technique ? [] : qualityTags(s.qualities),
+        hasArea: Boolean(techniqueArea(item)),
+        hasDamage: Boolean(damageFormulaFor(item)),
+        formula: readableFormula(damageFormulaFor(item)),
+        brief: weapon ? qualityNames || s.range || 'Weapon' : game.i18n.localize(`TYPES.Item.${item.type}`),
+        trait: item.type === 'trait',
+        active: Boolean(s.active),
+        heritage: item.type === 'heritage',
+        selectedHeritage: heritage?.id === item.id,
+        identity: ['profession', 'ancestry'].includes(item.type),
+        detail: technique
+          ? [s.nature || 'Neutral', `Rank ${s.jutsuRank || '?'}`, s.rangeText || s.range, draft && 'draft']
+              .filter(Boolean)
+              .join(', ')
+          : physical
+            ? [
+                weapon && (s.damageFormula ? readableFormula(s.damageFormula) : ''),
+                weapon && s.range,
+                `${s.quantity ?? 1} carried`,
+                `Encumbrance ${s.encumbrance ?? 0}`,
+              ]
+                .filter(Boolean)
+                .join(', ')
+            : profession
+              ? `${progress.completed} of 20 advances${progress.complete ? ', complete' : ''}`
+              : item.type === 'trait' && s.audience === 'antagonist'
+                ? [s.actionType, `${s.actionCost ?? 0} AP`, s.spendMisfortune && `${s.misfortuneCost} Misfortune`]
+                    .filter(Boolean)
+                    .join(', ')
+                : '',
+      };
+    };
+    const rowsBy = (types) =>
+      types
+        .map((type) => ({
+          label: game.i18n.localize(`TYPES.Item.${type}`),
+          items: this.actor.items.filter((item) => item.type === type).map(row),
+        }))
+        .filter((group) => group.items.length);
+    const techniques = this.actor.items.filter((item) => JUTSU_TYPES.includes(item.type)),
+      techniqueTypes = [...new Set(techniques.map((item) => item.system.jutsuType || 'Technique'))].sort();
+    const weaponItems = this.actor.items.filter((item) => item.type === 'weapon');
+    const attributeRows = Object.entries(ATTRIBUTES).map(([key, label]) => {
+      const value = this.actor._source.system.attributes?.[key] ?? system.attributes[key],
+        effective = attributeValue(system, key);
+      return {
+        key,
+        label,
+        value,
+        effective,
+        differs: value !== effective,
+        bonus: b[key],
+        tooltip: attributeTooltipHtml(key, { value: effective, bonus: b[key] }),
+        ability: this.actor.items.get(system.npcAbilities?.[key])?.name,
+        skills: SKILLS.filter((s) => s.attribute === key).map((s) => {
+          const chance = skillChance(system, s.key),
+            rank = this.actor._source.system.skills?.[s.key] ?? system.skills[s.key];
+          return {
+            ...s,
+            rank,
+            chance: chance.chance,
+            tooltip: skillTooltipHtml(s, chance),
+            pips: [1, 2, 3].map((n) => ({
+              value: n,
+              on: n <= rank,
+              tooltip:
+                n === rank
+                  ? `Take this Rank away again.`
+                  : `Set ${s.label} to ${n} Rank${n === 1 ? '' : 's'}. Each Rank adds 10%.`,
+            })),
+          };
+        }),
+      };
+    });
+    const stepped = (states, current, threshold, word) =>
+      states.map((label, value) => ({
+        label,
+        value,
+        selected: value === current,
+        past: value < current,
+        tooltip:
+          value === 0
+            ? `Back to ${label}.`
+            : value === current
+              ? `Where this character is now.`
+              : `Set ${word} to ${label}.`,
+      }));
+    const tier = TIERS.find((t) => t.value === system.tier)?.label ?? '',
+      size = [system.npcSize, system.npcThreatRating && `Threat ${system.npcThreatRating}`],
+      fate = isNpc ? 'misfortune' : 'fortune';
+
     return {
-      ...(await super._prepareContext(options)),
+      ...base,
+      rail: Object.entries(EocActorSheet.TAB_PICTURES).map(([id, picture]) => ({
+        ...sheetTabs[id],
+        id,
+        picture: `${ICONS}/${picture}.svg`,
+      })),
+      ring: chakraRing(system.chakra?.value, system.chakra?.max),
+      nature: natureView(system.chakraNature),
+      showNature: !isNpc || natureView(system.chakraNature).known,
+      natureChoices: BASIC_NATURES,
+      nameSize: (this.actor.name?.length ?? 0) > 22 ? 'long' : (this.actor.name?.length ?? 0) > 14 ? 'mid' : '',
+      who: (isNpc ? [system.profession, ...size] : [system.profession, tier]).filter(Boolean).join(', '),
+      from: system.village,
+      actionMarks: [1, 2, 3].map((value) => ({ value, on: value <= system.actions })),
+      tracks: [
+        {
+          key: 'damage',
+          field: 'damageState',
+          label: 'Damage',
+          tip: STAT_TOOLTIPS.damageTrack,
+          thresholdTip: STAT_TOOLTIPS.damageThreshold,
+          thresholds: [0, 6, 12, 18].map((n) => stats.damage + n),
+          states: stepped(DAMAGE_STATES, system.damageState, stats.damage, 'Damage'),
+        },
+        {
+          key: 'peril',
+          field: 'perilState',
+          label: 'Peril',
+          tip: STAT_TOOLTIPS.perilTrack,
+          thresholdTip: STAT_TOOLTIPS.perilThreshold,
+          thresholds: [0, 6, 12, 18].map((n) => stats.peril + n),
+          states: stepped(PERIL_STATES, system.perilState, stats.peril, 'Peril'),
+        },
+      ],
+      pool: {
+        label: isNpc ? 'Misfortune' : 'Fortune',
+        value: game.settings.get(SYSTEM_ID, fate),
+        tooltip: isNpc
+          ? "The GM's shared coins, spent on Antagonist Traits and rerolls. Click to open the coin bowls."
+          : 'Coins the whole table shares. Spend one to reroll. Click to open the coin bowls.',
+      },
+      columns: COLUMNS.map((keys) => keys.map((key) => attributeRows.find((a) => a.key === key))),
+      readyWeapons: weaponItems.filter((item) => isNpc || item.system.equipped).map(row),
+      favorites: this.actor.items
+        .filter((item) => item.flags?.[SYSTEM_ID]?.favorite && FAVORITE_TYPES.includes(item.type))
+        .map(row),
+      npcTraitRows: isNpc ? this.actor.items.filter((item) => item.type === 'trait').map(row) : [],
+      techniqueCount: techniques.length,
+      techniqueGroups: techniqueTypes.map((type) => ({
+        label: type,
+        items: techniques.filter((item) => (item.system.jutsuType || 'Technique') === type).map(row),
+      })),
+      gearGroups: rowsBy(PHYSICAL_TYPES),
+      overloaded: stats.carried > stats.encumbrance,
+      recordGroups: rowsBy(
+        ITEM_TYPES.filter(
+          (type) => !PHYSICAL_TYPES.includes(type) && !JUTSU_TYPES.includes(type) && type !== 'skill',
+        ),
+      ),
+      secondaryAdjustments: Object.entries(SECONDARY).map(([key, label]) => ({
+        key,
+        label,
+        value: this.actor._source.system.secondaryAdjustments?.[key] ?? 0,
+      })),
       conditionalBonuses: this.actor.system.conditionalBonuses ?? [],
       conditionalTargets: conditionalTargets(),
       rootId: this.id,
@@ -233,7 +479,7 @@ export class EocActorSheet extends HandlebarsApplicationMixin(foundry.applicatio
         key: this.actor.system.parrySkill,
         ...actorTestChance(this.actor, this.actor.system.parrySkill, 0, 0, { label: 'Parry' }),
       },
-      effects: effectRows(this.actor),
+      effects: effectRows(this.actor).map((effect) => ({ ...effect, on: effect.status === 'Active' })),
       misfortune: game.settings.get(SYSTEM_ID, 'misfortune'),
 
       attributes: Object.entries(ATTRIBUTES).map(([key, label]) => ({
@@ -292,14 +538,16 @@ export class EocActorSheet extends HandlebarsApplicationMixin(foundry.applicatio
     // The sheet loses colour as the Peril track worsens (styles/system.css).
     const drained = game.settings.get(SYSTEM_ID, 'perilFade');
     this.element.dataset.perilState = drained ? String(this.actor.system.perilState ?? 0) : '0';
-    // Parchment or the original dark sheet, per user (styles/theme-scroll.css).
-    this.element.dataset.eocTheme =
-      game.settings.get(SYSTEM_ID, 'sheetTheme') === 'night' ? 'night' : 'scroll';
     // The sheet's colours lean toward the character's Chakra Nature.
-    this.element.dataset.sheetNature = primaryNature(this.actor.system.nature);
+    this.element.dataset.sheetNature = primaryNature(this.actor.system.chakraNature);
     this.element.classList.toggle('eoc-bleeding', bloodied && Boolean(this.actor.system.bleeding));
-    bindSkillHighlights(this.element);
-    for (const el of this.element.querySelectorAll('[data-conditional-field]'))
+  }
+
+  _attachPartListeners(partId, root, options) {
+    super._attachPartListeners(partId, root, options);
+    if (partId !== 'skills') return;
+    bindSkillHighlights(root);
+    for (const el of root.querySelectorAll('[data-conditional-field]'))
       el.addEventListener('change', async () => {
         try {
           await editConditionalBonus(this.actor, {
@@ -313,12 +561,10 @@ export class EocActorSheet extends HandlebarsApplicationMixin(foundry.applicatio
       });
 
     if (this.actor.type === 'npc' && this.actor.isOwner)
-      for (const el of this.element.querySelectorAll('.eoc-attribute[data-attribute]'))
+      for (const el of root.querySelectorAll('.eoc-attribute[data-attribute] h3'))
         el.addEventListener('contextmenu', async (event) => {
           event.preventDefault();
-
-          const key = el.dataset.attribute;
-
+          const key = el.closest('[data-attribute]').dataset.attribute;
           await cycleNpcAttribute(this.actor, key, event.shiftKey);
         });
   }
@@ -352,9 +598,9 @@ export class EocActorSheet extends HandlebarsApplicationMixin(foundry.applicatio
 
     const selected = this.actor.system.npcAbilities?.[key];
 
-    const result = await DialogV2.prompt({
-      window: { title: `${ATTRIBUTES[key]}  -  NPC Ability` },
-      content: `<p>Assign an owned ability and set the attribute. Shift-right-click cycles presets backwards.</p><label>Attribute<input name="value" type="number" min="0" max="100" value="${current}"></label><label>Preset<select name="preset"><option value="">Keep entered value</option>${presets.map((value) => `<option value="${value}">${value}%</option>`).join('')}</select></label><label>Ability<select name="ability"><option value="">None</option>${items.map((item) => `<option value="${escape(item.id)}" ${item.id === selected ? 'selected' : ''}>${escape(item.name)}</option>`).join('')}</select></label>`,
+    const result = await inkDialog('prompt', {
+      window: { title: `${ATTRIBUTES[key]} of this NPC` },
+      content: `<p>Link an ability this NPC has and set the attribute.</p><label>Attribute<input name="value" type="number" min="0" max="100" value="${current}"></label><label>Preset<select name="preset"><option value="">Keep entered value</option>${presets.map((value) => `<option value="${value}">${value}%</option>`).join('')}</select></label><label>Ability<select name="ability"><option value="">None</option>${items.map((item) => `<option value="${escape(item.id)}" ${item.id === selected ? 'selected' : ''}>${escape(item.name)}</option>`).join('')}</select></label>`,
       ok: {
         label: 'Assign',
         callback: (event, button) => ({
@@ -451,7 +697,7 @@ export class EocActorSheet extends HandlebarsApplicationMixin(foundry.applicatio
     const allowed = creationTypes(target?.dataset.section ?? target?.closest?.('[data-tab]')?.dataset.tab);
     const type =
       target?.dataset.type ??
-      (await DialogV2.prompt({
+      (await inkDialog('prompt', {
         window: { title: 'Add an item' },
         content: `<label>Item type<select name="type">${allowed.map((t) => `<option value="${t}">${escape(game.i18n.localize(`TYPES.Item.${t}`))}</option>`).join('')}</select></label>`,
         ok: { label: 'Create', callback: (event, button) => button.form.elements.type.value },
@@ -476,7 +722,7 @@ export class EocActorSheet extends HandlebarsApplicationMixin(foundry.applicatio
 
     if (
       item &&
-      (await DialogV2.confirm({
+      (await inkDialog('confirm', {
         window: { title: 'Remove item' },
         content: `<p>Remove ${escape(item.name)} from this character?</p>`,
       }))
@@ -500,6 +746,27 @@ export class EocActorSheet extends HandlebarsApplicationMixin(foundry.applicatio
 
   static async newRound() {
     if (this.actor.isOwner) await this.actor.update({ 'system.actions': 3 });
+  }
+
+  static async setActions(event, target) {
+    if (this.actor.isOwner)
+      await this.actor.update({
+        'system.actions': markValue(this.actor.system.actions, Number(target.dataset.value)),
+      });
+  }
+
+  static async setRank(event, target) {
+    const { skill, value } = target.dataset;
+    if (!this.actor.isOwner || !SKILLS.some((s) => s.key === skill)) return;
+    const current = this.actor._source.system.skills?.[skill] ?? 0;
+    await this.actor.update({ [`system.skills.${skill}`]: markValue(current, Number(value)) });
+  }
+
+  /** Favorites are marked on the Item itself, so they go when it goes. */
+  static async toggleFavorite(event, target) {
+    const item = this.actor.items.get(target.dataset.id);
+    if (!this.actor.isOwner || !FAVORITE_TYPES.includes(item?.type)) return;
+    await item.update({ [`flags.${SYSTEM_ID}.favorite`]: !item.flags?.[SYSTEM_ID]?.favorite });
   }
 
   static async rollInitiative() {
@@ -751,288 +1018,6 @@ export class EocActorSheet extends HandlebarsApplicationMixin(foundry.applicatio
 
 export class EocNpcSheet extends EocActorSheet {
   static DEFAULT_OPTIONS = {
-    classes: ['eoc', 'eoc-actor', 'eoc-npc'],
-    position: { width: 900, height: 820 },
+    classes: ['eoc-npc'],
   };
-}
-
-export class EocItemSheet extends HandlebarsApplicationMixin(foundry.applications.sheets.ItemSheetV2) {
-  static DEFAULT_OPTIONS = {
-    classes: ['eoc', 'eoc-item'],
-    tag: 'form',
-    position: { width: 720, height: 720 },
-    window: { resizable: true },
-    form: { submitOnChange: true, closeOnSubmit: false },
-    actions: {
-      addConditional: EocItemSheet.addConditional,
-      removeConditional: EocItemSheet.removeConditional,
-      createEffect,
-      editEffect,
-      toggleEffect,
-      deleteEffect,
-      toggleTrait: EocItemSheet.toggleTrait,
-      addHeritageRow: EocItemSheet.addHeritageRow,
-      removeHeritageRow: EocItemSheet.removeHeritageRow,
-      addEquipment: EocItemSheet.addEquipment,
-      removeEquipment: EocItemSheet.removeEquipment,
-    },
-  };
-
-  static PARTS = {
-    main: { template: `systems/${SYSTEM_ID}/templates/item.hbs`, scrollable: ['', '.eoc-source-data'] },
-  };
-
-  async _prepareContext(options) {
-    return {
-      ...(await super._prepareContext(options)),
-      hasConditionalBonuses: CONDITIONAL_ITEM_TYPES.includes(this.item.type),
-      conditionalTargets: conditionalTargets(),
-      rootId: this.id,
-      item: this.item,
-      system: this.item.system,
-      qualityTags: qualityTags(this.item.system.qualities),
-      weapon: this.item.type === 'weapon',
-      armor: this.item.type === 'armor',
-      physical: PHYSICAL_TYPES.includes(this.item.type),
-      trait: this.item.type === 'trait',
-      antagonist: this.item.system.audience === 'antagonist',
-      profession: this.item.type === 'profession',
-      heritage: this.item.type === 'heritage',
-      skillRecord: this.item.type === 'skill',
-      jutsu: this.item.type === 'jutsu',
-
-      heritageModifierOptions: Object.fromEntries(
-        Object.entries(ATTRIBUTES).map(([key, label]) => [key, `${label} Bonus`]),
-      ),
-      heritageTierOptions: { 1: 'Genin', 2: 'Chunin', 3: 'Jonin' },
-
-      heritageModifiers: Array.from(this.item.system.modifiers ?? [], (row, index) => ({ ...row, index })),
-      heritageBenefits: [
-        { list: 'boons', label: 'Boons', singular: 'Boon' },
-        { list: 'banes', label: 'Banes', singular: 'Bane' },
-      ].map((group) => ({
-        ...group,
-        rows: Array.from(this.item.system[group.list] ?? [], (row, index) => ({
-          ...row,
-          index,
-          unlocked: !this.item.parent || (this.item.parent.system.tier ?? 1) >= row.tier,
-        })),
-      })),
-
-      progress: professionProgress(this.item.system.advances),
-      effects: effectRows(this.item),
-      misfortune: game.settings.get(SYSTEM_ID, 'misfortune'),
-
-      traitAudiences: { player: 'Player Trait', antagonist: 'Antagonist Trait' },
-      jutsuRanks: Object.fromEntries(TECHNIQUE_RANKS.map((rank) => [rank, rank])),
-      techniqueTypes: Object.fromEntries(TECHNIQUE_TYPES.map((type) => [type, type])),
-      techniqueDurations: Object.fromEntries(TECHNIQUE_DURATIONS.map((type) => [type, type])),
-      techniqueActions: Object.fromEntries(TECHNIQUE_ACTIONS.map((type) => [type, type])),
-      chakraCostModes: { current: 'Spend current Chakra', pool: 'Reserve maximum Chakra (Internalized)' },
-      techniqueRanges: TECHNIQUE_RANGES,
-      cloneModes: { auto: 'Automatic by name', on: 'Create clone', off: 'Disabled' },
-      techniqueTemplates: TECHNIQUE_TEMPLATES,
-      weaponStyles: { '': 'Automatic', Melee: 'Melee', Ranged: 'Ranged' },
-      attributes: Object.values(ATTRIBUTES),
-      advanceGroups: [
-        { key: 'talents', label: '3 Talents', placeholder: 'Talent name — or drop a Talent here' },
-        { key: 'skills', label: '10 Skill Advances', placeholder: 'Skill name' },
-        { key: 'bonuses', label: '7 Bonus Advances', placeholder: 'Attribute bonus' },
-      ].map((group) => ({
-        ...group,
-        slots: Object.entries(this.item.system.advances?.[group.key] ?? {}).map(([index, slot]) => ({
-          index,
-          ...slot,
-        })),
-      })),
-
-      technique: JUTSU_TYPES.includes(this.item.type),
-      skills: SKILLS,
-      enriched: await foundry.applications.ux.TextEditor.implementation.enrichHTML(
-        this.item.system.description,
-        { async: true, secrets: this.item.isOwner, relativeTo: this.item },
-      ),
-      traitActionTypes: { Combat: 'Combat', 'Non-Combat': 'Non-Combat', Special: 'Special' },
-      techniqueOutcomes: Object.entries(TECHNIQUE_OUTCOMES).map(([key, label]) => ({
-        key,
-        label,
-        value: this.item.system[key] ?? '',
-      })),
-      equipmentTypes: Object.fromEntries(
-        PHYSICAL_TYPES.map((type) => [type, game.i18n.localize(`TYPES.Item.${type}`)]),
-      ),
-      professionEquipment: (this.item.system.equipment ?? []).map((row, index) => ({ ...row, index })),
-
-      upstream: JSON.stringify(this.item.system.upstream, null, 2),
-    };
-  }
-
-  static async addConditional() {
-    try {
-      await editConditionalBonus(this.item, { add: true });
-    } catch (e) {
-      ui.notifications.warn(e.message);
-    }
-  }
-  static async removeConditional(event, target) {
-    try {
-      await editConditionalBonus(this.item, { id: target.dataset.id, remove: true });
-    } catch (e) {
-      ui.notifications.warn(e.message);
-    }
-  }
-  static async toggleTrait() {
-    await toggleTraitItem(this.item);
-  }
-  static async addEquipment() {
-    await changeEquipment(this.item, {
-      add: { name: 'New equipment', type: 'gear', system: { quantity: 1, encumbrance: 0 } },
-    });
-  }
-  static async removeEquipment(event, target) {
-    await changeEquipment(this.item, { remove: Number(target.dataset.index) });
-  }
-
-  static async addHeritageRow(event, target) {
-    await changeHeritageList(this.item, target.dataset.list);
-  }
-
-  static async removeHeritageRow(event, target) {
-    await changeHeritageList(this.item, target.dataset.list, Number(target.dataset.index));
-  }
-
-  async _onRender(context, options) {
-    await super._onRender(context, options);
-
-    if (this.item.isOwner)
-      for (const el of this.element.querySelectorAll('[data-conditional-field]'))
-        el.addEventListener('change', async (event) => {
-          event.stopPropagation();
-          try {
-            await editConditionalBonus(this.item, {
-              id: el.closest('[data-conditional-id]').dataset.conditionalId,
-              field: el.dataset.conditionalField,
-              value: el.type === 'checkbox' ? el.checked : el.value,
-            });
-          } catch (error) {
-            ui.notifications.warn(error.message);
-          }
-        });
-
-    if (this.item.type === 'heritage' && this.item.isOwner) {
-      for (const control of this.element.querySelectorAll('[data-heritage-field]'))
-        control.addEventListener('change', async (event) => {
-          event.stopPropagation();
-
-          if (!control.checkValidity()) {
-            control.reportValidity();
-            return;
-          }
-
-          const field = control.dataset.heritageField;
-
-          const value = ['value', 'tier'].includes(field) ? Number(control.value) : control.value;
-
-          await updateHeritageList(
-            this.item,
-            control.dataset.list,
-            Number(control.dataset.index),
-            field,
-            value,
-          );
-        });
-    }
-
-    if (this.item.type !== 'profession' || !this.item.isOwner) return;
-    for (const control of this.element.querySelectorAll('[data-equipment-field]'))
-      control.addEventListener('change', async (event) => {
-        event.stopPropagation();
-        if (!control.checkValidity()) {
-          control.reportValidity();
-          return;
-        }
-        const field = control.dataset.equipmentField,
-          value = ['quantity', 'encumbrance', 'armorBonus'].includes(field)
-            ? Number(control.value)
-            : control.value;
-        try {
-          await changeEquipment(this.item, { index: Number(control.dataset.index), field, value });
-        } catch (error) {
-          ui.notifications.warn(error.message);
-        }
-      });
-    const equipment = this.element.querySelector('[data-profession-equipment]');
-    if (equipment) {
-      equipment.addEventListener('dragover', (event) => event.preventDefault());
-      equipment.addEventListener('drop', async (event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        try {
-          const data = foundry.applications.ux.TextEditor.implementation.getDragEventData(event);
-          const item = await Item.implementation.fromDropData(data);
-          await changeEquipment(this.item, { add: item });
-        } catch (error) {
-          ui.notifications.warn(error.message);
-        }
-      });
-    }
-
-    for (const slot of this.element.querySelectorAll('[data-advance-group]')) {
-      slot.addEventListener('dragover', (event) => event.preventDefault());
-
-      slot.addEventListener('drop', async (event) => {
-        event.preventDefault();
-        event.stopPropagation();
-
-        try {
-          const data = foundry.applications.ux.TextEditor.implementation.getDragEventData(event);
-
-          const item = await Item.implementation.fromDropData(data);
-
-          if (slot.dataset.advanceGroup === 'talents' && item?.type === 'talent')
-            await this.item.update({
-              [`system.advances.talents.${slot.dataset.index}.name`]: item.name,
-              [`system.advances.talents.${slot.dataset.index}.uuid`]: item.uuid,
-            });
-        } catch (error) {
-          console.error(error);
-          ui.notifications.warn('Drop a Talent into a Talent advance slot.');
-        }
-      });
-    }
-  }
-}
-
-async function toggleTraitItem(item) {
-  if (!item?.isOwner || item.type !== 'trait') return;
-
-  if (item.system.audience === 'antagonist' && !game.user.isGM) return;
-
-  if (item.system.active) {
-    await item.update({ 'system.active': false });
-    return;
-  }
-
-  const cost =
-    item.system.audience === 'antagonist' && item.system.spendMisfortune ? item.system.misfortuneCost : 0;
-  const ap =
-    item.system.audience === 'antagonist' &&
-    item.parent?.documentName === 'Actor' &&
-    usesCombatAP(item.parent)
-      ? (item.system.actionCost ?? 0)
-      : 0;
-
-  if (
-    !(await DialogV2.confirm({
-      window: { title: item.name },
-      content: `<p>Activate ${escape(item.name)}${cost || ap ? ` for ${[ap ? `${ap} AP` : '', cost ? `${cost} Misfortune Point(s)` : ''].filter(Boolean).join(' and ')}` : ''}?</p>`,
-    }))
-  )
-    return;
-
-  try {
-    await triggerTrait(item);
-  } catch (error) {
-    ui.notifications.warn(error.message);
-  }
 }

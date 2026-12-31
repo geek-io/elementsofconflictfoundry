@@ -1,6 +1,6 @@
-import { SYSTEM_ID, ATTRIBUTES, SKILLS } from './config.mjs?v=0.3.32';
-import { actorAction } from './action-flow.mjs?v=0.3.32';
-import { selectedHeritage } from './rules.mjs?v=0.3.32';
+import { SYSTEM_ID, ATTRIBUTES, SKILLS } from './config.mjs?v=0.4.0';
+import { actorAction } from './action-flow.mjs?v=0.4.0';
+import { selectedHeritage } from './rules.mjs?v=0.4.0';
 import {
   PROFESSION_ATTRIBUTES,
   techniqueLearningCost,
@@ -9,7 +9,7 @@ import {
   heritageNatureRules,
   techniqueProhibited,
   BASIC_NATURES,
-} from './creation-tables.mjs?v=0.3.32';
+} from './creation-tables.mjs?v=0.4.0';
 const copy = (value) => JSON.parse(JSON.stringify(value));
 const EQUIPMENT_TYPES = ['gear', 'weapon', 'armor', 'medicine', 'tool'];
 const EQUIPMENT_PACKS = ['eoc-weapons', 'eoc-armor', 'eoc-medicine', 'eoc-tools', 'eoc-gear'];
@@ -73,6 +73,22 @@ export function purchaseBudget(actor, cost, technique = false) {
     throw Error('Not enough eligible XP. Undiscovered Nature XP can buy only Techniques.');
   return technique ? Math.min(cost, balance.restricted) : 0;
 }
+/** Compendium Items already read, by compendium. Cleared when a compendium's contents change. */
+const packItems = new WeakMap();
+function readPack(pack) {
+  if (!packItems.has(pack)) {
+    const reading = pack.getDocuments().catch((error) => {
+      packItems.delete(pack);
+      throw error;
+    });
+    packItems.set(pack, reading);
+  }
+  return packItems.get(pack);
+}
+/** Forget a compendium's Items after someone edits it. Bound to `updateCompendium`. */
+export function forgetPack(pack) {
+  packItems.delete(pack);
+}
 /**
  * Everything character creation can offer. Draft Heritages are never offered. With
  * `worldExtras: false`, a world Item is kept only when it replaces a compendium Item of
@@ -99,24 +115,26 @@ export async function creationCatalogue({ worldExtras = true, equipment = false 
         system: copy(item.system),
         document: item,
       });
-  for (const pack of game.packs)
-    if (
-      pack.metadata.packageName === SYSTEM_ID &&
-      pack.visible &&
-      pack.documentName === 'Item' &&
-      packs.includes(pack.metadata.name)
-    ) {
-      for (const item of await pack.getDocuments()) {
-        packKeys.set(`${item.type}:${item.name}`, item.system?.category ?? '');
-        if (!entries.some((e) => e.type === item.type && e.name === item.name && e.uuid.startsWith('Item.')))
-          entries.push({
-            uuid: item.uuid,
-            name: item.name,
-            type: item.type,
-            system: copy(item.system),
-            document: item,
-          });
-      }
+  const replaced = new Set(entries.map((e) => `${e.type}:${e.name}`)),
+    sources = game.packs.filter(
+      (pack) =>
+        pack.metadata.packageName === SYSTEM_ID &&
+        pack.visible &&
+        pack.documentName === 'Item' &&
+        packs.includes(pack.metadata.name),
+    );
+  for (const items of await Promise.all(sources.map(readPack)))
+    for (const item of items) {
+      const key = `${item.type}:${item.name}`;
+      packKeys.set(key, item.system?.category ?? '');
+      if (!replaced.has(key))
+        entries.push({
+          uuid: item.uuid,
+          name: item.name,
+          type: item.type,
+          system: copy(item.system),
+          document: item,
+        });
     }
   // A world copy of a compendium Item keeps the compendium's section for grouping.
   for (const entry of entries)

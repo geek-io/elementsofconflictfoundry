@@ -1,6 +1,7 @@
-import { SYSTEM_ID, DAMAGE_STATES } from './config.mjs?v=0.3.32';
-import { poolTransaction, poolValues, poolChange, savePools } from './pools.mjs?v=0.3.32';
-import { totalCardContext } from './chat.mjs?v=0.3.32';
+import { inkDialog } from './dialogs.mjs?v=0.4.0';
+import { SYSTEM_ID, DAMAGE_STATES } from './config.mjs?v=0.4.0';
+import { poolTransaction, poolValues, poolChange, savePools } from './pools.mjs?v=0.4.0';
+import { totalCardContext } from './chat.mjs?v=0.4.0';
 export function damageStateAfter(total, threshold, state) {
   if (!Number.isFinite(total) || total < 0 || !Number.isFinite(threshold))
     throw Error('Invalid damage or threshold.');
@@ -194,13 +195,15 @@ export function addDamageControls(message, html) {
     last = lastDamageDie(message.rolls?.[0]);
   if (Object.keys(state.applied ?? {}).length) {
     const summary = document.createElement('span');
-    summary.textContent = `Applied to ${Object.keys(state.applied).length} character(s)`;
+    summary.textContent = `Applied to ${Object.keys(state.applied).length} ${Object.keys(state.applied).length === 1 ? 'character' : 'characters'}`;
     actions.append(summary);
   }
-  const button = (label, task) => {
+  const button = (label, tip, task) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.textContent = label;
+    b.dataset.tooltip = tip;
+    if (label.startsWith('Apply')) b.className = 'main';
     b.addEventListener('click', async () => {
       b.disabled = true;
       try {
@@ -219,10 +222,10 @@ export function addDamageControls(message, html) {
     last &&
     last.result.result < last.die.faces
   )
-    button(`Maximize final d${last.die.faces} · 1 Fortune`, () =>
+    button(`Maximize last d${last.die.faces} (1 Fortune)`, 'Turns the last die to its highest number. Do this before applying the damage.', () =>
       requestDamageAction(message.id, 'maximize'),
     );
-  button('Apply Damage to Targets', async () => {
+  button('Apply to targets', 'Compares this damage with the Damage Threshold of everyone you target. You are asked to confirm.', async () => {
     const tokens = [...game.user.targets].filter((t) => t.actor),
       roll = message.rolls[0],
       esc = foundry.utils.escapeHTML;
@@ -234,8 +237,8 @@ export function addDamageControls(message, html) {
       )
       .join('');
     if (
-      await foundry.applications.api.DialogV2.confirm({
-        window: { title: `Apply ${roll.total} Damage` },
+      await inkDialog('confirm', {
+        window: { title: `Apply ${roll.total} damage` },
         content,
       })
     ) {

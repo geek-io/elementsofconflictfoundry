@@ -17,10 +17,8 @@ test('library facets distinguish melee paces from ranged weapons and combine fil
 test('generic items and Spread weapons have targeting templates; trackers immediately follow thresholds',async()=>{
  assert.equal(techniqueArea({type:'weapon',system:{qualities:'Spread',range:'Short (1-5 Paces)'}}).type,'cone');
  assert.equal(techniqueArea({type:'gear',system:{template:'Blast',areaLength:4}}).length,4);
- const actor=await readFile('templates/actor.hbs','utf8');
- assert.ok(actor.indexOf('eoc-threshold-row')<actor.indexOf('eoc-condition-columns'));
- assert.ok(actor.indexOf('eoc-condition-columns')<actor.indexOf('eoc-stat-grid'));
- assert.ok(actor.indexOf('eoc-condition-columns')<actor.indexOf('eoc-npc-actions'));
+ const spine=await readFile('templates/sheet/spine.hbs','utf8'),{STAT_TOOLTIPS}=await import('../scripts/item-tooltips.mjs');
+ assert.match(spine,/thresholds/);assert.ok(STAT_TOOLTIPS.damageThreshold&&STAT_TOOLTIPS.perilThreshold);
 });
 test('clone creation uses owned successful Technique, independent snapshot, optional animation and one clone per use',async()=>{
  assert.equal(isCloneTechnique({name:'Ice Clone',system:{}}),true);assert.equal(isCloneTechnique({name:'Ice Clone',system:{cloneMode:'off'}}),false);

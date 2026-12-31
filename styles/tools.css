@@ -1,0 +1,94 @@
+/* Spend XP, the Compendium Browser, the importer, the coins, and every question asked in a small window.
+   Frame, controls and rows come from ink.css, lists and filters from charactermancer.css. */
+
+/* ---- One-column tools ---- */
+:is(.eoc-library, .eoc-importer) .window-content { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); }
+:is(.eoc-library, .eoc-importer) .page { grid-column: 1; padding-inline: 20px; }
+.eoc-importer .page { grid-row: 1 / 3; }
+
+/* ---- Spend XP ---- */
+.eoc-spend .window-content { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 56px; }
+.eoc-spend :is(.purse, .page) { grid-column: 1; padding-inline: 20px; }
+.eoc-spend .rail { grid-column: 2; grid-row: 1 / 3; }
+.eoc-spend .purse { flex-wrap: wrap; justify-content: flex-start; }
+.eoc-spend .purse h2 { font: 400 25px/1.3 var(--ink-brush); word-spacing: .2em; color: var(--ink-ink); overflow-wrap: anywhere; }
+.eoc-spend .purse .coins { margin-left: auto; }
+.eoc-spend .purse .coins small { grid-column: 1 / -1; }
+.eoc-spend .page > fieldset > .top:first-child { margin-top: 0; }
+.eoc-spend .page > fieldset > .top:first-child h2 { font-size: 24px; }
+.eoc-spend .award { display: flex; align-items: end; gap: 10px; margin-bottom: 12px; }
+.eoc-spend .award label { width: 120px; font: 700 15px/1.3 var(--ink-label); color: var(--ink-soft); }
+
+/* ---- Compendium Browser ---- */
+.eoc-library .finder { grid-column: 1; padding: 12px 20px 4px; border-bottom: 1.5px solid var(--ink-gold-line); }
+.eoc-library .finder .lead { color: var(--ink-soft); }
+.eoc-library .filters { grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); }
+.eoc-library .results { padding-top: 6px; }
+.eoc-library .row[draggable] { cursor: grab; }
+.eoc-library .page .more { display: flex; margin: 14px auto 0; }
+
+/* ---- Importer ---- */
+.eoc-importer .modes { display: flex; gap: 0; margin: 14px 0 4px; }
+.eoc-importer .modes button { flex: 1; height: 36px; }
+.eoc-importer .modes button + button { margin-left: -1.5px; }
+.eoc-importer .page :is(h2, h3) { margin-top: 16px; }
+.eoc-importer .page h3 { font-size: 17px; }
+.eoc-importer .page [data-import-text] { min-height: 300px; line-height: 1.45; }
+.eoc-importer code { padding: 0 4px; border: 0; background: var(--ink-band); color: inherit; font: inherit; }
+.eoc-importer pre { max-height: 300px; margin: 6px 0; padding: 10px 12px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--ink-paper-hi); font: 400 14px/1.45 var(--ink-text); }
+.eoc-importer .alert { margin-top: 12px; }
+.eoc-importer .preview { margin-top: 14px; padding: 2px 0 10px; border-bottom: 1.5px solid var(--ink-gold-line); }
+.eoc-importer .preview h3 small { font: 400 15px/1 var(--ink-text); color: var(--ink-soft); }
+.eoc-importer .warning { margin: 6px 0; padding: 5px 10px; border-left: 4px solid var(--ink-gold-line); background: var(--ink-paper-hi); }
+.eoc-importer .page > button { margin-top: 10px; }
+
+/* ---- Coins: Fortune on the page, Misfortune on spilled ink ---- */
+.eoc-pools .window-content { height: 100%; }
+.eoc-pools .bowls { flex: 1; min-height: 0; display: grid; grid-template: minmax(0, 1fr) auto / 1fr 1fr; }
+.eoc-pools .bowl { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 4px; min-height: 0; padding: 14px 20px 16px; }
+.eoc-pools .bowl h2 { display: flex; align-items: baseline; justify-content: space-between; font: 700 24px/1.1 var(--ink-label); color: var(--ink-head); }
+.eoc-pools .bowl h2 b { font: 700 44px/1 var(--ink-text); }
+.eoc-pools .bowl p { color: var(--ink-soft); }
+.eoc-pools .misfortune { background: var(--ink-black); }
+.eoc-pools .misfortune h2 { color: var(--ink-on-black-gold); }
+.eoc-pools .misfortune p { color: var(--ink-on-black-soft); }
+.eoc-pools .coins-row { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px; margin: 8px 0; padding: 3px; overflow: hidden auto; }
+.eoc-pools .coins-row button { flex: none; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: none; }
+.eoc-pools .coins-row button:hover:not(:disabled) { background: none; box-shadow: 0 0 0 2.5px var(--ink-orb); }
+.eoc-pools .coins-row button:disabled { opacity: 1; }
+.eoc-pools .coins-row img { width: 48px; height: 48px; border: 0; }
+.eoc-pools .go { height: 36px; border-color: var(--ink-solid); background: var(--ink-solid); color: var(--ink-solid-text); }
+.eoc-pools .go:hover:not(:disabled) { border-color: var(--ink-solid-hi); background: var(--ink-solid-hi); color: var(--ink-solid-text); }
+.eoc-pools .walk { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 9px 20px; border-top: 1.5px solid var(--ink-gold-line); }
+.eoc-pools .walk span { flex: 1 1 200px; color: var(--ink-soft); }
+
+/* ---- Questions and rolls ---- */
+.eoc-dialog { container-type: normal; }
+.eoc-dialog .window-content { padding: 16px 20px 18px; overflow: hidden auto; }
+.eoc-dialog .dialog-form { gap: 14px; }
+.eoc-dialog .dialog-content { display: block; font: 400 16px/1.4 var(--ink-text); }
+.eoc-dialog .dialog-content > label:not(.check) { display: block; margin-top: 10px; font: 700 15px/1.3 var(--ink-label); color: var(--ink-soft); }
+.eoc-dialog .dialog-content > label:first-child { margin-top: 0; }
+.eoc-dialog .dialog-content p + p { margin-top: 6px; }
+.eoc-dialog .form-footer { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; border: 0; }
+.eoc-dialog .form-footer button { flex: 1 1 auto; height: 38px; }
+.eoc-dialog .form-footer button:is([data-action=ok], [data-action=yes], [data-action=learn]) { border-color: var(--ink-solid); background: var(--ink-solid); color: var(--ink-solid-text); }
+.eoc-dialog .form-footer button:is([data-action=ok], [data-action=yes], [data-action=learn]):hover:not(:disabled) { border-color: var(--ink-solid-hi); background: var(--ink-solid-hi); color: var(--ink-solid-text); }
+
+.eoc-test .chance { display: flex; align-items: center; gap: 18px; margin: -16px -20px 12px; padding: 10px 48px 12px 20px; color: var(--ink-on-black); background: var(--ink-black); clip-path: polygon(0 0, 100% 0, 98.4% 20%, 99.6% 38%, 98% 56%, 99.3% 74%, 97.6% 90%, 88% 95%, 71% 92%, 52% 97%, 33% 93%, 15% 99%, 0 94%); }
+.eoc-test .chance strong { font: 700 52px/1.1 var(--ink-text); color: var(--ink-on-black-gold); }
+.eoc-test .chance b { display: block; font: 700 22px/1.2 var(--ink-label); }
+.eoc-test .chance span { display: block; color: var(--ink-on-black-soft); }
+.eoc-test .dialog-content h3 { margin-top: 14px; font: 700 17px/1.4 var(--ink-label); color: var(--ink-head); }
+.eoc-test .check { display: flex; align-items: flex-start; gap: 10px; margin-top: 6px; }
+.eoc-test .check small { display: block; font-size: 14px; color: var(--ink-soft); overflow-wrap: anywhere; }
+.eoc-test .dialog-content details { margin-top: 10px; }
+.eoc-test .dialog-content details[open] { max-height: 240px; overflow: hidden auto; }
+.eoc-test .dialog-content summary { width: fit-content; font: 700 17px/1.4 var(--ink-label); color: var(--ink-head); cursor: pointer; }
+.eoc-test .dialog-content details p { white-space: pre-line; }
+
+/* ---- Narrow windows ---- */
+@container eoc-sheet (max-width: 560px) {
+  .eoc-spend .purse .coins { flex: 1 1 100%; margin: 0; }
+  .eoc-pools .bowl { padding-inline: 12px; }
+}

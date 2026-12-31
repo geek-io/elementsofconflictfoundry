@@ -6,18 +6,29 @@
  * - The GM reviews the saved character, can send it back with a note, and
  *   exports it to the Actors tab when it is complete.
  */
-import { SYSTEM_ID, ATTRIBUTES, SKILLS } from './config.mjs?v=0.3.32';
-import { CREATION_TABLES, tableResult, techniqueLearningCost } from './creation-tables.mjs?v=0.3.32';
-import { creationCatalogue } from './creation-service.mjs?v=0.3.32';
-import { abilityTooltipHtml } from './tooltips.mjs?v=0.3.32';
-import { qualityTags } from './qualities.mjs?v=0.3.32';
+import { inkDialog } from './dialogs.mjs?v=0.4.0';
+import { SYSTEM_ID, ATTRIBUTES, SKILLS } from './config.mjs?v=0.4.0';
+import { CREATION_TABLES, tableResult, techniqueLearningCost } from './creation-tables.mjs?v=0.4.0';
+import { redrawAfterPress } from './window-tools.mjs?v=0.4.0';
+import { creationCatalogue } from './creation-service.mjs?v=0.4.0';
+import { abilityTooltipHtml } from './tooltips.mjs?v=0.4.0';
+import { qualityTags } from './qualities.mjs?v=0.4.0';
 import {
   STAT_TOOLTIPS,
   attributeTooltipHtml,
   itemTooltipHtml,
   skillTooltipHtml,
-} from './item-tooltips.mjs?v=0.3.32';
-import { isDraftTechnique, heritageOptionGroups, primaryNature } from './creation-tables.mjs?v=0.3.32';
+} from './item-tooltips.mjs?v=0.4.0';
+import { chakraRing } from './sheet-view.mjs?v=0.4.0';
+import { readableFormula } from './item-view.mjs?v=0.4.0';
+import { todoView, modifierLine, draftNature } from './charactermancer-view.mjs?v=0.4.0';
+import {
+  isDraftTechnique,
+  heritageOptionGroups,
+  primaryNature,
+  natureTokens,
+  PROFESSION_ATTRIBUTES,
+} from './creation-tables.mjs?v=0.4.0';
 import {
   STEPS,
   STATUS_LABELS,
@@ -38,18 +49,18 @@ import {
   togglePurchase,
   reconcileDraft,
   heritageNeedsChoices,
-  startingEquipmentText,
   applyDraftToActor,
-} from './charactermancer-draft.mjs?v=0.3.32';
+} from './charactermancer-draft.mjs?v=0.4.0';
 
-const { ApplicationV2, HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
+const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const FLAG = 'charactermancer';
+const TEMPLATES = `systems/${SYSTEM_ID}/templates/charactermancer`;
 const ATTRIBUTE_KEYS = Object.keys(ATTRIBUTES);
 const GROUP_LABELS = { skills: 'Skill Ranks', bonuses: 'Bonus Advances', talents: 'Talents' };
 const ALIGNMENT_KEYS = ['war', 'peace'];
 const esc = (value) => foundry.utils.escapeHTML(String(value ?? ''));
 const copy = (value) => JSON.parse(JSON.stringify(value));
-const signed = (value) => (value > 0 ? `+${value}` : String(value));
+const signed = (value) => (value > 0 ? `+${value}` : `\u2212${Math.abs(value)}`);
 const openWindows = new Map();
 const WRITE_IN = '__write_in__';
 const RANK_ORDER = ['E', 'D', 'C', 'B', 'A', 'S'];
@@ -78,16 +89,16 @@ const SHOP_SORTS = {
   },
 };
 const STEP_HELP = {
-  profession: 'Step 1: roll or choose your Profession and gain its Specialist Trait.',
+  profession: 'Roll or choose your Profession and gain its Specialist Trait.',
   attributes:
-    'Step 2: roll seven Primary Attributes and place them. Bonuses and Secondary Attributes follow from these.',
-  heritage: 'Step 6: choose your Heritage, which adjusts three Bonuses up and three down.',
-  appearance: 'Step 7: stature, build, complexion, hair and eyes.',
-  nature: 'Step 8: your Chakra Nature halves the XP cost of matching Techniques.',
-  alignment: 'Step 9: War and Peace Alignments, and your Nindo.',
-  identity: 'Step 10: name, village, age and background.',
+    'Roll seven Primary Attributes and place them. Bonuses and Secondary Attributes follow from these.',
+  heritage: 'Choose your Heritage, which adjusts three Bonuses up and three down.',
+  appearance: 'Stature, build, complexion, hair and eyes.',
+  nature: 'Your Chakra Nature halves the XP cost of matching Techniques.',
+  alignment: 'War and Peace Alignments, and your Nindo.',
+  identity: 'Name, village, age and background.',
   equipment:
-    'Step 11: the starting equipment your Profession provides, and what you buy with your starting ryo.',
+    'The starting equipment your Profession provides, and what you buy with your starting ryo.',
   advances:
     'Spend XP on Skill Ranks, Bonus Advances and Talents from your Profession, or on other Skills at double cost.',
   techniques: 'Spend XP to learn Techniques, up to your Technique limit.',
@@ -130,11 +141,12 @@ export const canOpenSaved = (message) =>
 
 export class EocCharactermancer extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
-    classes: ['eoc', 'eoc-charactermancer'],
-    window: { title: 'Charactermancer', resizable: true, icon: 'fa-solid fa-user-plus' },
-    position: { width: 1040, height: 820 },
+    classes: ['eoc-ink', 'eoc-maker'],
+    window: { title: 'Charactermancer', resizable: true, icon: 'ra ra-player' },
+    position: { width: 1180, height: 820 },
     actions: {
       step: EocCharactermancer.onStep,
+      choose: EocCharactermancer.onChoose,
       back: EocCharactermancer.onBack,
       next: EocCharactermancer.onNext,
       rollTable: EocCharactermancer.onRollTable,
@@ -155,10 +167,15 @@ export class EocCharactermancer extends HandlebarsApplicationMixin(ApplicationV2
     },
   };
   static PARTS = {
-    main: {
-      template: `systems/${SYSTEM_ID}/templates/charactermancer.hbs`,
-      scrollable: ['.eoc-cm-body', '.eoc-cm-steps'],
+    top: { template: `${TEMPLATES}/top.hbs` },
+    steps: { template: `${TEMPLATES}/steps.hbs`, scrollable: [''] },
+    body: {
+      template: `${TEMPLATES}/body.hbs`,
+      templates: STEPS.map((step) => `${TEMPLATES}/step/${step.id}.hbs`),
+      scrollable: ['', '.choices', '.detail'],
     },
+    summary: { template: `${TEMPLATES}/summary.hbs`, scrollable: [''] },
+    footer: { template: `${TEMPLATES}/footer.hbs` },
   };
 
   /** @param {ChatMessage|null} message  A saved character card to reopen, or null for a new character. */
@@ -192,7 +209,7 @@ export class EocCharactermancer extends HandlebarsApplicationMixin(ApplicationV2
   }
   get title() {
     const name = String(this.draft.name ?? '').trim();
-    return name ? `Charactermancer · ${name}` : 'Charactermancer';
+    return name ? `Charactermancer: ${name}` : 'Charactermancer';
   }
 
   async _prepareContext(options) {
@@ -216,8 +233,34 @@ export class EocCharactermancer extends HandlebarsApplicationMixin(ApplicationV2
           this.writeIn.has(id) || Boolean(draft[id] && !data.rows.some((row) => row.value === draft[id])),
       };
     };
+    const secondary = summary.secondary,
+      nameLength = String(draft.name ?? '').length;
     const context = {
       ...(await super._prepareContext(options)),
+      rootId: this.id,
+      picker: ['profession', 'heritage'].includes(step.id),
+      nextLabel: STEPS[stepIndex + 1]?.label ?? '',
+      xpOver: summary.xp.general < 0,
+      // The ink column: the character so far, as the finished sheet will show it.
+      chakraMax: secondary?.chakraMax ?? 0,
+      ring: chakraRing(secondary?.chakraMax, secondary?.chakraMax),
+      portrait: summary.profession?.document?.img || `systems/${SYSTEM_ID}/assets/icons/ninja-mask.svg`,
+      nameSize: nameLength > 22 ? 'long' : nameLength > 14 ? 'mid' : '',
+      who: summary.profession ? `${summary.profession.name}, Genin` : 'No Profession yet',
+      from: [summary.heritage?.name, draft.village].filter(Boolean).join(', '),
+      nature: draftNature(draft.nature),
+      totals: secondary
+        ? [
+            ['Initiative', secondary.initiative, STAT_TOOLTIPS.initiative],
+            ['Movement', secondary.movement, STAT_TOOLTIPS.movement],
+            ['Damage', secondary.damageThreshold, STAT_TOOLTIPS.damageThreshold],
+            ['Peril', secondary.perilThreshold, STAT_TOOLTIPS.perilThreshold],
+            ['Load', secondary.encumbrance, STAT_TOOLTIPS.encumbrance],
+            ['Techniques', secondary.techniqueLimit, STAT_TOOLTIPS.techniqueLimit],
+            ['Chakra', secondary.chakraMax, STAT_TOOLTIPS.chakra],
+            ['Plot Armor', summary.plotArmor, STAT_TOOLTIPS.plotArmor],
+          ].map(([label, value, tip]) => ({ label, value, tip }))
+        : [],
       draft,
       summary,
       busy: this.busy,
@@ -259,16 +302,23 @@ export class EocCharactermancer extends HandlebarsApplicationMixin(ApplicationV2
             ? {}
             : { value: summary.attributes[key], bonus: summary.bonuses[key] },
         ),
-        modifier: summary.modifiers[key] ? signed(summary.modifiers[key]) : '',
-        advances: summary.bonusAdvances[key] ? signed(summary.bonusAdvances[key]) : '',
+        changes: ((change) => (change ? signed(change) : ''))(
+          (summary.modifiers[key] || 0) + (summary.bonusAdvances[key] || 0),
+        ),
       })),
     };
 
     if (step.id === 'profession') {
-      context.professionTable = table('profession');
       context.professions = catalogue
         .filter((e) => e.type === 'profession')
-        .map((e) => ({ value: e.uuid, label: e.name }));
+        .map((e) => ({
+          value: e.uuid,
+          label: e.name,
+          selected: e.uuid === draft.profession,
+          line: ATTRIBUTES[PROFESSION_ATTRIBUTES[e.name]]
+            ? `+5 ${ATTRIBUTES[PROFESSION_ATTRIBUTES[e.name]]}`
+            : e.system.category || '',
+        }));
       if (summary.profession) {
         context.professionDescription = await enrich(summary.profession.system.description);
         context.specialistTooltip = summary.specialist ? abilityTooltipHtml(summary.specialist) : '';
@@ -280,20 +330,46 @@ export class EocCharactermancer extends HandlebarsApplicationMixin(ApplicationV2
         label: ATTRIBUTES[key],
         assignment: draft.assignments?.[key] ?? index,
         adjusted: key === summary.professionAttribute,
-        choices: draft.values.map((value, i) => ({ value: i, label: `Roll ${i + 1}: ${value}` })),
+        tooltip: attributeTooltipHtml(key, {}),
+        total: summary.attributes[key],
+        bonus: summary.bonuses[key],
+        choices: draft.values.map((value, i) => ({ value: i, label: `${value} (roll ${i + 1})` })),
       }));
     if (step.id === 'heritage') {
-      context.heritageGroups = heritageOptionGroups(catalogue, draft.heritage);
+      context.heritageGroups = heritageOptionGroups(catalogue, draft.heritage).map((group) => ({
+        ...group,
+        options: group.options.map((option) => {
+          const entry = catalogue.find((e) => e.uuid === option.value);
+          return {
+            ...option,
+            line: heritageNeedsChoices(entry)
+              ? 'Choose your own Bonuses'
+              : modifierLine(entry?.system.modifiers),
+          };
+        }),
+      }));
       const heritage = summary.heritage;
       if (heritage) {
-        const genin = (rows) =>
-          (rows ?? []).filter((row) => Number(row.tier) === 1 || /genin/i.test(row.tier));
+        const tiers = { 1: 'from Genin', 2: 'from Chunin', 3: 'from Jonin' };
+        const gifts = (rows) =>
+          (rows ?? []).map((row) => {
+            const tier = /genin/i.test(row.tier) ? 1 : Number(row.tier) || 1;
+            return {
+              name: row.name,
+              description: row.description,
+              tierLabel: tiers[tier] ?? '',
+              later: tier > 1,
+            };
+          });
         context.heritageDescription = await enrich(heritage.system.description);
-        context.heritageBoons = genin(heritage.system.boons);
-        context.heritageBanes = genin(heritage.system.banes);
+        context.heritageGifts = [
+          { label: 'Boons', rows: gifts(heritage.system.boons) },
+          { label: 'Banes', rows: gifts(heritage.system.banes) },
+        ];
         context.heritageModifiers = ATTRIBUTE_KEYS.filter((key) => summary.modifiers[key]).map(
-          (key) => `${signed(summary.modifiers[key])} ${ATTRIBUTES[key]} Bonus`,
+          (key) => ({ label: ATTRIBUTES[key], value: signed(summary.modifiers[key]) }),
         );
+        context.manyModifiers = context.heritageModifiers.length > 5;
         context.heritageChoices = heritageNeedsChoices(heritage)
           ? ATTRIBUTE_KEYS.map((key) => ({
               key,
@@ -311,14 +387,24 @@ export class EocCharactermancer extends HandlebarsApplicationMixin(ApplicationV2
         choices: t.choices.map((c) => ({ ...c, selected: !t.custom && c.value === t.value })),
       }));
     if (step.id === 'nature') {
-      context.natureTable = table('nature');
-      context.natureChoices = summary.natureLocked
-        ? summary.natureRules.affinities.map((value) => ({ value, label: value }))
-        : context.natureTable.choices;
+      const natures = summary.natureLocked
+        ? summary.natureRules.affinities.map((value) => ({ value }))
+        : CREATION_TABLES.nature.rows.map((row) => ({ value: row.value, range: `${row.min}\u2013${row.max}` }));
+      context.natureChoices = natures.map((row) => {
+        const token = natureTokens(row.value)[0] ?? '';
+        return {
+          ...row,
+          key: token === 'undiscovered' ? '' : primaryNature(row.value) || 'shinobi',
+          selected: row.value === draft.nature,
+          tip:
+            token === 'undiscovered'
+              ? 'No Techniques at half price yet, but 500 extra XP that only Techniques can use.'
+              : `${row.value} Techniques cost you half XP.`,
+        };
+      });
     }
     if (step.id === 'alignment') context.tables = ALIGNMENT_KEYS.map(table);
     if (step.id === 'equipment') {
-      context.startingEquipment = startingEquipmentText(summary.profession);
       context.grantedEquipment = (summary.profession?.system.equipment ?? [])
         .map((row) => row.name)
         .filter(Boolean);
@@ -345,7 +431,7 @@ export class EocCharactermancer extends HandlebarsApplicationMixin(ApplicationV2
         ...line,
         entry: undefined,
         tooltip: line.entry ? itemTooltipHtml(line.entry) : '',
-        costLabel: line.free ? 'Kit choice' : ryo(line.cost),
+        costLabel: line.free ? 'From your kit' : ryo(line.cost),
       }));
       const stock = catalogue
         .filter((e) => EQUIPMENT_TYPES.includes(e.type))
@@ -361,12 +447,12 @@ export class EocCharactermancer extends HandlebarsApplicationMixin(ApplicationV2
             category: e.system.category || 'Other',
             qualities,
             detail: [
-              e.system.damageFormula && `Damage ${e.system.damageFormula}`,
+              e.system.damageFormula && `Damage ${readableFormula(e.system.damageFormula)}`,
               e.system.range,
               qualities.join(', '),
             ]
               .filter(Boolean)
-              .join(' · '),
+              .join(', '),
             price,
             priceLabel: price === null ? 'No price' : ryo(price),
             encumbrance: Number(e.system.encumbrance) || 0,
@@ -417,7 +503,11 @@ export class EocCharactermancer extends HandlebarsApplicationMixin(ApplicationV2
             (!shop.affordable || row.affordable),
         )
         .sort((SHOP_SORTS[shop.sort] ?? SHOP_SORTS.name).compare);
-      context.stockCountLabel = `${context.stock.length} Item${context.stock.length === 1 ? '' : 's'}`;
+      context.stock = context.stock.map((row) => ({
+        ...row,
+        line: [row.typeLabel, row.category !== row.typeLabel && row.category, row.detail].filter(Boolean).join(', '),
+      }));
+      context.stockCountLabel = `${context.stock.length} item${context.stock.length === 1 ? '' : 's'}`;
     }
     if (step.id === 'advances')
       context.advanceGroups = ADVANCE_GROUPS.map((group) => ({
@@ -497,7 +587,7 @@ export class EocCharactermancer extends HandlebarsApplicationMixin(ApplicationV2
           return {
             uuid: e.uuid,
             name: e.name,
-            detail: `${e.system.jutsuType} · ${e.system.jutsuRank}-Rank · ${e.system.nature || 'Neutral'}`,
+            detail: `${e.system.jutsuType} ${e.system.jutsuRank}-Rank ${e.system.nature || 'Neutral'}`,
             type: e.system.jutsuType,
             rank: e.system.jutsuRank,
             nature: e.system.nature || 'Neutral',
@@ -524,64 +614,103 @@ export class EocCharactermancer extends HandlebarsApplicationMixin(ApplicationV2
         // Chosen Techniques sit at the top; the rest keep their order.
         .sort((a, b) => Number(b.bought) - Number(a.bought));
     }
+    if (step.id === 'techniques') {
+      context.countLabel = `${summary.techniques.length} of ${summary.techniqueLimit} known`;
+      context.countOver = summary.techniques.length > summary.techniqueLimit;
+    }
     if (step.id === 'techniques')
       context.techniqueCountLabel = `${context.techniqueList.length} Technique${context.techniqueList.length === 1 ? '' : 's'}`;
     if (step.id === 'review') {
       const name = (uuid) => catalogue.find((e) => e.uuid === uuid)?.name ?? '';
+      const listed = (rows) =>
+        rows.filter(([, value]) => value).map(([label, value]) => ({ label, value }));
+      const named = (text) => {
+        const view = todoView(text);
+        return { ...view, stepLabel: STEPS.find((entry) => entry.id === view.step)?.label ?? '' };
+      };
+      context.todo = summary.problems.map(named);
+      context.reminders = summary.notes.map(named);
       context.review = {
-        identity: [
+        identity: listed([
           ['Profession', summary.profession?.name],
-          ['Specialist Trait', summary.specialist?.name],
           ['Heritage', summary.heritage?.name],
-          ['Chakra Nature', draft.nature],
-          ['War Alignment', draft.war],
-          ['Peace Alignment', draft.peace],
+          ['Nature', draft.nature],
+          ['War', draft.war],
+          ['Peace', draft.peace],
+          ['Village', draft.village],
           ['Age', draft.age],
           ['Gender', draft.gender],
-          ['Village', draft.village],
           ...APPEARANCE_KEYS.map((key) => [CREATION_TABLES[key].label, draft[key]]),
-        ]
-          .filter(([, value]) => value)
-          .map(([label, value]) => ({ label, value })),
-        advances: ADVANCE_GROUPS.map((group) => ({
-          label: GROUP_LABELS[group],
-          names: summary.advancePurchases
-            .filter((p) => p.kind === group)
-            .map((p) => summary.profession.system.advances[group][p.index].name),
-        }))
-          .concat({
-            label: 'Skill Ranks outside the Profession',
-            names: summary.offSkills.map((s) => s.label),
-          })
-          .filter((g) => g.names.length),
-        techniques: summary.techniques.map((t) => `${name(t.uuid) || t.name} (${t.cost} XP)`),
-        kit: summary.gear.kit
-          .filter((part) => part.entry)
-          .map((part) => `${part.entry.name} ×${part.quantity}`),
-        gear: summary.gear.lines.map(
-          (line) =>
-            `${line.name} ×${line.quantity} (${line.free ? 'kit choice' : `${line.cost.toLocaleString('en-US')} ryo`})`,
-        ),
-        ryo: `${summary.gear.left.toLocaleString('en-US')} of ${summary.gear.total.toLocaleString('en-US')} ryo left`,
+          ['Nindo', draft.nindo],
+          ['Memento', draft.memento],
+          ['Background', draft.background],
+        ]),
+        purchases: listed([
+          ['Specialist Trait', summary.specialist && `${summary.specialist.name} (100 XP)`],
+          ...ADVANCE_GROUPS.map((group) => [
+            GROUP_LABELS[group],
+            summary.advancePurchases
+              .filter((p) => p.kind === group)
+              .map((p) => summary.profession.system.advances[group][p.index].name)
+              .join(', '),
+          ]),
+          ['Other Skills', summary.offSkills.map((s) => s.label).join(', ')],
+          ['Techniques', summary.techniques.map((t) => `${name(t.uuid) || t.name} (${t.cost} XP)`).join(', ') || 'None'],
+          [
+            'Starting kit',
+            summary.gear.kit
+              .filter((part) => part.entry)
+              .map((part) => `${part.entry.name}${part.quantity > 1 ? `, ${part.quantity}` : ''}`)
+              .join('; '),
+          ],
+          [
+            'Equipment',
+            summary.gear.lines
+              .map(
+                (line) =>
+                  `${line.quantity} ${line.name} (${line.free ? 'from the kit' : `${line.cost.toLocaleString('en-US')} ryo`})`,
+              )
+              .join('; ') || 'None bought',
+          ],
+          ['Ryo left', summary.gear.left.toLocaleString('en-US')],
+          ['Plot Armor', String(summary.plotArmor)],
+          ['For the GM', draft.equipmentNotes],
+        ]),
         history: draft.rollHistory,
       };
     }
     return context;
   }
 
+  async _onFirstRender(context, options) {
+    await super._onFirstRender(context, options);
+    this.redraw = redrawAfterPress(this);
+    // Drag a Profession, Heritage or Technique from a compendium or the Items tab onto the window.
+    const content = this.element.querySelector('.window-content') ?? this.element;
+    content.addEventListener('dragover', (event) => event.preventDefault());
+    content.addEventListener('drop', (event) => this.onDropItem(event));
+  }
+
   async _onRender(context, options) {
     await super._onRender(context, options);
-    const root = this.element;
-    // Once a Chakra Nature is chosen the window leans toward its colour (styles/system.css).
-    root.dataset.sheetNature = primaryNature(this.draft.nature);
+    // Once a Chakra Nature is chosen the window takes its colour (styles/tokens.css).
+    this.element.dataset.sheetNature = primaryNature(this.draft.nature);
+  }
+
+  /** Each part is drawn on its own, so only the part that holds the fields needs listeners. */
+  _attachPartListeners(partId, root, options) {
+    super._attachPartListeners(partId, root, options);
+    if (partId !== 'body') return;
     // Plain fields update the in-memory draft only. Nothing is written to the world here.
-    for (const el of root.querySelectorAll('[data-field]'))
+    for (const el of root.querySelectorAll(':is(input, select, textarea)[data-field]'))
       el.addEventListener('change', () => {
         const key = el.dataset.field;
         this.draft[key] = el.value;
         this.dirty = true;
         if (key === 'profession' || key === 'heritage') reconcileDraft(this.draft, this.catalogue, key);
-        if (el.tagName === 'SELECT' || key === 'name') this.render();
+        if (el.tagName === 'SELECT') this.redraw();
+        else if (key === 'name') this.redraw(['top', 'steps', 'summary']);
+        else if (key === 'village') this.redraw(['top', 'summary']);
         else this.markDirty();
       });
     // Appearance lists: "Write in…" swaps the list's value for a text box beside it.
@@ -593,7 +722,7 @@ export class EocCharactermancer extends HandlebarsApplicationMixin(ApplicationV2
         else this.writeIn.delete(key);
         this.draft[key] = custom ? '' : el.value;
         this.dirty = true;
-        await this.render();
+        await this.render({ parts: ['top', 'steps', 'body'] });
         if (custom) this.element.querySelector(`input[data-field="${key}"]`)?.focus();
       });
     for (const el of root.querySelectorAll('[data-assignment]'))
@@ -609,7 +738,7 @@ export class EocCharactermancer extends HandlebarsApplicationMixin(ApplicationV2
         current[key] = next;
         this.draft.assignments = current;
         this.dirty = true;
-        this.render();
+        this.redraw();
       });
     for (const el of root.querySelectorAll('[data-heritage-choice]'))
       el.addEventListener('change', () => {
@@ -622,49 +751,57 @@ export class EocCharactermancer extends HandlebarsApplicationMixin(ApplicationV2
           if (choices[side].length < 3) choices[side].push(key);
         }
         this.dirty = true;
-        this.render();
+        this.redraw();
       });
-    // Drag a Profession, Heritage or Technique from a compendium or the Items tab onto the window.
-    // Bound to the re-rendered section, not the window frame, so listeners do not pile up.
-    const section = root.querySelector('.eoc-cm');
-    section?.addEventListener('dragover', (event) => event.preventDefault());
-    section?.addEventListener('drop', (event) => this.onDropItem(event));
-    root.querySelector('[data-technique-search]')?.addEventListener('input', (event) => {
-      this.query = event.target.value;
-      clearTimeout(this.searchTimer);
-      this.searchTimer = setTimeout(async () => {
-        await this.render();
-        const input = this.element.querySelector('[data-technique-search]');
-        input?.focus();
-        input?.setSelectionRange(this.query.length, this.query.length);
-      }, 250);
+    // Kept as it is typed: every button here redraws the window before it does its work.
+    root.querySelector('[data-gm-note]')?.addEventListener('input', (event) => {
+      this.draft.gmNote = event.target.value;
+      this.dirty = true;
+      this.markDirty();
     });
+    // Searching and filtering change the list only, so the rest of the window stays as it is.
+    this.bindSearch(root.querySelector('[data-technique-search]'), (value) => (this.query = value));
+    this.bindSearch(root.querySelector('[data-shop-search]'), (value) => (this.shop.query = value));
     for (const el of root.querySelectorAll('[data-filter]'))
       el.addEventListener('change', () => {
         this.filters[el.dataset.filter] = el.value;
-        this.render();
+        this.redraw(['body']);
       });
-    root.querySelector('[data-shop-search]')?.addEventListener('input', (event) => {
-      this.shop.query = event.target.value;
-      clearTimeout(this.searchTimer);
-      this.searchTimer = setTimeout(async () => {
-        await this.render();
-        const input = this.element.querySelector('[data-shop-search]');
-        input?.focus();
-        input?.setSelectionRange(this.shop.query.length, this.shop.query.length);
-      }, 250);
-    });
     for (const el of root.querySelectorAll('[data-shop]'))
       el.addEventListener('change', () => {
         const key = el.dataset.shop;
         this.shop[key] = el.type === 'checkbox' ? el.checked : el.value;
         if (key === 'type') this.shop.category = '';
-        this.render();
+        this.redraw(['body']);
       });
     root.querySelector('[data-affordable-only]')?.addEventListener('change', (event) => {
       this.affordableOnly = event.target.checked;
-      this.render();
+      this.redraw(['body']);
     });
+  }
+
+  /** Redraw the list shortly after typing stops, keeping the caret where it was. */
+  bindSearch(input, set) {
+    input?.addEventListener('input', () => {
+      set(input.value);
+      clearTimeout(this.searchTimer);
+      this.searchTimer = setTimeout(async () => {
+        const { name, selectionStart, selectionEnd } = input;
+        await this.render({ parts: ['body'] });
+        const next = this.element?.querySelector(`[name="${name}"]`);
+        next?.focus();
+        next?.setSelectionRange(selectionStart, selectionEnd);
+      }, 150);
+    });
+  }
+
+  /** Show another step from its top. The totals beside it do not change. */
+  async showStep(id) {
+    this.stepId = id;
+    await this.render({ parts: ['steps', 'body', 'footer'] });
+    for (const area of this.element?.querySelectorAll('.page, .choices, .detail') ?? []) area.scrollTop = 0;
+    // Bring the pick into view in a long list.
+    this.element?.querySelector('.choice.on')?.scrollIntoView({ block: 'nearest' });
   }
 
   async onDropItem(event) {
@@ -718,8 +855,7 @@ export class EocCharactermancer extends HandlebarsApplicationMixin(ApplicationV2
   }
 
   markDirty() {
-    this.element.querySelector('.eoc-cm-status')?.classList.add('unsaved');
-    const label = this.element.querySelector('.eoc-cm-unsaved');
+    const label = this.element.querySelector('.unsaved-mark');
     if (label) label.hidden = false;
   }
 
@@ -742,9 +878,9 @@ export class EocCharactermancer extends HandlebarsApplicationMixin(ApplicationV2
   /** Closing never saves. Ask first when there is unsaved work. */
   async close(options = {}) {
     if (this.dirty && this.editable && !options.force) {
-      const discard = await DialogV2.confirm({
-        window: { title: 'Close Charactermancer' },
-        content: '<p>This character has unsaved changes. Close without saving them to chat?</p>',
+      const discard = await inkDialog('confirm', {
+        window: { title: 'Close without saving?' },
+        content: '<p>What you changed since the last save will be lost.</p>',
       });
       if (!discard) return this;
     }
@@ -754,18 +890,28 @@ export class EocCharactermancer extends HandlebarsApplicationMixin(ApplicationV2
   }
 
   static onStep(event, target) {
-    this.stepId = target.dataset.step;
-    this.render();
+    return this.showStep(target.dataset.step);
+  }
+  /** Pick from a list: a Profession, a Heritage or a Chakra Nature. */
+  static async onChoose(event, target) {
+    if (!this.editable || this.busy) return;
+    const { field, value } = target.dataset;
+    if (!['profession', 'heritage', 'nature'].includes(field) || this.draft[field] === value) return;
+    this.draft[field] = value;
+    this.dirty = true;
+    this.error = '';
+    if (field !== 'nature') reconcileDraft(this.draft, this.catalogue, field);
+    await this.render();
+    const detail = this.element?.querySelector('.detail');
+    if (detail) detail.scrollTop = 0;
   }
   static onBack() {
     const index = STEPS.findIndex((s) => s.id === this.stepId);
-    this.stepId = STEPS[Math.max(0, index - 1)].id;
-    this.render();
+    return this.showStep(STEPS[Math.max(0, index - 1)].id);
   }
   static onNext() {
     const index = STEPS.findIndex((s) => s.id === this.stepId);
-    this.stepId = STEPS[Math.min(STEPS.length - 1, index + 1)].id;
-    this.render();
+    return this.showStep(STEPS[Math.min(STEPS.length - 1, index + 1)].id);
   }
 
   static async onRollTable(event, target) {
@@ -788,7 +934,7 @@ export class EocCharactermancer extends HandlebarsApplicationMixin(ApplicationV2
       this.dirty = true;
       await roll.toMessage({
         speaker: { alias: this.draft.name?.trim() || game.user.name },
-        flavor: `Charactermancer · ${table.label}: ${value} (EoC PDF p.${table.page})`,
+        flavor: `Charactermancer, ${table.label}: ${value} (EoC PDF p.${table.page})`,
       });
     });
   }
@@ -808,7 +954,7 @@ export class EocCharactermancer extends HandlebarsApplicationMixin(ApplicationV2
       this.dirty = true;
       await ChatMessage.create({
         speaker: { alias: this.draft.name?.trim() || game.user.name },
-        content: `<p><strong>Charactermancer · Primary Attributes</strong> (2d10+35, EoC PDF p.19)</p><p>${rolls
+        content: `<p><strong>Charactermancer, Primary Attributes</strong> (2d10+35, EoC PDF p.19)</p><p>${rolls
           .map(
             (roll) =>
               `${roll.total} <small>[${roll.dice[0].results.map((r) => r.result).join(' + ')} + 35]</small>`,
@@ -865,24 +1011,18 @@ export class EocCharactermancer extends HandlebarsApplicationMixin(ApplicationV2
   }
   static onClearShop() {
     this.shop = { ...this.shop, query: '', type: '', category: '', quality: '', affordable: false };
-    this.render();
+    this.render({ parts: ['body'] });
   }
   static onClearFilters() {
     this.filters = { nature: '', rank: '', type: '' };
     this.query = '';
     this.affordableOnly = false;
-    this.render();
+    this.render({ parts: ['body'] });
   }
   static async onRefresh() {
     await this.run(async () => {
       this.catalogue = await creationCatalogue({ worldExtras: false, equipment: true });
     });
-  }
-
-  /** Read the GM note field, which is not re-rendered on every keystroke. */
-  readNote() {
-    const field = this.element.querySelector('[data-gm-note]');
-    if (field) this.draft.gmNote = field.value;
   }
 
   /** Write the draft to its chat card, creating the card the first time. */
@@ -909,7 +1049,6 @@ export class EocCharactermancer extends HandlebarsApplicationMixin(ApplicationV2
   static async onSave() {
     if (!this.editable) return;
     await this.run(async () => {
-      this.readNote();
       // Saving after a GM returned the character keeps it as a working draft.
       await this.saveToChat(this.draft.status === 'returned' ? 'draft' : this.draft.status);
       ui.notifications.info('Character saved to chat.');
@@ -920,7 +1059,7 @@ export class EocCharactermancer extends HandlebarsApplicationMixin(ApplicationV2
     if (!this.editable) return;
     await this.run(async () => {
       const summary = summarizeDraft(this.draft, this.catalogue);
-      if (!summary.complete) throw Error(`Finish these before submitting: ${summary.problems.join(' ')}`);
+      if (!summary.complete) throw Error(`Finish these first: ${summary.problems.map((p) => todoView(p).text).join(' ')}`);
       await this.saveToChat('submitted');
       ui.notifications.info('Character submitted for GM review.');
     });
@@ -929,7 +1068,6 @@ export class EocCharactermancer extends HandlebarsApplicationMixin(ApplicationV2
   static async onSendBack() {
     if (!game.user.isGM || this.exported) return;
     await this.run(async () => {
-      this.readNote();
       await this.saveToChat('returned');
       ui.notifications.info('Character returned to its player.');
     });
@@ -938,9 +1076,8 @@ export class EocCharactermancer extends HandlebarsApplicationMixin(ApplicationV2
   static async onExport() {
     if (!game.user.isGM || this.exported) return;
     await this.run(async () => {
-      this.readNote();
       const summary = summarizeDraft(this.draft, this.catalogue);
-      if (!summary.complete) throw Error(`This character is not complete: ${summary.problems.join(' ')}`);
+      if (!summary.complete) throw Error(`This character is not complete: ${summary.problems.map((p) => todoView(p).text).join(' ')}`);
       // The player who saved the card owns the new Actor.
       const author = this.message?.author ?? game.user;
       const ownership = { default: CONST.DOCUMENT_OWNERSHIP_LEVELS.NONE };
@@ -979,8 +1116,8 @@ function cardContent(draft, summary) {
 <p class="eoc-cm-card-status" data-status="${esc(draft.status)}">${esc(STATUS_LABELS[draft.status] ?? draft.status)}</p>
 <ul>
 ${line('Profession', summary.profession?.name)}${line('Heritage', summary.heritage?.name)}${line('Chakra Nature', draft.nature)}
-<li><strong>XP:</strong> ${summary.xp.spent} spent of ${summary.xp.total} · ${purchases} advances and Techniques</li>
-${summary.gear.lines.length ? `<li><strong>Equipment:</strong> ${summary.gear.lines.length} Item${summary.gear.lines.length === 1 ? '' : 's'} · ${summary.gear.left.toLocaleString('en-US')} ryo left</li>` : ''}
+<li><strong>XP:</strong> ${summary.xp.spent} spent of ${summary.xp.total}, on ${purchases} advances and Techniques</li>
+${summary.gear.lines.length ? `<li><strong>Equipment:</strong> ${summary.gear.lines.length} item${summary.gear.lines.length === 1 ? '' : 's'}, ${summary.gear.left.toLocaleString('en-US')} ryo left</li>` : ''}
 ${summary.complete ? '' : `<li><strong>Still to do:</strong> ${summary.problems.length} item${summary.problems.length === 1 ? '' : 's'}</li>`}
 </ul>
 ${draft.gmNote ? `<p class="eoc-cm-card-note"><strong>GM note:</strong> ${esc(draft.gmNote)}</p>` : ''}
@@ -1009,7 +1146,7 @@ export function addCharactermancerButton(app, html) {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'eoc-create-character';
-  button.innerHTML = '<i class="fa-solid fa-user-plus"></i> Charactermancer';
+  button.innerHTML = '<i class="ra ra-player" aria-hidden="true"></i> Charactermancer';
   button.addEventListener('click', () => openCharactermancer());
   (root.querySelector('.directory-header') ?? root.querySelector('header') ?? root).append(button);
 }
@@ -1024,19 +1161,22 @@ export function addCharactermancerCardControls(message, html) {
   if (canOpenSaved(message)) {
     const open = document.createElement('button');
     open.type = 'button';
+    open.className = 'main';
     open.textContent =
       saved.draft?.status === 'exported'
-        ? 'View Character'
+        ? 'View character'
         : game.user.isGM
-          ? 'Review Character'
-          : 'Open Character';
+          ? 'Review character'
+          : 'Open character';
+    open.dataset.tooltip = 'Opens this character in the Charactermancer.';
     open.addEventListener('click', () => openCharactermancer(message));
     actions.append(open);
   }
   if (saved.actorUuid) {
     const sheet = document.createElement('button');
     sheet.type = 'button';
-    sheet.textContent = 'Open Sheet';
+    sheet.textContent = 'Open sheet';
+    sheet.dataset.tooltip = 'Opens the finished character sheet.';
     sheet.addEventListener('click', async () => {
       const actor = await fromUuid(saved.actorUuid);
       if (actor?.testUserPermission(game.user, 'LIMITED')) actor.sheet.render(true);

@@ -1,0 +1,6 @@
+{{#if summary.natureLocked}}<p class="lead">{{summary.heritage.name}} gives you this Chakra Nature, so there is nothing to roll.</p>
+{{else}}<p class="lead">Techniques of your Nature cost half XP. If it is still undiscovered, you get 500 extra XP that only Techniques can use.</p>
+<button type="button" class="dice" data-action="rollTable" data-table="nature" data-tooltip="Rolls 1d100 on the Chakra Nature table, posts it to chat and picks the result.">Roll d100</button>{{/if}}
+<div class="natures">
+  {{#each natureChoices}}<button type="button" id="{{@root.rootId}}-n{{@index}}" class="{{#if selected}}on{{/if}}" data-nature="{{key}}" data-action="choose" data-field="nature" data-value="{{value}}" aria-pressed="{{#if selected}}true{{else}}false{{/if}}" data-tooltip="{{tip}}"><span class="seal {{#unless key}}blank{{/unless}}">{{#if key}}<img src="systems/elementsofconflictfoundry/assets/themes/scroll/seals/{{key}}.svg" alt="">{{/if}}</span><b>{{value}}</b>{{#if range}}<small>{{range}}</small>{{/if}}</button>{{/each}}
+</div>

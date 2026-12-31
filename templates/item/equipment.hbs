@@ -1,0 +1,17 @@
+<section class="page tab {{tabs.equipment.cssClass}}" data-group="sheet" data-tab="equipment" data-profession-equipment>
+  <header class="top"><h2>Starting equipment</h2>{{#if editable}}<button type="button" data-action="addEquipment" data-tooltip="Adds an empty item for you to fill in.">New item</button>{{/if}}</header>
+  <p class="note">A character who takes this Profession gets all of this in their Gear.</p>
+  {{#each professionEquipment}}<details data-sync="equipment-{{id}}" class="kit"><summary data-tooltip="Open to change this item.">{{name}}, {{system.quantity}}</summary><div class="fields">
+    <label data-tooltip="What it is called.">Name<input type="text" id="{{@root.rootId}}-eq{{index}}-name" data-equipment-field="name" data-index="{{index}}" value="{{name}}"></label>
+    <label data-tooltip="Where it is listed on the Gear page.">Type<select id="{{@root.rootId}}-eq{{index}}-type" data-equipment-field="type" data-index="{{index}}">{{selectOptions ../equipmentTypes selected=type}}</select></label>
+    <label data-tooltip="How many the character starts with.">Quantity<input type="number" id="{{@root.rootId}}-eq{{index}}-quantity" min="0" step="1" data-equipment-field="quantity" data-index="{{index}}" value="{{system.quantity}}"></label>
+    <label data-tooltip="Weight of one.">Encumbrance each<input type="number" id="{{@root.rootId}}-eq{{index}}-encumbrance" min="0" step="any" data-equipment-field="encumbrance" data-index="{{index}}" value="{{system.encumbrance}}"></label>
+    <label data-tooltip="What one costs, in ryo.">Price<input type="text" id="{{@root.rootId}}-eq{{index}}-price" data-equipment-field="price" data-index="{{index}}" value="{{system.price}}"></label>
+    <label data-tooltip="For weapons: the Skill rolled to hit.">Attack Skill<select id="{{@root.rootId}}-eq{{index}}-skill" data-equipment-field="skill" data-index="{{index}}">{{selectOptions ../skills selected=system.skill valueAttr="key" labelAttr="label"}}</select></label>
+    <label data-tooltip="For weapons: rolled on a hit. Write a Bonus as @bonuses.combat.">Damage<input type="text" id="{{@root.rootId}}-eq{{index}}-damage" data-equipment-field="damageFormula" data-index="{{index}}" value="{{system.damageFormula}}"></label>
+    <label data-tooltip="For armor and shields: added to the Damage Threshold while equipped.">Armor or shield bonus<input type="number" id="{{@root.rootId}}-eq{{index}}-armor" min="0" step="1" data-equipment-field="armorBonus" data-index="{{index}}" value="{{system.armorBonus}}"></label>
+    <label data-tooltip="How far away it can be used.">Range<input type="text" id="{{@root.rootId}}-eq{{index}}-range" data-equipment-field="range" data-index="{{index}}" value="{{system.range}}"></label>
+    <label data-tooltip="Separate them with commas.">Qualities<input type="text" id="{{@root.rootId}}-eq{{index}}-qualities" data-equipment-field="qualities" data-index="{{index}}" value="{{system.qualities}}"></label>
+  </div><label class="wide" data-tooltip="What it does.">Description<textarea id="{{@root.rootId}}-eq{{index}}-description" data-equipment-field="description" data-index="{{index}}" rows="4">{{system.description}}</textarea></label><button type="button" data-action="removeEquipment" data-index="{{index}}" data-tooltip="Takes this off the Profession. Characters who already have it keep it.">Remove</button></details>{{else}}<p class="empty">No starting equipment.</p>{{/each}}
+  {{#if editable}}<p class="dropzone note">Drop gear, weapons or armor on this page to add them.</p>{{/if}}
+</section>

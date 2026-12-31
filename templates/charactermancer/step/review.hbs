@@ -1,0 +1,19 @@
+{{#if todo.length}}<section class="todo"><h3>Still to do</h3><ul>{{#each todo}}<li>{{#if step}}<button type="button" class="link" data-action="step" data-step="{{step}}" data-tooltip="Go to {{stepLabel}}.">{{text}}</button>{{else}}{{text}}{{/if}}</li>{{/each}}</ul></section>
+{{else}}<p class="ready">This character follows the creation rules and is ready for the GM.</p>{{/if}}
+{{#each reminders}}<p class="note">{{text}}</p>{{/each}}
+<div class="review">
+  <section><h2>Who they are</h2><dl>{{#each review.identity}}<div><dt>{{label}}</dt><dd>{{value}}</dd></div>{{/each}}</dl></section>
+  <section><h2>What they can do</h2><dl>{{#each review.purchases}}<div><dt>{{label}}</dt><dd>{{value}}</dd></div>{{/each}}</dl></section>
+</div>
+<details data-sync="history"><summary data-tooltip="Every table and attribute roll made for this character.">Rolls ({{review.history.length}})</summary>{{#each review.history}}<p>{{label}}: {{#if total}}{{total}}, {{/if}}{{result}} (p.{{page}})</p>{{else}}<p>No rolls were made. Every choice was picked.</p>{{/each}}</details>
+{{#if gm}}<label class="wide">Note to the player<textarea data-gm-note name="cm-gm-note" data-tooltip="The player sees this when you send the character back." rows="2" {{#if exported}}disabled{{/if}}>{{draft.gmNote}}</textarea></label>{{/if}}
+<div class="finish">
+  {{#if exported}}<button type="button" class="go" data-action="openSheet" data-tooltip="Opens the character made from this.">Open character sheet</button>
+  {{else}}
+  {{#if editable}}<button type="button" data-action="save" data-tooltip="Keeps this draft on a chat card that you or a GM can open again." {{#if busy}}disabled{{/if}}>Save to chat</button>
+  <button type="button" class="{{#unless gm}}go{{/unless}}" data-action="submit" {{#if busy}}disabled{{/if}} {{#unless summary.complete}}disabled{{/unless}} data-tooltip="{{#if summary.complete}}Saves to chat and tells your GM the character is ready.{{else}}Finish the list above first.{{/if}}">Submit to the GM</button>{{/if}}
+  {{#if gm}}{{#if saved}}<button type="button" data-action="sendBack" data-tooltip="Returns the character to its player with your note." {{#if busy}}disabled{{/if}}>Send back with note</button>{{/if}}
+  <button type="button" class="go" data-action="exportActor" {{#if busy}}disabled{{/if}} {{#unless summary.complete}}disabled{{/unless}} data-tooltip="{{#if summary.complete}}Creates the character in the Actors tab and gives it to the player who saved this card.{{else}}Finish the list above first.{{/if}}">Approve and create</button>{{/if}}
+  {{/if}}
+</div>
+{{#unless gm}}{{#unless exported}}<p class="note">Nothing is saved until you press Save. Your GM reviews the character, then adds it to the Actors tab.</p>{{/unless}}{{/unless}}

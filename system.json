@@ -2,10 +2,10 @@
   "id": "elementsofconflictfoundry",
   "title": "Elements of Conflict Zwei",
   "description": "Elements of Conflict Zwei: character sheets, skill tests, equipment and rules libraries.",
-  "version": "0.3.32",
+  "version": "0.4.0",
   "compatibility": {
     "minimum": "14.367",
-    "verified": "14.367",
+    "verified": "14.371",
     "maximum": "14.999"
   },
   "authors": [
@@ -15,14 +15,19 @@
   ],
   "url": "https://github.com/geek-io/elementsofconflictfoundry",
   "manifest": "https://github.com/geek-io/elementsofconflictfoundry/releases/latest/download/system.json",
-  "download": "https://github.com/geek-io/elementsofconflictfoundry/releases/download/v0.3.32/elementsofconflictfoundry-0.3.32.zip",
+  "download": "https://github.com/geek-io/elementsofconflictfoundry/releases/download/v0.4.0/elementsofconflictfoundry-0.4.0.zip",
   "esmodules": [
-    "scripts/entry-0.3.32.mjs"
+    "scripts/entry-0.4.0.mjs"
   ],
   "styles": [
     "assets/rpg-awesome/css/rpg-awesome.css",
+    "styles/tokens.css",
     "styles/system.css",
-    "styles/theme-scroll.css"
+    "styles/ink.css",
+    "styles/sheet.css",
+    "styles/item.css",
+    "styles/charactermancer.css",
+    "styles/tools.css"
   ],
   "languages": [
     {

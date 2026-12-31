@@ -1,0 +1,8 @@
+<section class="page tab {{tabs.advances.cssClass}}" data-group="sheet" data-tab="advances">
+  <header class="top"><h2>Advances</h2><span class="count">{{progress.completed}} of 20{{#if progress.complete}}, complete{{/if}}</span></header>
+  <div class="meter" role="img" aria-label="{{progress.completed}} of 20 advances"><span style="width: {{progressPercent}}%"></span></div>
+  <p class="note">Tick each advance as you buy it. Finishing all 20 completes the Profession.</p>
+  {{#each advanceGroups}}<h2>{{label}}</h2><div class="advances">{{#each slots}}<div class="advance {{#if completed}}done{{/if}}" data-advance-group="{{../key}}" data-index="{{index}}"><input type="checkbox" name="system.advances.{{../key}}.{{index}}.completed" {{checked completed}} aria-label="Bought {{name}}" data-tooltip="Tick this once you have bought it."><input type="text" name="system.advances.{{../key}}.{{index}}.name" value="{{name}}" placeholder="{{../placeholder}}" list="{{@root.rootId}}-{{../key}}" aria-label="Advance" data-tooltip="{{../tip}}"><input name="system.advances.{{../key}}.{{index}}.uuid" value="{{uuid}}" type="hidden"></div>{{/each}}</div>{{/each}}
+  <datalist id="{{rootId}}-skills">{{#each skills}}<option value="{{label}}"></option>{{/each}}</datalist>
+  <datalist id="{{rootId}}-bonuses">{{#each attributes}}<option value="{{this}} Bonus"></option>{{/each}}</datalist>
+</section>

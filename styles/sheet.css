@@ -1,0 +1,107 @@
+/* Character and NPC sheets. The frame, controls, tabs and rows come from ink.css, the colours from tokens.css. */
+
+/* ---- Window ---- */
+.eoc-actor .window-content { display: grid; grid-template: minmax(0, 1fr) / 252px minmax(0, 1fr) 56px; }
+.eoc-actor .spine { grid-column: 1; }
+.eoc-actor .rail { grid-column: 3; grid-row: 1; }
+.eoc-actor .page { grid-column: 2; grid-row: 1; padding-left: 30px; }
+
+/* ---- Torn ink column: what only a character sheet has in it ---- */
+.eoc-actor .portrait img { cursor: pointer; }
+.eoc-actor .spine .name { height: 36px; margin: 6px 0 0; padding: 0; border: 0; background: none; color: var(--ink-on-black); font: 400 27px/36px var(--ink-brush); word-spacing: .2em; text-align: center; text-overflow: ellipsis; }
+.eoc-actor .spine .name.mid { font-size: 21px; }
+.eoc-actor .spine .name.long { font-size: 16px; }
+.eoc-actor .pools { display: grid; grid-template-columns: 56px 1fr 64px; gap: 2px; margin: 9px 0 5px; padding: 5px 0; border-block: 1px solid var(--ink-on-black-line); text-align: center; font: 700 13px/1.1 var(--ink-label); color: var(--ink-on-black-soft); white-space: nowrap; }
+.eoc-actor .pools label { display: block; }
+.eoc-actor .pools .value { display: flex; align-items: center; justify-content: center; height: 30px; gap: 1px; font: 700 21px/1 var(--ink-text); color: var(--ink-on-black-gold); }
+.eoc-actor .pools input { width: 30px; height: 26px; padding: 0; border-bottom: 1.5px dotted var(--ink-on-black-line); background: none; color: var(--ink-on-black-gold); font: 700 22px/1 var(--ink-text); text-align: center; }
+.eoc-actor .ap { width: 21px; height: 24px; padding: 0; border: 0; background: none; }
+.eoc-actor .ap::before { content: ""; width: 11px; height: 11px; transform: rotate(45deg); border: 2px solid var(--ink-on-black-gold); }
+.eoc-actor .ap.on::before { background: var(--ink-on-black-gold); }
+.eoc-actor .ap:hover:not(:disabled) { background: none; }
+.eoc-actor .ap:hover::before { border-color: var(--ink-on-black); }
+.eoc-actor .again { width: 20px; height: 24px; padding: 0; border: 0; background: none; color: var(--ink-on-black-soft); font-size: 16px; }
+.eoc-actor .again:hover:not(:disabled) { background: none; color: var(--ink-on-black-gold); }
+.eoc-actor .track { margin-top: 7px; }
+.eoc-actor .track h2 { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 2px; font: 700 18px/1.2 var(--ink-label); color: var(--ink-on-black-gold); }
+.eoc-actor .track small { display: flex; gap: 8px; font: 700 14px/1 var(--ink-text); color: var(--ink-on-black-soft); }
+.eoc-actor .track small span:first-child { color: var(--ink-on-black-gold); }
+.eoc-actor .step { display: flex; justify-content: flex-start; width: 100%; height: 25px; padding: 0 8px; border: 0; border-left: 3px solid var(--ink-black-hi); background: none; color: var(--ink-on-black-soft); font: 400 15px/1 var(--ink-text); }
+.eoc-actor .step:hover:not(:disabled) { background: var(--ink-black-hi); color: var(--ink-on-black); border-color: var(--ink-on-black-gold); }
+.eoc-actor .step.past { border-left-color: var(--ink-solid); }
+.eoc-actor .peril .step.past { border-left-color: var(--ink-peril); }
+.eoc-actor .step.now, .eoc-actor .step.now:hover:not(:disabled) { background: var(--ink-solid); border-color: var(--ink-mark); color: var(--ink-solid-text); font-weight: 700; }
+.eoc-actor .peril .step.now, .eoc-actor .peril .step.now:hover:not(:disabled) { background: var(--ink-peril); }
+.eoc-actor .spine input[type=checkbox]:not(:checked) { background: none; border-color: var(--ink-on-black-soft); }
+.eoc-actor .bleeding { display: flex; align-items: center; gap: 8px; margin-top: 7px; padding-left: 8px; color: var(--ink-on-black-soft); cursor: pointer; }
+
+/* ---- Main page ---- */
+.eoc-actor .quick { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.eoc-actor .quick > * { display: flex; align-items: center; justify-content: space-between; height: 35px; padding: 0 10px; border: 1.5px solid var(--ink-edge); background: var(--ink-paper-hi); font: 700 16px/1 var(--ink-label); }
+.eoc-actor .quick > div { border-color: var(--ink-line); }
+.eoc-actor .quick b { font: 700 20px/1 var(--ink-text); color: var(--ink-head); }
+.eoc-actor .quick .eoc-attribute-highlight, .eoc-actor .attribute.eoc-attribute-highlight h3 { box-shadow: 0 2px 0 var(--ink-nature-mark); }
+.eoc-actor .columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.eoc-actor .columns > div { display: flex; flex-direction: column; gap: 8px; }
+.eoc-actor .attribute h3 { display: flex; align-items: baseline; gap: 6px; border-bottom: 1.5px solid var(--ink-gold-line); }
+.eoc-actor .attribute .title { flex: 1; }
+.eoc-actor .attribute h3 small { font: 400 14px/1 var(--ink-text); color: var(--ink-soft); }
+.eoc-actor .attribute h3 input { width: 38px; height: 24px; padding: 0; border-bottom: 1.5px dotted var(--ink-gold-line); background: none; font: 700 21px/1 var(--ink-text); text-align: right; }
+.eoc-actor .attribute h3 b { min-width: 21px; font: 700 15px/1 var(--ink-text); color: var(--ink-soft); text-align: right; }
+.eoc-actor .skill { display: flex; align-items: center; height: 24px; padding: 0 2px; color: var(--ink-soft); }
+.eoc-actor .skill:nth-of-type(odd) { background: var(--ink-band); }
+.eoc-actor .skill .link { flex: 1; height: 24px; line-height: 24px; white-space: nowrap; overflow: hidden; }
+.eoc-actor .skill.special .link { font-style: italic; }
+.eoc-actor .skill.trained, .eoc-actor .skill.trained .link { color: var(--ink-ink); font-weight: 700; }
+.eoc-actor .skill > b { width: 27px; color: var(--ink-ink); text-align: right; }
+.eoc-actor .pips { flex: none; display: flex; }
+.eoc-actor .page .pips button { width: 13px; height: 24px; padding: 0; border: 0; background: none; }
+.eoc-actor .pips button::before { content: ""; width: 9px; height: 9px; border: 1.5px solid var(--ink-soft); border-radius: 50%; }
+.eoc-actor .pips button.on::before { background: var(--ink-nature-mark); border-color: var(--ink-nature-mark); }
+.eoc-actor .pips button:hover:not(:disabled)::before { border-color: var(--ink-ink); box-shadow: 0 0 0 1.5px var(--ink-gold-line); }
+.eoc-actor .ability { width: 100%; height: 24px; margin: 3px 0; overflow: hidden; text-overflow: ellipsis; }
+.eoc-actor .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 12px; }
+.eoc-actor .npc-traits { margin-top: 12px; }
+
+/* ---- Narrow windows ---- */
+@container eoc-sheet (max-width: 860px) {
+  .eoc-actor .columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .eoc-actor .pair { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .eoc-actor .quick { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .eoc-actor .page:not([data-tab=skills]) .row { flex-wrap: wrap; }
+  .eoc-actor .page:not([data-tab=skills]) .what { flex: 1 1 200px; }
+}
+@container eoc-sheet (max-width: 640px) {
+  .eoc-actor .window-content { grid-template: auto auto / minmax(0, 1fr) 56px; overflow: hidden auto; }
+  .eoc-actor[data-damage-state] .spine { grid-column: 1; margin: 0; padding: 12px 16px 14px; background: var(--ink-black); overflow: visible; }
+  .eoc-actor .page { grid-column: 1; grid-row: 2; padding-left: 16px; overflow: visible; }
+  .eoc-actor .rail { grid-column: 2; grid-row: 1 / 3; }
+  .eoc-actor .columns { grid-template-columns: minmax(0, 1fr); }
+  .eoc-actor .quick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ---- Blood: the worse the Damage track, the more of it. It soaks the paper behind the words, so every number stays readable. ---- */
+.eoc-actor[data-damage-state] .window-content::before, .eoc-actor[data-damage-state] .window-content::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0; background-repeat: no-repeat; }
+.eoc-actor[data-damage-state] .window-content::after { mix-blend-mode: multiply; }
+.eoc-actor[data-damage-state="1"] .window-content::before { opacity: calc(.5 * var(--ink-blood)); background-image: url('../assets/bloodied/splatter-a.svg'); background-position: right -70px top -60px; background-size: 300px auto; }
+.eoc-actor[data-damage-state="2"] .window-content::before { opacity: calc(.6 * var(--ink-blood)); background-image: url('../assets/bloodied/splatter-a.svg'), url('../assets/bloodied/splatter-b.svg'); background-position: right -60px top -50px, left -150px bottom -120px; background-size: 340px auto, 400px auto; }
+.eoc-actor[data-damage-state="3"] .window-content::before { opacity: calc(.66 * var(--ink-blood)); background-image: url('../assets/bloodied/splatter-a.svg'), url('../assets/bloodied/splatter-b.svg'), url('../assets/bloodied/splatter-c.svg'), url('../assets/bloodied/drips.svg'); background-position: right -50px top -40px, left -130px bottom -100px, left 8% top 30%, left top; background-size: 380px auto, 460px auto, 260px auto, 100% 150px; }
+.eoc-actor[data-damage-state="4"] .window-content::before, .eoc-actor[data-damage-state="5"] .window-content::before { opacity: calc(.74 * var(--ink-blood)); background-image: url('../assets/bloodied/splatter-a.svg'), url('../assets/bloodied/splatter-b.svg'), url('../assets/bloodied/splatter-c.svg'), url('../assets/bloodied/splatter-c.svg'), url('../assets/bloodied/drips.svg'); background-position: right -40px top -30px, left -110px bottom -80px, left 6% top 26%, right 4% bottom 12%, left top; background-size: 440px auto, 540px auto, 320px auto, 380px auto, 100% 230px; }
+.eoc-actor[data-damage-state="5"] .window-content::before { opacity: calc(.85 * var(--ink-blood)); }
+.eoc-actor[data-damage-state="2"] .window-content::after { opacity: 1; background: radial-gradient(ellipse at center, transparent 60%, #7a0b0c40 100%); }
+.eoc-actor[data-damage-state="3"] .window-content::after { opacity: 1; background: radial-gradient(ellipse at center, transparent 50%, #7a0b0c70 100%); }
+.eoc-actor[data-damage-state="4"] .window-content::after { opacity: 1; background: radial-gradient(ellipse at center, transparent 38%, #7a0b0ca0 100%); }
+.eoc-actor[data-damage-state="5"] .window-content::after { opacity: 1; background: radial-gradient(ellipse at center, #2a050560 0%, #3a0607d0 100%); }
+/* The ink column has its own, under its words. */
+.eoc-actor:is([data-damage-state="2"], [data-damage-state="3"]) .spine { background: url("../assets/bloodied/splatter-b.svg") -190px calc(100% + 130px) / 380px auto no-repeat, url("../assets/ink/spine.svg") 0 0 / 268px 100% no-repeat; }
+.eoc-actor:is([data-damage-state="4"], [data-damage-state="5"]) .spine { background: url("../assets/bloodied/splatter-b.svg") -150px calc(100% + 110px) / 420px auto no-repeat, url("../assets/bloodied/splatter-c.svg") 70px 190px / 230px auto no-repeat, url("../assets/ink/spine.svg") 0 0 / 268px 100% no-repeat; }
+.eoc-actor.eoc-bleeding .portrait img { box-shadow: 0 0 0 3px var(--ink-mark); }
+
+/* ---- Peril drains the colour, one step at a time. Blood keeps its red. ---- */
+.eoc-actor[data-peril-state="1"] { --drain: .84; }
+.eoc-actor[data-peril-state="2"] { --drain: .66; }
+.eoc-actor[data-peril-state="3"] { --drain: .48; }
+.eoc-actor[data-peril-state="4"] { --drain: .28; }
+.eoc-actor[data-peril-state="5"] { --drain: .08; }
+.eoc-actor[data-peril-state]:not([data-peril-state="0"]) .window-content > * { filter: saturate(var(--drain)); }
+.eoc-actor[data-peril-state]:not([data-peril-state="0"]) .window-content { background: var(--ink-texture), color-mix(in oklab, var(--ink-paper), var(--ink-nature) calc(2.5% * var(--drain))); }

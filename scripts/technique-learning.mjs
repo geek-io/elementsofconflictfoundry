@@ -3,9 +3,9 @@
  * Chakra Nature and Heritage discounts) is deducted through the same service
  * and ledger the Creation & Advancement tool uses.
  */
-import { buyAdvance, learningQuote } from './creation-service.mjs?v=0.3.32';
+import { inkDialog } from './dialogs.mjs?v=0.4.0';
+import { buyAdvance, learningQuote } from './creation-service.mjs?v=0.4.0';
 
-const { DialogV2 } = foundry.applications.api;
 const esc = (value) => foundry.utils.escapeHTML(String(value ?? ''));
 
 /**
@@ -28,22 +28,22 @@ export async function learnDroppedTechnique(actor, item) {
     quote.cost === null
       ? ''
       : quote.discounted
-        ? `<s>${quote.base}</s> ${quote.cost} XP (Chakra Nature discount)`
+        ? `<s>${quote.base}</s> ${quote.cost} XP (half price for your Chakra Nature)`
         : `${quote.cost} XP`;
   const buttons = [];
   if (!quote.blocker)
     buttons.push({
       action: 'learn',
-      label: `Learn · ${quote.cost} XP`,
-      icon: 'fa-solid fa-scroll',
+      label: `Learn (${quote.cost} XP)`,
+      icon: 'ra ra-scroll-unfurled',
       default: true,
     });
   if (allowFree)
     buttons.push({ action: 'free', label: 'Add without spending XP', default: Boolean(quote.blocker) });
   buttons.push({ action: 'cancel', label: 'Cancel' });
-  const choice = await DialogV2.wait({
+  const choice = await inkDialog('wait', {
     window: { title: `Learn ${item.name}` },
-    content: `<p><strong>${esc(item.name)}</strong>${price ? ` · ${price}` : ''}</p>${
+    content: `<p><strong>${esc(item.name)}</strong>${price ? `, ${price}` : ''}</p>${
       quote.blocker ? `<p>${esc(quote.blocker)}</p>` : ''
     }`,
     buttons,

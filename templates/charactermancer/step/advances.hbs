@@ -1,0 +1,8 @@
+{{#if summary.profession}}
+<p class="lead">Each costs {{advanceCost}} XP. A Skill Rank adds 10% to that Skill. A Bonus Advance adds 1 to that Bonus. Press one again to get its XP back.</p>
+{{#each advanceGroups}}<h2>{{label}}</h2>
+<div class="buys">{{#each slots}}<button type="button" id="{{@root.rootId}}-a-{{group}}-{{index}}" class="{{#if bought}}on{{/if}}" data-action="toggleAdvance" data-group="{{group}}" data-index="{{index}}" aria-pressed="{{#if bought}}true{{else}}false{{/if}}" {{#if disabled}}disabled{{/if}} {{#if tooltip}}data-tooltip-html="{{tooltip}}" data-tooltip-class="eoc-rules-tooltip"{{else}}data-tooltip="{{#if blocker}}{{blocker}}{{else}}{{#if bought}}Give this back and regain its XP.{{else}}Spend {{@root.advanceCost}} XP on this advance.{{/if}}{{/if}}"{{/if}}><b>{{name}}</b><small>{{#if bought}}Bought{{else}}{{@root.advanceCost}} XP{{/if}}</small></button>{{/each}}</div>{{/each}}
+<h2>Skills outside your Profession</h2>
+<p class="note">These cost {{offSkillCost}} XP, twice the usual price, and each can be bought once.</p>
+<div class="buys">{{#each offSkills}}<button type="button" id="{{@root.rootId}}-o-{{key}}" class="{{#if bought}}on{{/if}}" data-action="toggleOffSkill" data-skill="{{key}}" aria-pressed="{{#if bought}}true{{else}}false{{/if}}" {{#if disabled}}disabled{{/if}} {{#if blocker}}data-tooltip="{{blocker}}"{{else}}data-tooltip-html="{{tooltip}}" data-tooltip-class="eoc-rules-tooltip"{{/if}}><b>{{name}}</b><small>{{#if bought}}Bought{{else}}{{attributeLabel}}, {{@root.offSkillCost}} XP{{/if}}</small></button>{{/each}}</div>
+{{else}}<p class="empty">Choose a Profession first. It decides which advances you can buy.</p>{{/if}}

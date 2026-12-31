@@ -1,0 +1,8 @@
+<p class="lead">Roll seven times, then decide which roll goes where. Each Bonus is the tens digit, so 47 gives 4.</p>
+<button type="button" class="dice {{#unless summary.rolled}}first{{/unless}}" data-action="rollAttributes" data-tooltip="Rolls 2d10+35 seven times and posts the results to chat. Rolling again replaces every result.">{{#if summary.rolled}}Roll all seven again{{else}}Roll seven attributes, 2d10+35 each{{/if}}</button>
+{{#if summary.rolled}}
+<div class="assign">
+  {{#each assignments}}<label data-tooltip-html="{{tooltip}}" data-tooltip-class="eoc-rules-tooltip"><b>{{label}}</b><select data-assignment="{{key}}" name="cm-roll-{{key}}">{{selectOptions choices selected=assignment valueAttr="value" labelAttr="label"}}</select><span>{{#if adjusted}}+5 from your Profession{{/if}}</span><strong>{{total}}</strong><small>Bonus {{bonus}}</small></label>{{/each}}
+</div>
+<p class="note">Choosing a roll that another attribute holds swaps the two.</p>
+{{/if}}
